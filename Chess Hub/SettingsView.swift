@@ -1,0 +1,136 @@
+import SwiftUI
+
+struct SettingsView: View {
+    @EnvironmentObject var appState: AppState
+    
+    var body: some View {
+        NavigationView {
+            ZStack {
+                DS.Colors.background.ignoresSafeArea()
+                
+                ScrollView {
+                    VStack(spacing: 20) {
+                        // Sound Settings Section
+                        SettingsSection(title: String(localized: "settings.sound")) {
+                            Toggle(isOn: $appState.soundEnabled) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(String(localized: "settings.sound"))
+                                        .font(.body)
+                                        .foregroundColor(DS.Colors.textPrimary)
+                                    Text(String(localized: "settings.sound.description"))
+                                        .font(.caption)
+                                        .foregroundColor(DS.Colors.textSecondary)
+                                }
+                            }
+                            .tint(DS.Colors.gold)
+                        }
+                        
+                        // Language Section
+                        SettingsSection(title: String(localized: "settings.language")) {
+                            Button(action: openLanguageSettings) {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(String(localized: "settings.language"))
+                                            .font(.body)
+                                            .foregroundColor(DS.Colors.textPrimary)
+                                        Text(String(localized: "settings.language.description"))
+                                            .font(.caption)
+                                            .foregroundColor(DS.Colors.textSecondary)
+                                    }
+                                    Spacer()
+                                    Text(currentLanguageName)
+                                        .font(.body)
+                                        .foregroundColor(DS.Colors.textTertiary)
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption)
+                                        .foregroundColor(DS.Colors.textTertiary)
+                                }
+                            }
+                        }
+                        
+                        // About Section
+                        SettingsSection(title: String(localized: "settings.about")) {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(String(localized: "settings.version"))
+                                        .font(.body)
+                                        .foregroundColor(DS.Colors.textPrimary)
+                                    Text(appVersion)
+                                        .font(.caption)
+                                        .foregroundColor(DS.Colors.textSecondary)
+                                }
+                                Spacer()
+                            }
+                        }
+                        
+                        Spacer()
+                    }
+                    .padding(.top, 20)
+                    .padding(.horizontal, 20)
+                }
+            }
+            .navigationTitle(String(localized: "tab.settings"))
+            .navigationBarTitleDisplayMode(.large)
+        }
+    }
+    
+    // Get the current language name
+    private var currentLanguageName: String {
+        let locale = Locale.current
+        let languageCode = locale.language.languageCode?.identifier ?? "en"
+        
+        // Map language codes to display names
+        let languageNames: [String: String] = [
+            "en": "English",
+            "de": "Deutsch",
+            "es": "Español",
+            "fr": "Français",
+            "it": "Italiano",
+            "ja": "日本語",
+            "nb": "Norsk Bokmål",
+            "pl": "Polski",
+            "pt": "Português (Brasil)",
+            "sv": "Svenska",
+            "uk": "Українська"
+        ]
+        
+        return languageNames[languageCode] ?? "English"
+    }
+    
+    // Get app version and build number
+    private var appVersion: String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+        return "\(version) (\(build))"
+    }
+    
+    // Open language settings in iOS Settings app
+    private func openLanguageSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(url)
+        }
+    }
+}
+
+// Settings Section Component
+struct SettingsSection<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(spacing: 0) {
+                content
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+            }
+            .background(DS.Colors.surface)
+            .cornerRadius(12)
+        }
+    }
+}
+
+#Preview {
+    SettingsView()
+        .environmentObject(AppState())
+}

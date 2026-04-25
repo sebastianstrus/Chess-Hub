@@ -8,9 +8,27 @@ class AppState: ObservableObject {
         didSet { UserDefaults.standard.set(hasSeenOnboarding, forKey: "hasSeenOnboarding") }
     }
     @Published var showSplash: Bool = true
+    
+    @Published var soundEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(soundEnabled, forKey: "soundEnabled")
+            SoundManager.shared.soundEnabled = soundEnabled
+        }
+    }
 
     init() {
         self.hasSeenOnboarding = UserDefaults.standard.bool(forKey: "hasSeenOnboarding")
+        
+        // Sound is enabled by default
+        if UserDefaults.standard.object(forKey: "soundEnabled") == nil {
+            self.soundEnabled = true
+            UserDefaults.standard.set(true, forKey: "soundEnabled")
+        } else {
+            self.soundEnabled = UserDefaults.standard.bool(forKey: "soundEnabled")
+        }
+        
+        // Sync with SoundManager
+        SoundManager.shared.soundEnabled = soundEnabled
     }
 }
 
