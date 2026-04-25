@@ -27,6 +27,11 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
     case favorites      = "Favorites"
 
     var id: String { rawValue }
+    
+    /// Localized display name
+    var localizedName: String {
+        String(localized: String.LocalizationValue(rawValue))
+    }
 
     /// The exact string used in Lichess theme tags
     var lichessKey: String {
@@ -87,41 +92,45 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
     }
 
     var difficulty: String {
+        let difficultyKey: String
         switch self {
-        case .mateIn1:          return "Beginner"
-        case .mateIn2:          return "Intermediate"
-        case .mateIn3:          return "Advanced"
-        case .mateIn4:          return "Expert"
-        case .backRankMate:     return "Beginner"
-        case .hangingPiece:     return "Beginner"
-        case .fork:             return "Intermediate"
-        case .pin:              return "Intermediate"
-        case .deflection:       return "Intermediate"
-        case .sacrifice:        return "Advanced"
-        case .skewer:           return "Advanced"
-        case .discoveredAttack: return "Advanced"
-        case .endgame:          return "Variable"
-        case .favorites:        return "Your picks"
+        case .mateIn1:          difficultyKey = "Beginner"
+        case .mateIn2:          difficultyKey = "Intermediate"
+        case .mateIn3:          difficultyKey = "Advanced"
+        case .mateIn4:          difficultyKey = "Expert"
+        case .backRankMate:     difficultyKey = "Beginner"
+        case .hangingPiece:     difficultyKey = "Beginner"
+        case .fork:             difficultyKey = "Intermediate"
+        case .pin:              difficultyKey = "Intermediate"
+        case .deflection:       difficultyKey = "Intermediate"
+        case .sacrifice:        difficultyKey = "Advanced"
+        case .skewer:           difficultyKey = "Advanced"
+        case .discoveredAttack: difficultyKey = "Advanced"
+        case .endgame:          difficultyKey = "Variable"
+        case .favorites:        difficultyKey = "Your picks"
         }
+        return String(localized: String.LocalizationValue(difficultyKey))
     }
 
     var description: String {
+        let descriptionKey: String
         switch self {
-        case .mateIn1:          return "Find the single move that delivers checkmate."
-        case .mateIn2:          return "Two-move combinations leading to checkmate."
-        case .mateIn3:          return "Calculate three moves ahead to force mate."
-        case .mateIn4:          return "Deep four-move sequences ending in checkmate."
-        case .fork:             return "Attack two pieces simultaneously with one move."
-        case .pin:              return "Restrict a piece that shields a more valuable one."
-        case .skewer:           return "Attack a valuable piece forcing it to expose another."
-        case .discoveredAttack: return "Unmask a hidden attack by moving a blocking piece."
-        case .sacrifice:        return "Give up material to gain a decisive advantage."
-        case .backRankMate:     return "Exploit a king trapped on the back rank."
-        case .hangingPiece:     return "Capture an undefended piece."
-        case .deflection:       return "Lure a defending piece away from its duty."
-        case .endgame:          return "Convert a technical advantage in the endgame."
-        case .favorites:        return "Puzzles you've marked as favorites."
+        case .mateIn1:          descriptionKey = "Find the single move that delivers checkmate."
+        case .mateIn2:          descriptionKey = "Two-move combinations leading to checkmate."
+        case .mateIn3:          descriptionKey = "Calculate three moves ahead to force mate."
+        case .mateIn4:          descriptionKey = "Deep four-move sequences ending in checkmate."
+        case .fork:             descriptionKey = "Attack two pieces simultaneously with one move."
+        case .pin:              descriptionKey = "Restrict a piece that shields a more valuable one."
+        case .skewer:           descriptionKey = "Attack a valuable piece forcing it to expose another."
+        case .discoveredAttack: descriptionKey = "Unmask a hidden attack by moving a blocking piece."
+        case .sacrifice:        descriptionKey = "Give up material to gain a decisive advantage."
+        case .backRankMate:     descriptionKey = "Exploit a king trapped on the back rank."
+        case .hangingPiece:     descriptionKey = "Capture an undefended piece."
+        case .deflection:       descriptionKey = "Lure a defending piece away from its duty."
+        case .endgame:          descriptionKey = "Convert a technical advantage in the endgame."
+        case .favorites:        descriptionKey = "Puzzles you've marked as favorites."
         }
+        return String(localized: String.LocalizationValue(descriptionKey))
     }
 
     /// Categories shown in the Home grid (curated subset)

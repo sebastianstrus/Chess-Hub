@@ -37,7 +37,7 @@ struct PuzzleListView: View {
                 }
             }
         }
-        .navigationTitle(theme.rawValue)
+        .navigationTitle(theme.localizedName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .sheet(isPresented: $showFilterSheet) {
@@ -64,7 +64,7 @@ struct CategoryBannerView: View {
                         Text(theme.difficulty.uppercased()).font(.system(size: 11, weight: .bold))
                             .foregroundColor(theme.gradient[0]).tracking(1.5)
                     }
-                    Text(theme.rawValue).font(.system(size: 30, weight: .bold, design: .serif))
+                    Text(theme.localizedName).font(.system(size: 30, weight: .bold, design: .serif))
                         .foregroundColor(DS.Colors.textPrimary)
                     Text(theme.description).font(.system(size: 13))
                         .foregroundColor(DS.Colors.textSecondary).lineLimit(2)
@@ -73,7 +73,7 @@ struct CategoryBannerView: View {
                 VStack(alignment: .trailing) {
                     Text("\(count)").font(.system(size: 42, weight: .bold, design: .rounded))
                         .foregroundColor(theme.gradient[0].opacity(0.4))
-                    Text("puzzles").font(.system(size: 12)).foregroundColor(DS.Colors.textTertiary).offset(y: -8)
+                    Text(String(localized: "puzzles")).font(.system(size: 12)).foregroundColor(DS.Colors.textTertiary).offset(y: -8)
                 }
             }
             .padding(.horizontal, DS.Spacing.lg).padding(.bottom, DS.Spacing.lg)
@@ -116,11 +116,11 @@ struct PuzzleRowCard: View {
 
             // Details
             VStack(alignment: .leading, spacing: 4) {
-                Text("Puzzle #\(puzzle.id)").font(.system(size: 15, weight: .semibold))
+                Text(String(localized: "Puzzle #\(puzzle.id)")).font(.system(size: 15, weight: .semibold))
                     .foregroundColor(DS.Colors.textPrimary)
                     .fixedSize(horizontal: true, vertical: false)
                 RatingBadge(rating: puzzle.rating)
-                Text("\(puzzle.playerMoves.count) move\(puzzle.playerMoves.count == 1 ? "" : "s")")
+                Text(String(localized: "\(puzzle.playerMoves.count) move\(puzzle.playerMoves.count == 1 ? "" : "s")"))
                     .font(.system(size: 12)).foregroundColor(DS.Colors.textTertiary)
             }
             .layoutPriority(1)
@@ -175,7 +175,7 @@ struct RatingFilterButton: View {
             HStack(spacing: DS.Spacing.sm) {
                 Image(systemName: "slider.horizontal.3")
                     .font(.system(size: 14, weight: .semibold))
-                Text("Rating: \(currentFilter.rawValue)")
+                Text(String(localized: "Rating: \(currentFilter.rawValue)"))
                     .font(.system(size: 14, weight: .medium))
                 Spacer()
                 Image(systemName: "chevron.down")
@@ -223,12 +223,12 @@ struct RatingFilterSheet: View {
                     .padding(DS.Spacing.lg)
                 }
             }
-            .navigationTitle("Filter by Rating")
+            .navigationTitle(String(localized: "Filter by Rating"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(String(localized: "Done")) { dismiss() }
                         .foregroundColor(DS.Colors.gold)
                 }
             }
@@ -258,7 +258,7 @@ struct RatingRangeCard: View {
                     Text(range.rawValue)
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(DS.Colors.textPrimary)
-                    Text(range == .all ? "Show all puzzles" : "Rating \(range.rawValue)")
+                    Text(range == .all ? String(localized: "Show all puzzles") : String(localized: "Rating \(range.rawValue)"))
                         .font(.system(size: 13))
                         .foregroundColor(DS.Colors.textTertiary)
                 }
