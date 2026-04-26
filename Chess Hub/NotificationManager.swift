@@ -24,8 +24,28 @@ class NotificationManager {
         }
     }
     
+    // Request permission and schedule daily reminder
+    func requestPermissionAndSchedule(at time: Date = Date(), completion: ((Bool) -> Void)? = nil) {
+        // First check if we already have permission
+        checkAuthorizationStatus { [weak self] alreadyAuthorized in
+            if alreadyAuthorized {
+                // Already authorized - just schedule
+                self?.scheduleDailyReminder(at: time)
+                completion?(true)
+            } else {
+                // Request authorization first
+                self?.requestAuthorization { granted in
+                    if granted {
+                        self?.scheduleDailyReminder(at: time)
+                    }
+                    completion?(granted)
+                }
+            }
+        }
+    }
+    
     // Schedule daily reminder for the puzzle at a specific time
-    func scheduleDailyReminder(at time: Date = Date()) {
+    private func scheduleDailyReminder(at time: Date = Date()) {
         // Cancel any existing reminders first
         cancelDailyReminder()
         

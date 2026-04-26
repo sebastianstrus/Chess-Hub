@@ -16,25 +16,35 @@ class AppState: ObservableObject {
         }
     }
     
-    @Published var dailyReminderEnabled: Bool {
+    @Published var dailyReminderEnabled: Bool = false {
         didSet {
-            UserDefaults.standard.set(dailyReminderEnabled, forKey: "dailyReminderEnabled")
             if dailyReminderEnabled {
-                NotificationManager.shared.scheduleDailyReminder(at: dailyReminderTime)
+                // Request permission first, then schedule
+                NotificationManager.shared.requestPermissionAndSchedule(at: dailyReminderTime) { [weak self] granted in
+                    if granted {
+                        UserDefaults.standard.set(true, forKey: "dailyReminderEnabled")
+                    } else {
+                        // Permission denied - revert the toggle
+                        DispatchQueue.main.async {
+                            self?.dailyReminderEnabled = false
+                        }
+                    }
+                }
             } else {
+                UserDefaults.standard.set(false, forKey: "dailyReminderEnabled")
                 NotificationManager.shared.cancelDailyReminder()
             }
         }
     }
     
-    @Published var dailyReminderTime: Date {
+    @Published var dailyReminderTime: Date = Date() {
         didSet {
             if let encoded = try? JSONEncoder().encode(dailyReminderTime) {
                 UserDefaults.standard.set(encoded, forKey: "dailyReminderTime")
             }
             // Reschedule with new time if reminder is enabled
             if dailyReminderEnabled {
-                NotificationManager.shared.scheduleDailyReminder(at: dailyReminderTime)
+                NotificationManager.shared.requestPermissionAndSchedule(at: dailyReminderTime)
             }
         }
     }
@@ -62,20 +72,15 @@ class AppState: ObservableObject {
             self.dailyReminderTime = Calendar.current.date(from: components) ?? Date()
         }
         
-        // Daily reminder is enabled by default
-        if UserDefaults.standard.object(forKey: "dailyReminderEnabled") == nil {
-            self.dailyReminderEnabled = true
-            UserDefaults.standard.set(true, forKey: "dailyReminderEnabled")
-        } else {
-            self.dailyReminderEnabled = UserDefaults.standard.bool(forKey: "dailyReminderEnabled")
-        }
+        // Daily reminder is disabled by default (user must opt-in)
+        self.dailyReminderEnabled = UserDefaults.standard.bool(forKey: "dailyReminderEnabled")
         
         // Sync with SoundManager
         SoundManager.shared.soundEnabled = soundEnabled
         
-        // Schedule initial reminder if enabled
+        // Request permission and schedule reminder if enabled
         if dailyReminderEnabled {
-            NotificationManager.shared.scheduleDailyReminder(at: dailyReminderTime)
+            NotificationManager.shared.requestPermissionAndSchedule(at: dailyReminderTime)
         }
     }
 }
