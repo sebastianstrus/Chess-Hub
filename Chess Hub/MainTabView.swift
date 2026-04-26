@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MainTabView: View {
     @Environment(PuzzleStore.self) private var store
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView {
@@ -21,7 +22,14 @@ struct MainTabView: View {
         .preferredColorScheme(.dark)
         .onAppear {
             configureTabBar()
-            clearBadgeIfDailyPuzzleSolved()
+            // Always clear badge when app opens
+            NotificationManager.shared.resetBadgeCount()
+        }
+        .onChange(of: scenePhase) { oldPhase, newPhase in
+            // Clear badge whenever app becomes active (comes from background)
+            if newPhase == .active {
+                NotificationManager.shared.resetBadgeCount()
+            }
         }
     }
 
@@ -37,12 +45,5 @@ struct MainTabView: View {
         appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: selected]
         UITabBar.appearance().standardAppearance    = appearance
         UITabBar.appearance().scrollEdgeAppearance  = appearance
-    }
-    
-    private func clearBadgeIfDailyPuzzleSolved() {
-        // Clear badge if the daily puzzle is already solved
-        if store.isDailyPuzzleSolved {
-            NotificationManager.shared.resetBadgeCount()
-        }
     }
 }
