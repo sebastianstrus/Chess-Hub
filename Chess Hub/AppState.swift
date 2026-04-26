@@ -15,6 +15,29 @@ class AppState: ObservableObject {
             SoundManager.shared.soundEnabled = soundEnabled
         }
     }
+    
+    @Published var dailyReminderEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(dailyReminderEnabled, forKey: "dailyReminderEnabled")
+            if dailyReminderEnabled {
+                NotificationManager.shared.scheduleDailyReminder(at: dailyReminderTime)
+            } else {
+                NotificationManager.shared.cancelDailyReminder()
+            }
+        }
+    }
+    
+    @Published var dailyReminderTime: Date {
+        didSet {
+            if let encoded = try? JSONEncoder().encode(dailyReminderTime) {
+                UserDefaults.standard.set(encoded, forKey: "dailyReminderTime")
+            }
+            // Reschedule with new time if reminder is enabled
+            if dailyReminderEnabled {
+                NotificationManager.shared.scheduleDailyReminder(at: dailyReminderTime)
+            }
+        }
+    }
 
     init() {
         self.hasSeenOnboarding = UserDefaults.standard.bool(forKey: "hasSeenOnboarding")
@@ -27,8 +50,33 @@ class AppState: ObservableObject {
             self.soundEnabled = UserDefaults.standard.bool(forKey: "soundEnabled")
         }
         
+        // Daily reminder time - default to 9:00 AM
+        if let data = UserDefaults.standard.data(forKey: "dailyReminderTime"),
+           let decoded = try? JSONDecoder().decode(Date.self, from: data) {
+            self.dailyReminderTime = decoded
+        } else {
+            // Create default time: 9:00 AM
+            var components = DateComponents()
+            components.hour = 9
+            components.minute = 0
+            self.dailyReminderTime = Calendar.current.date(from: components) ?? Date()
+        }
+        
+        // Daily reminder is enabled by default
+        if UserDefaults.standard.object(forKey: "dailyReminderEnabled") == nil {
+            self.dailyReminderEnabled = true
+            UserDefaults.standard.set(true, forKey: "dailyReminderEnabled")
+        } else {
+            self.dailyReminderEnabled = UserDefaults.standard.bool(forKey: "dailyReminderEnabled")
+        }
+        
         // Sync with SoundManager
         SoundManager.shared.soundEnabled = soundEnabled
+        
+        // Schedule initial reminder if enabled
+        if dailyReminderEnabled {
+            NotificationManager.shared.scheduleDailyReminder(at: dailyReminderTime)
+        }
     }
 }
 

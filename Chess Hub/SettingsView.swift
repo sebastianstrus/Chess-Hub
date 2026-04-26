@@ -10,6 +10,50 @@ struct SettingsView: View {
                 
                 ScrollView {
                     VStack(spacing: 20) {
+                        // Daily Reminder Section
+                        SettingsSection(title: String(localized: "settings.dailyReminder")) {
+                            VStack(spacing: 12) {
+                                Toggle(isOn: $appState.dailyReminderEnabled) {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(String(localized: "settings.dailyReminder"))
+                                            .font(.body)
+                                            .foregroundColor(DS.Colors.textPrimary)
+                                        Text(String(localized: "settings.dailyReminder.description"))
+                                            .font(.caption)
+                                            .foregroundColor(DS.Colors.textSecondary)
+                                    }
+                                }
+                                .tint(DS.Colors.gold)
+                                .onChange(of: appState.dailyReminderEnabled) { oldValue, newValue in
+                                    if newValue {
+                                        requestNotificationPermission()
+                                    }
+                                }
+                                
+                                // Time Picker - shown when reminder is enabled
+                                if appState.dailyReminderEnabled {
+                                    Divider()
+                                        .background(DS.Colors.border)
+                                    
+                                    HStack {
+                                        Text(String(localized: "settings.reminderTime"))
+                                            .font(.body)
+                                            .foregroundColor(DS.Colors.textPrimary)
+                                        
+                                        Spacer()
+                                        
+                                        DatePicker(
+                                            "",
+                                            selection: $appState.dailyReminderTime,
+                                            displayedComponents: .hourAndMinute
+                                        )
+                                        .labelsHidden()
+                                        .tint(DS.Colors.gold)
+                                    }
+                                }
+                            }
+                        }
+                        
                         // Sound Settings Section
                         SettingsSection(title: String(localized: "settings.sound")) {
                             Toggle(isOn: $appState.soundEnabled) {
@@ -108,6 +152,20 @@ struct SettingsView: View {
     private func openLanguageSettings() {
         if let url = URL(string: UIApplication.openSettingsURLString) {
             UIApplication.shared.open(url)
+        }
+    }
+    
+    // Request notification permission when enabling daily reminder
+    private func requestNotificationPermission() {
+        NotificationManager.shared.checkAuthorizationStatus { authorized in
+            if !authorized {
+                NotificationManager.shared.requestAuthorization { granted in
+                    if !granted {
+                        // If permission denied, turn off the toggle
+                        appState.dailyReminderEnabled = false
+                    }
+                }
+            }
         }
     }
 }
