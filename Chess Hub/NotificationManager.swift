@@ -25,20 +25,46 @@ class NotificationManager {
     }
     
     // Request permission and schedule daily reminder
-    func requestPermissionAndSchedule(at time: Date = Date(), completion: ((Bool) -> Void)? = nil) {
-        // First check if we already have permission
-        checkAuthorizationStatus { [weak self] alreadyAuthorized in
-            if alreadyAuthorized {
-                // Already authorized - just schedule
-                self?.scheduleDailyReminder(at: time)
-                completion?(true)
-            } else {
-                // Request authorization first
-                self?.requestAuthorization { granted in
-                    if granted {
-                        self?.scheduleDailyReminder(at: time)
+    // Completion returns: (granted: Bool, wasPreviouslyDenied: Bool)
+    func requestPermissionAndSchedule(at time: Date = Date(), completion: ((Bool, Bool) -> Void)? = nil) {
+        // Check current authorization status
+        UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
+            DispatchQueue.main.async {
+                switch settings.authorizationStatus {
+                case .authorized:
+                    // Already authorized - just schedule
+                    self?.scheduleDailyReminder(at: time)
+                    completion?(true, false)
+                    
+                case .denied:
+                    // Previously denied - inform user to go to settings
+                    completion?(false, true)
+                    
+                case .notDetermined:
+                    // First time - request permission
+                    self?.requestAuthorization { granted in
+                        if granted {
+                            self?.scheduleDailyReminder(at: time)
+                            completion?(true, false)
+                        } else {
+                            // User just denied for first time
+                            completion?(false, false)
+                        }
                     }
-                    completion?(granted)
+                    
+                case .provisional, .ephemeral:
+                    // Treat as not determined
+                    self?.requestAuthorization { granted in
+                        if granted {
+                            self?.scheduleDailyReminder(at: time)
+                            completion?(true, false)
+                        } else {
+                            completion?(false, false)
+                        }
+                    }
+                    
+                @unknown default:
+                    completion?(false, false)
                 }
             }
         }

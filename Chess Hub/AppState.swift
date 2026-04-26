@@ -16,36 +16,46 @@ class AppState: ObservableObject {
         }
     }
     
-    @Published var dailyReminderEnabled: Bool = false {
-        didSet {
-            if dailyReminderEnabled {
-                // Request permission first, then schedule
-                NotificationManager.shared.requestPermissionAndSchedule(at: dailyReminderTime) { [weak self] granted in
+    @Published var dailyReminderEnabled: Bool = false
+    
+    @Published var dailyReminderTime: Date = Date()
+    
+    // Toggle daily reminder with permission handling
+    // Completion parameter: shouldShowAlert (true = show "go to settings" alert)
+    func toggleDailyReminder(_ enabled: Bool, completion: ((Bool) -> Void)? = nil) {
+        if enabled {
+            // Request permission first, then enable
+            NotificationManager.shared.requestPermissionAndSchedule(at: dailyReminderTime) { [weak self] granted, wasPreviouslyDenied in
+                DispatchQueue.main.async {
                     if granted {
+                        self?.dailyReminderEnabled = true
                         UserDefaults.standard.set(true, forKey: "dailyReminderEnabled")
+                        completion?(false) // Don't show alert
                     } else {
-                        // Permission denied - revert the toggle
-                        DispatchQueue.main.async {
-                            self?.dailyReminderEnabled = false
-                        }
+                        self?.dailyReminderEnabled = false
+                        UserDefaults.standard.set(false, forKey: "dailyReminderEnabled")
+                        // Only show alert if permission was previously denied
+                        completion?(wasPreviouslyDenied)
                     }
                 }
-            } else {
-                UserDefaults.standard.set(false, forKey: "dailyReminderEnabled")
-                NotificationManager.shared.cancelDailyReminder()
             }
+        } else {
+            dailyReminderEnabled = false
+            UserDefaults.standard.set(false, forKey: "dailyReminderEnabled")
+            NotificationManager.shared.cancelDailyReminder()
+            completion?(false) // Don't show alert
         }
     }
     
-    @Published var dailyReminderTime: Date = Date() {
-        didSet {
-            if let encoded = try? JSONEncoder().encode(dailyReminderTime) {
-                UserDefaults.standard.set(encoded, forKey: "dailyReminderTime")
-            }
-            // Reschedule with new time if reminder is enabled
-            if dailyReminderEnabled {
-                NotificationManager.shared.requestPermissionAndSchedule(at: dailyReminderTime)
-            }
+    // Update reminder time
+    func updateReminderTime(_ time: Date) {
+        dailyReminderTime = time
+        if let encoded = try? JSONEncoder().encode(time) {
+            UserDefaults.standard.set(encoded, forKey: "dailyReminderTime")
+        }
+        // Reschedule with new time if reminder is enabled
+        if dailyReminderEnabled {
+            NotificationManager.shared.requestPermissionAndSchedule(at: time) { _, _ in }
         }
     }
 
@@ -80,7 +90,7 @@ class AppState: ObservableObject {
         
         // Request permission and schedule reminder if enabled
         if dailyReminderEnabled {
-            NotificationManager.shared.requestPermissionAndSchedule(at: dailyReminderTime)
+            NotificationManager.shared.requestPermissionAndSchedule(at: dailyReminderTime) { _, _ in }
         }
     }
 }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject var appState: AppState
+    @State private var showPermissionDeniedAlert = false
     
     var body: some View {
         NavigationView {
@@ -13,7 +14,16 @@ struct SettingsView: View {
                         // Daily Reminder Section
                         SettingsSection(title: String(localized: "settings.dailyReminder")) {
                             VStack(spacing: 12) {
-                                Toggle(isOn: $appState.dailyReminderEnabled) {
+                                Toggle(isOn: Binding(
+                                    get: { appState.dailyReminderEnabled },
+                                    set: { newValue in
+                                        appState.toggleDailyReminder(newValue) { denied in
+                                            if denied {
+                                                showPermissionDeniedAlert = true
+                                            }
+                                        }
+                                    }
+                                )) {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(String(localized: "settings.dailyReminder"))
                                             .font(.body)
@@ -24,11 +34,6 @@ struct SettingsView: View {
                                     }
                                 }
                                 .tint(DS.Colors.gold)
-                                .onChange(of: appState.dailyReminderEnabled) { oldValue, newValue in
-                                    if newValue {
-                                        requestNotificationPermission()
-                                    }
-                                }
                                 
                                 // Time Picker - shown when reminder is enabled
                                 if appState.dailyReminderEnabled {
@@ -44,7 +49,10 @@ struct SettingsView: View {
                                         
                                         DatePicker(
                                             "",
-                                            selection: $appState.dailyReminderTime,
+                                            selection: Binding(
+                                                get: { appState.dailyReminderTime },
+                                                set: { appState.updateReminderTime($0) }
+                                            ),
                                             displayedComponents: .hourAndMinute
                                         )
                                         .labelsHidden()
@@ -115,6 +123,14 @@ struct SettingsView: View {
             }
             .navigationTitle(String(localized: "tab.settings"))
             .navigationBarTitleDisplayMode(.large)
+            .alert(String(localized: "settings.permissionDenied.title"), isPresented: $showPermissionDeniedAlert) {
+                Button(String(localized: "settings.openSettings"), role: .none) {
+                    openAppSettings()
+                }
+                Button(String(localized: "settings.cancel"), role: .cancel) { }
+            } message: {
+                Text(String(localized: "settings.permissionDenied.message"))
+            }
         }
     }
     
@@ -155,17 +171,10 @@ struct SettingsView: View {
         }
     }
     
-    // Request notification permission when enabling daily reminder
-    private func requestNotificationPermission() {
-        NotificationManager.shared.checkAuthorizationStatus { authorized in
-            if !authorized {
-                NotificationManager.shared.requestAuthorization { granted in
-                    if !granted {
-                        // If permission denied, turn off the toggle
-                        appState.dailyReminderEnabled = false
-                    }
-                }
-            }
+    // Open app settings
+    private func openAppSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(url)
         }
     }
 }
