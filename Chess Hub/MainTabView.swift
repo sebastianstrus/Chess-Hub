@@ -19,7 +19,10 @@ struct MainTabView: View {
         }
         .tint(DS.Colors.gold)
         .preferredColorScheme(.dark)
-        .onAppear { configureTabBar() }
+        .onAppear {
+            configureTabBar()
+            clearBadgeIfDailyPuzzleSolved()
+        }
     }
 
     private func configureTabBar() {
@@ -34,5 +37,12 @@ struct MainTabView: View {
         appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: selected]
         UITabBar.appearance().standardAppearance    = appearance
         UITabBar.appearance().scrollEdgeAppearance  = appearance
+    }
+    
+    private func clearBadgeIfDailyPuzzleSolved() {
+        // Clear badge if the daily puzzle is already solved
+        if store.isDailyPuzzleSolved {
+            NotificationManager.shared.resetBadgeCount()
+        }
     }
 }

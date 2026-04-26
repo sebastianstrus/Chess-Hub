@@ -348,6 +348,11 @@ HStack(spacing: DS.Spacing.sm) {
                     solveState = .solved
                 }
                 store.markSolved(puzzle.id)
+                
+                // Clear badge if this is the daily puzzle
+                if puzzle.id == store.dailyPuzzle?.id {
+                    NotificationManager.shared.resetBadgeCount()
+                }
             }
         } else {
             withAnimation(.spring(response: 0.3)) {
