@@ -1081,7 +1081,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schach Hub"
+            "value": "Chess Hub"
           }
         },
         "en": {
@@ -1093,55 +1093,55 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hub de Ajedrez"
+            "value": "Chess Hub"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hub d'Échecs"
+            "value": "Chess Hub"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hub degli Scacchi"
+            "value": "Chess Hub"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "チェスハブ"
+            "value": "Chess Hub"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sjakk Hub"
+            "value": "Chess Hub"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Centrum Szachowe"
+            "value": "Chess Hub"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hub de Xadrez"
+            "value": "Chess Hub"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schack Hub"
+            "value": "Chess Hub"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Шаховий Хаб"
+            "value": "Chess Hub"
           }
         }
       }
@@ -1793,7 +1793,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schach Hub"
+            "value": "Chess Hub"
           }
         },
         "en": {
@@ -1805,55 +1805,55 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hub de Ajedrez"
+            "value": "Chess Hub"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hub d'Échecs"
+            "value": "Chess Hub"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hub degli Scacchi"
+            "value": "Chess Hub"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "チェスハブ"
+            "value": "Chess Hub"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sjakk Hub"
+            "value": "Chess Hub"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Centrum Szachowe"
+            "value": "Chess Hub"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hub de Xadrez"
+            "value": "Chess Hub"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schack Hub"
+            "value": "Chess Hub"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Шаховий Хаб"
+            "value": "Chess Hub"
           }
         }
       }
@@ -1865,7 +1865,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "SCHACH HUB"
+            "value": "CHESS HUB"
           }
         },
         "en": {
@@ -1877,55 +1877,55 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "HUB DE AJEDREZ"
+            "value": "CHESS HUB"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "HUB D'ÉCHECS"
+            "value": "CHESS HUB"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "HUB DEGLI SCACCHI"
+            "value": "CHESS HUB"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "チェスハブ"
+            "value": "CHESS HUB"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "SJAKK HUB"
+            "value": "CHESS HUB"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "CENTRUM SZACHOWE"
+            "value": "CHESS HUB"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "HUB DE XADREZ"
+            "value": "CHESS HUB"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "SCHACK HUB"
+            "value": "CHESS HUB"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "ШАХОВИЙ ХАБ"
+            "value": "CHESS HUB"
           }
         }
       }
@@ -9934,7 +9934,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Willkommen bei\\nSchach Hub"
+            "value": "Willkommen bei\\nChess Hub"
           }
         },
         "en": {
@@ -9946,55 +9946,55 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bienvenido a\\nHub de Ajedrez"
+            "value": "Bienvenido a\\nChess Hub"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bienvenue sur\\nHub d'Échecs"
+            "value": "Bienvenue sur\\nChess Hub"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Benvenuto su\\nHub degli Scacchi"
+            "value": "Benvenuto su\\nChess Hub"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "チェスハブへ\\nようこそ"
+            "value": "Chess Hubへ\\nようこそ"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Velkommen til\\nSjakk Hub"
+            "value": "Velkommen til\\nChess Hub"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Witaj w\\nCentrum Szachowym"
+            "value": "Witaj w\\nChess Hub"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bem-vindo ao\\nHub de Xadrez"
+            "value": "Bem-vindo ao\\nChess Hub"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Välkommen till\\nSchack Hub"
+            "value": "Välkommen till\\nChess Hub"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ласкаво просимо до\\nШахового Хабу"
+            "value": "Ласкаво просимо до\\nChess Hub"
           }
         }
       }
