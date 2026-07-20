@@ -31,6 +31,7 @@ struct PuzzleListView: View {
                                 PuzzleRowCard(puzzle: puzzle, index: index)
                             }
                             .buttonStyle(.plain)
+                            .frame(maxWidth: .infinity)
                         }
                     }
                     .padding(.horizontal, DS.Spacing.lg).padding(.bottom, DS.Spacing.xxxl)
@@ -117,13 +118,12 @@ struct PuzzleRowCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(String(localized: "Puzzle #\(puzzle.id)")).font(.system(size: 15, weight: .semibold))
                     .foregroundColor(DS.Colors.textPrimary)
-                    .fixedSize(horizontal: true, vertical: false)
+                    .lineLimit(1)
                 RatingBadge(rating: puzzle.rating)
                 Text(String(localized: "\(puzzle.playerMoves.count) move\(puzzle.playerMoves.count == 1 ? "" : "s")"))
                     .font(.system(size: 12)).foregroundColor(DS.Colors.textTertiary)
             }
-            .layoutPriority(1)
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             // Favorite toggle
             Button {
@@ -136,6 +136,7 @@ struct PuzzleRowCard: View {
             Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
                 .foregroundColor(DS.Colors.textTertiary)
         }
+        .frame(maxWidth: .infinity)
         .padding(DS.Spacing.md).background(DS.Colors.surfaceElevated)
         .clipShape(RoundedRectangle(cornerRadius: DS.Radius.lg))
         .overlay(RoundedRectangle(cornerRadius: DS.Radius.lg).strokeBorder(

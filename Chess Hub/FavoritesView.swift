@@ -27,6 +27,7 @@ struct FavoritesView: View {
                                         PuzzleRowCard(puzzle: puzzle, index: index)
                                     }
                                     .buttonStyle(.plain)
+                                    .frame(maxWidth: .infinity)
                                 }
                             }
                             .padding(.horizontal, DS.Spacing.lg).padding(.bottom, DS.Spacing.xxxl)
