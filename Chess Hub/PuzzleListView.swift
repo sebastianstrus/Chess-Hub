@@ -85,7 +85,6 @@ struct CategoryBannerView: View {
 struct PuzzleRowCard: View {
     @Environment(PuzzleStore.self) private var store
     let puzzle: Puzzle; let index: Int
-    @State private var appeared = false
 
     var isFav: Bool { store.isFavorite(puzzle.id) }
     var isSolved: Bool { store.isSolved(puzzle.id) }
@@ -141,10 +140,6 @@ struct PuzzleRowCard: View {
         .clipShape(RoundedRectangle(cornerRadius: DS.Radius.lg))
         .overlay(RoundedRectangle(cornerRadius: DS.Radius.lg).strokeBorder(
             isSolved ? DS.Colors.success.opacity(0.25) : DS.Colors.border, lineWidth: 1))
-        .opacity(appeared ? 1 : 0).offset(x: appeared ? 0 : -20)
-        .onAppear {
-            withAnimation(.easeOut(duration: 0.4).delay(Double(min(index, 20)) * 0.04)) { appeared = true }
-        }
     }
 }
 
