@@ -46,6 +46,9 @@ class PuzzleStore {
     private(set) var solvedIDs: Set<String> = []
     private(set) var favoriteIDs: Set<String> = []
     private(set) var recentlySolvedIDs: [String] = []
+
+    /// Cached total counts per lichess theme key — computed once when puzzles load.
+    private var themeCounts: [String: Int] = [:]
     
     // Rating filter
     var ratingFilter: RatingRange = .all
@@ -81,10 +84,9 @@ class PuzzleStore {
     
     func totalCount(forTheme theme: PuzzleTheme) -> Int {
         if theme == .favorites {
-            return puzzles.filter { favoriteIDs.contains($0.id) }.count
-        } else {
-            return puzzles.filter { $0.themes.contains(theme.lichessKey) }.count
+            return favoriteIDs.count
         }
+        return themeCounts[theme.lichessKey] ?? 0
     }
     
     var allFavorites: [Puzzle] {
@@ -179,8 +181,15 @@ class PuzzleStore {
         }
         DispatchQueue.global(qos: .userInitiated).async {
             let decoded = (try? JSONDecoder().decode([Puzzle].self, from: data)) ?? []
+            var counts: [String: Int] = [:]
+            for puzzle in decoded {
+                for theme in puzzle.themes {
+                    counts[theme, default: 0] += 1
+                }
+            }
             DispatchQueue.main.async {
                 self.puzzles = decoded
+                self.themeCounts = counts
                 self.isLoading = false
             }
         }
