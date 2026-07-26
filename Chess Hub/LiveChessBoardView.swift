@@ -491,7 +491,16 @@ struct LiveChessBoardView: View {
         let expected = puzzle.playerMoves[state.solutionIndex]
         guard let (expFrom, expTo) = state.parseUCI(expected) else { return }
 
-        if from == expFrom && to == expTo {
+        let matchesExpected = (from == expFrom && to == expTo)
+        // Accept any legal checkmating move on the final ply of a mate puzzle,
+        // since some Lichess mate puzzles have multiple mating moves ("cooks")
+        // but only record one line.
+        let isAlternateMate = !matchesExpected
+            && state.solutionIndex == puzzle.playerMoves.count - 1
+            && puzzle.themes.contains("mate")
+            && moveDeliversCheckmate(from: from, to: to)
+
+        if matchesExpected || isAlternateMate {
             state.move(from: from, to: to)
             state.lastMoveFrom   = from
             state.lastMoveTo     = to
@@ -520,6 +529,13 @@ struct LiveChessBoardView: View {
             withAnimation(.easeOut(duration: 0.4).delay(0.08)) { state.wrongFlash = false }
             onMoveResult(false)
         }
+    }
+
+    private func moveDeliversCheckmate(from: Square, to: Square) -> Bool {
+        var scratch = state.board
+        guard scratch.move(pieceAt: from, to: to) != nil else { return false }
+        if case .checkmate = scratch.state { return true }
+        return false
     }
 
     private func playOpponentResponse() {
