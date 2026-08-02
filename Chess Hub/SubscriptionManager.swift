@@ -78,6 +78,14 @@ final class SubscriptionManager {
             switch result {
             case .success(let verification):
                 let transaction = try checkVerified(verification)
+                // Grant access immediately from the verified transaction we already hold.
+                // Transaction.currentEntitlements can lag in the StoreKit test environment,
+                // especially for subscriptions that start with a free trial.
+                if PremiumProductID.all.contains(transaction.productID),
+                   transaction.revocationDate == nil,
+                   transaction.expirationDate.map({ $0 > Date() }) ?? true {
+                    isPremium = true
+                }
                 await transaction.finish()
                 await refreshEntitlements()
                 await refreshTrialEligibility()
@@ -107,7 +115,9 @@ final class SubscriptionManager {
 
     func refreshEntitlements() async {
         var active = false
+        var sawAny = false
         for await result in Transaction.currentEntitlements {
+            sawAny = true
             if let transaction = try? checkVerified(result),
                PremiumProductID.all.contains(transaction.productID),
                transaction.revocationDate == nil {
@@ -118,7 +128,14 @@ final class SubscriptionManager {
                 break
             }
         }
-        isPremium = active
+        // Only downgrade to non-premium if we actually observed entitlements to evaluate.
+        // Transaction.currentEntitlements can briefly return an empty sequence right after
+        // a purchase in the StoreKit test environment; don't clobber a freshly-granted state.
+        if active {
+            isPremium = true
+        } else if sawAny {
+            isPremium = false
+        }
     }
 
     // MARK: Trial Eligibility
@@ -144,12 +161,20 @@ final class SubscriptionManager {
             for await update in Transaction.updates {
                 guard let self else { return }
                 if case .verified(let transaction) = update {
+                    await self.applyVerifiedTransaction(transaction)
                     await transaction.finish()
                     await self.refreshEntitlements()
                     await self.refreshTrialEligibility()
                 }
             }
         }
+    }
+
+    private func applyVerifiedTransaction(_ transaction: StoreKit.Transaction) {
+        guard PremiumProductID.all.contains(transaction.productID),
+              transaction.revocationDate == nil,
+              transaction.expirationDate.map({ $0 > Date() }) ?? true else { return }
+        isPremium = true
     }
 
     private func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
