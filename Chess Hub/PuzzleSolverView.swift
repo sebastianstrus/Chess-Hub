@@ -253,7 +253,7 @@ HStack(spacing: DS.Spacing.sm) {
 
             // Popularity
             VStack(spacing: 2) {
-                Text("\(puzzle.popularity)%")
+                Text((Double(puzzle.popularity) / 100.0).formatted(.percent))
                     .font(.system(size: 22, weight: .bold, design: .rounded))
                     .foregroundColor(DS.Colors.textPrimary)
                 Text("Popularity")
