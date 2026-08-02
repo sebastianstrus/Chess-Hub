@@ -36,7 +36,7 @@ struct OnboardingView: View {
             subtitle: String(localized: "Structured Puzzle Categories"),
             description: String(localized: "From instant mate-in-one shots to complex four-move combinations. Every puzzle teaches you a new pattern."),
             accentColor: Color(hex: "#A0B8D0"),
-            features: [String(localized: "Mate in 1–4 challenges"), String(localized: "Time attack: 10 min"), String(localized: "Special Selfmate puzzles"), String(localized: "Step-by-step solutions")]
+            features: [String(localized: "Mate in 1–4 challenges"), String(localized: "Time attack: 3 min"), String(localized: "Step-by-step solutions")]
         ),
         OnboardingPage(
             piece: "♛",
@@ -44,7 +44,7 @@ struct OnboardingView: View {
             subtitle: String(localized: "Save & Revisit Anytime"),
             description: String(localized: "Heart the puzzles you love most. Return to difficult positions until you've truly mastered them."),
             accentColor: Color(hex: "#E07080"),
-            features: [String(localized: "Unlimited favorites"), String(localized: "Quick access collection"), String(localized: "Never lose a puzzle")]
+            features: [String(localized: "Save favorites"), String(localized: "Quick access collection"), String(localized: "Never lose a puzzle")]
         )
     ]
 
