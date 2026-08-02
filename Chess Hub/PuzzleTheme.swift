@@ -147,7 +147,7 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
     /// Everything else requires premium (hard paywall).
     var isPremium: Bool {
         switch self {
-        case .mateIn1, .backRankMate, .hangingPiece, .favorites:
+        case .mateIn1, .favorites:
             return false
         default:
             return true
