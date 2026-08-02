@@ -392,20 +392,21 @@ private struct ProductOptionCard: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: DS.Spacing.sm) {
-                        Text(product.displayName)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundColor(DS.Colors.textPrimary)
-                        if let trialLabel {
-                            Text(trialLabel)
-                                .font(.system(size: 10, weight: .bold))
-                                .foregroundColor(DS.Colors.success)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(DS.Colors.success.opacity(0.15))
-                                .clipShape(Capsule())
-                                .overlay(Capsule().strokeBorder(DS.Colors.success.opacity(0.4), lineWidth: 1))
-                        }
+                    Text(product.displayName)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(DS.Colors.textPrimary)
+                        .lineLimit(1)
+                    if let trialLabel {
+                        Text(trialLabel)
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundColor(DS.Colors.success)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(DS.Colors.success.opacity(0.15))
+                            .clipShape(Capsule())
+                            .overlay(Capsule().strokeBorder(DS.Colors.success.opacity(0.4), lineWidth: 1))
                     }
                     Text(periodDescription)
                         .font(.system(size: 12))
@@ -424,6 +425,7 @@ private struct ProductOptionCard: View {
                         .tracking(0.5)
                 }
             }
+            .frame(minHeight: 44)
             .padding(DS.Spacing.md)
             .background(
                 ZStack {
