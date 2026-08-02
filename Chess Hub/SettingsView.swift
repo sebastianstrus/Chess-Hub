@@ -241,26 +241,6 @@ struct SettingsView: View {
                 )
             }
             .buttonStyle(.plain)
-
-            Button {
-                Task {
-                    await subs.restore()
-                    if !subs.isPremium {
-                        showRestoreNoneAlert = true
-                    }
-                }
-            } label: {
-                HStack {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 13))
-                    Text(String(localized: "Restore Purchases"))
-                        .font(.system(size: 14, weight: .semibold))
-                    Spacer()
-                }
-                .foregroundColor(DS.Colors.gold)
-                .padding(.vertical, DS.Spacing.sm)
-                .padding(.horizontal, DS.Spacing.md)
-            }
         }
     }
 
