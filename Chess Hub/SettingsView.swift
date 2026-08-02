@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject var appState: AppState
     @State private var showPermissionDeniedAlert = false
+    @State private var showIntro = false
     
     var body: some View {
         NavigationView {
@@ -102,6 +103,28 @@ struct SettingsView: View {
                             }
                         }
                         
+                        // Introduction Section
+                        SettingsSection(title: String(localized: "settings.intro")) {
+                            Button(action: { showIntro = true }) {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(String(localized: "settings.intro"))
+                                            .font(.body)
+                                            .foregroundColor(DS.Colors.textPrimary)
+                                            .multilineTextAlignment(.leading)
+                                        Text(String(localized: "settings.intro.description"))
+                                            .font(.caption)
+                                            .foregroundColor(DS.Colors.textSecondary)
+                                            .multilineTextAlignment(.leading)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption)
+                                        .foregroundColor(DS.Colors.textTertiary)
+                                }
+                            }
+                        }
+
                         // About Section
                         SettingsSection(title: String(localized: "settings.about")) {
                             HStack {
@@ -132,6 +155,10 @@ struct SettingsView: View {
                 Button(String(localized: "settings.cancel"), role: .cancel) { }
             } message: {
                 Text(String(localized: "settings.permissionDenied.message"))
+            }
+            .sheet(isPresented: $showIntro) {
+                OnboardingView()
+                    .environmentObject(appState)
             }
         }
     }

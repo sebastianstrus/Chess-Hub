@@ -16,6 +16,7 @@ struct OnboardingPage: Identifiable {
 
 struct OnboardingView: View {
     @EnvironmentObject var appState: AppState
+    @Environment(\.dismiss) private var dismiss
     @State private var currentPage = 0
     @State private var dragOffset: CGFloat = 0
     @State private var isAnimating = false
@@ -23,7 +24,7 @@ struct OnboardingView: View {
     let pages: [OnboardingPage] = [
         OnboardingPage(
             piece: "♔",
-            title: "Welcome to\nChess Hub",
+            title: String(localized: "Welcome to\nChess Hub"),
             subtitle: "Your Tactical Training Ground",
             description: "Sharpen your chess mind with hundreds of carefully curated puzzles across all skill levels.",
             accentColor: DS.Colors.gold,
@@ -138,6 +139,7 @@ struct OnboardingView: View {
 
     private func complete() {
         appState.hasSeenOnboarding = true
+        dismiss()
     }
 }
 
