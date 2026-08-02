@@ -119,6 +119,7 @@ struct PuzzleRowCard: View {
                 Text(String(localized: "Puzzle #\(puzzle.id)")).font(.system(size: 15, weight: .semibold))
                     .foregroundColor(DS.Colors.textPrimary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 RatingBadge(rating: puzzle.rating)
                 Text(String(localized: "\(puzzle.playerMoves.count) move\(puzzle.playerMoves.count == 1 ? "" : "s")"))
                     .font(.system(size: 12)).foregroundColor(DS.Colors.textTertiary)
