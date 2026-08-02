@@ -159,11 +159,6 @@ struct PaywallView: View {
                 subtitle: String(localized: "Beat your high score, again and again.")
             )
             FeatureRow(
-                icon: "magnifyingglass",
-                title: String(localized: "Find Puzzles by ID"),
-                subtitle: String(localized: "Jump straight to any puzzle.")
-            )
-            FeatureRow(
                 icon: "heart.fill",
                 title: String(localized: "Unlimited Favorites"),
                 subtitle: String(localized: "Save any puzzle for later.")
@@ -280,7 +275,7 @@ struct PaywallView: View {
             if subs.showTrialLabel(for: product) {
                 return String(localized: "7 days free, then \(product.displayPrice). Auto-renews. Cancel anytime in Settings.")
             } else {
-                return String(localized: "\(product.displayPrice). Auto-renews. Cancel anytime in Settings.")
+                return String(localized: "\(product.displayPrice). Auto-renews. Cancel anytime.")
             }
         }
         return String(localized: "One-time purchase. No recurring fees.")
@@ -471,7 +466,7 @@ private struct ProductOptionCard: View {
                         )
                         .clipShape(Capsule())
                         .tracking(0.8)
-                        .offset(x: -DS.Spacing.md, y: -8)
+                        .offset(x: -DS.Spacing.md, y: -4)
                 }
             }
         }
