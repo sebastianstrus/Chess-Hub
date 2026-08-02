@@ -158,7 +158,7 @@ struct OnboardingPageView: View {
                 // Outer ring
                 Circle()
                     .strokeBorder(page.accentColor.opacity(0.15), lineWidth: 1)
-                    .frame(width: 200, height: 200)
+                    .frame(width: 160, height: 160)
 
                 // Inner glow
                 Circle()
@@ -167,16 +167,16 @@ struct OnboardingPageView: View {
                             colors: [page.accentColor.opacity(0.15), .clear],
                             center: .center,
                             startRadius: 0,
-                            endRadius: 80
+                            endRadius: 64
                         )
                     )
-                    .frame(width: 180, height: 180)
+                    .frame(width: 144, height: 144)
 
                 // Piece
                 ZStack {
                     Circle()
                         .fill(DS.Colors.surfaceElevated)
-                        .frame(width: 130, height: 130)
+                        .frame(width: 104, height: 104)
                         .overlay(
                             Circle()
                                 .strokeBorder(
@@ -191,7 +191,7 @@ struct OnboardingPageView: View {
                         .shadow(color: page.accentColor.opacity(0.3), radius: 24, x: 0, y: 8)
 
                     Text(page.piece)
-                        .font(.system(size: 68))
+                        .font(.system(size: 54))
                         .foregroundColor(page.accentColor)
                         .shadow(color: page.accentColor.opacity(0.5), radius: 8)
                 }
@@ -199,7 +199,7 @@ struct OnboardingPageView: View {
             .scaleEffect(appeared ? 1 : 0.8)
             .opacity(appeared ? 1 : 0)
 
-            Spacer().frame(height: DS.Spacing.xxl)
+            Spacer().frame(height: DS.Spacing.lg)
 
             // Text content
             VStack(spacing: DS.Spacing.md) {
@@ -208,25 +208,29 @@ struct OnboardingPageView: View {
                     .foregroundColor(DS.Colors.textPrimary)
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Text(page.subtitle)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(page.accentColor)
                     .tracking(2)
                     .textCase(.uppercase)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Text(page.description)
                     .font(.system(size: 15, weight: .regular))
                     .foregroundColor(DS.Colors.textSecondary)
                     .multilineTextAlignment(.center)
-                    .lineSpacing(6)
+                    .lineSpacing(5)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, DS.Spacing.xl)
                     .padding(.top, DS.Spacing.xs)
             }
             .offset(y: appeared ? 0 : 20)
             .opacity(appeared ? 1 : 0)
 
-            Spacer().frame(height: DS.Spacing.xl)
+            Spacer().frame(height: DS.Spacing.lg)
 
             // Feature pills
             VStack(spacing: DS.Spacing.sm) {
@@ -243,7 +247,7 @@ struct OnboardingPageView: View {
                         Spacer()
                     }
                     .padding(.horizontal, DS.Spacing.lg)
-                    .padding(.vertical, 10)
+                    .padding(.vertical, 8)
                     .background(DS.Colors.surfaceElevated)
                     .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
                     .overlay(
