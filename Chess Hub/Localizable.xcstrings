@@ -6008,7 +6008,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne meurs jamais un problème"
+            "value" : "Ne perds jamais un problème"
           }
         },
         "it" : {
@@ -6020,7 +6020,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お気に入りの問題を見失わない"
+            "value" : "お気に入りの meを見失わない"
           }
         },
         "nb" : {
@@ -6032,7 +6032,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nigdy nie strać żadnego zadania"
+            "value" : "Nigdy nie strać zadania"
           }
         },
         "pt-BR" : {
@@ -6050,7 +6050,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ніколи не втрачай жодної задачі"
+            "value" : "Ніколи не втрачай задачі"
           }
         }
       }
