@@ -3,6 +3,8 @@ import SwiftUI
 struct PuzzleLibraryView: View {
     @Environment(PuzzleStore.self) private var store
     @State private var searchText = ""
+    @State private var showFindByIDSheet = false
+    @State private var foundPuzzleID: String?
 
     var body: some View {
         NavigationStack {
@@ -38,6 +40,24 @@ struct PuzzleLibraryView: View {
             .navigationTitle("Puzzles")
             .navigationBarTitleDisplayMode(.large)
             .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    FindByIDToolbarButton { showFindByIDSheet = true }
+                }
+            }
+            .sheet(isPresented: $showFindByIDSheet) {
+                FindPuzzleByIDSheet { id in
+                    foundPuzzleID = id
+                }
+                .environment(store)
+                .presentationDetents([.height(320)])
+                .presentationDragIndicator(.visible)
+            }
+            .navigationDestination(item: $foundPuzzleID) { id in
+                if let puzzle = store.puzzle(byID: id) {
+                    PuzzleSolverView(puzzle: puzzle)
+                }
+            }
         }
     }
 
@@ -46,6 +66,134 @@ struct PuzzleLibraryView: View {
         return PuzzleTheme.browsable.filter {
             $0.localizedName.localizedCaseInsensitiveContains(searchText) ||
             $0.description.localizedCaseInsensitiveContains(searchText)
+        }
+    }
+}
+
+// MARK: - Find by ID Toolbar Button
+struct FindByIDToolbarButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundColor(DS.Colors.gold)
+        }
+        .accessibilityLabel(Text(String(localized: "Find Puzzle by ID")))
+    }
+}
+
+// MARK: - Find Puzzle by ID Sheet
+struct FindPuzzleByIDSheet: View {
+    @Environment(PuzzleStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var inputID: String = ""
+    @State private var errorMessage: String?
+    @FocusState private var isFieldFocused: Bool
+
+    let onFound: (String) -> Void
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                DS.Colors.background.ignoresSafeArea()
+
+                VStack(alignment: .leading, spacing: DS.Spacing.lg) {
+                    Text(String(localized: "Enter the puzzle ID to open it directly."))
+                        .font(.system(size: 14))
+                        .foregroundColor(DS.Colors.textSecondary)
+
+                    HStack(spacing: DS.Spacing.sm) {
+                        Image(systemName: "number")
+                            .font(.system(size: 15))
+                            .foregroundColor(DS.Colors.textTertiary)
+                        TextField(String(localized: "Puzzle ID"), text: $inputID)
+                            .font(.system(size: 15))
+                            .foregroundColor(DS.Colors.textPrimary)
+                            .tint(DS.Colors.gold)
+                            .autocorrectionDisabled(true)
+                            .textInputAutocapitalization(.never)
+                            .submitLabel(.go)
+                            .focused($isFieldFocused)
+                            .onSubmit { submit() }
+                            .onChange(of: inputID) { errorMessage = nil }
+                        if !inputID.isEmpty {
+                            Button(action: { inputID = "" }) {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.system(size: 15))
+                                    .foregroundColor(DS.Colors.textTertiary)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, DS.Spacing.md)
+                    .frame(height: 48)
+                    .background(DS.Colors.surfaceElevated)
+                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.full))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: DS.Radius.full)
+                            .strokeBorder(errorMessage == nil ? DS.Colors.border : DS.Colors.danger.opacity(0.6), lineWidth: 1)
+                    )
+
+                    if let errorMessage {
+                        HStack(spacing: 6) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(.system(size: 12))
+                            Text(errorMessage)
+                                .font(.system(size: 13))
+                        }
+                        .foregroundColor(DS.Colors.danger)
+                    }
+
+                    Button(action: submit) {
+                        HStack {
+                            Spacer()
+                            Text(String(localized: "Search"))
+                                .font(.system(size: 16, weight: .semibold))
+                            Spacer()
+                        }
+                        .padding(.vertical, DS.Spacing.md)
+                        .background(
+                            LinearGradient(
+                                colors: [DS.Colors.gold, DS.Colors.goldDark],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .foregroundColor(DS.Colors.background)
+                        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
+                        .opacity(inputID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.5 : 1)
+                    }
+                    .disabled(inputID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+                    Spacer()
+                }
+                .padding(.horizontal, DS.Spacing.lg)
+                .padding(.top, DS.Spacing.lg)
+            }
+            .navigationTitle(String(localized: "Find Puzzle by ID"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(String(localized: "Cancel")) { dismiss() }
+                        .foregroundColor(DS.Colors.gold)
+                }
+            }
+            .onAppear { isFieldFocused = true }
+        }
+    }
+
+    private func submit() {
+        let trimmed = inputID.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        if let puzzle = store.puzzle(byID: trimmed) {
+            dismiss()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                onFound(puzzle.id)
+            }
+        } else {
+            errorMessage = String(localized: "No puzzle found with ID \"\(trimmed)\".")
         }
     }
 }

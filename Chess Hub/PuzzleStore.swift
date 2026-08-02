@@ -119,6 +119,12 @@ class PuzzleStore {
     func isSolved(_ id: String) -> Bool { solvedIDs.contains(id) }
     func isFavorite(_ id: String) -> Bool { favoriteIDs.contains(id) }
 
+    func puzzle(byID id: String) -> Puzzle? {
+        let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return puzzles.first { $0.id.caseInsensitiveCompare(trimmed) == .orderedSame }
+    }
+
     // MARK: - Mutations
 
     func markSolved(_ id: String) {
