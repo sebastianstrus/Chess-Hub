@@ -279,7 +279,6 @@ struct LiveChessBoardView: View {
             }
         }
         .aspectRatio(1, contentMode: .fit)
-        .overlay(alignment: .topTrailing) { flipButton }
         .onAppear { setupPuzzle() }
     }
 
@@ -415,23 +414,6 @@ struct LiveChessBoardView: View {
             .scaledToFit()
             .frame(width: sqSize * 0.88, height: sqSize * 0.88)
             .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 1)
-    }
-
-    // MARK: - Flip button
-
-    private var flipButton: some View {
-        Button {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { boardFlipped.toggle() }
-        } label: {
-            Image(systemName: "arrow.up.arrow.down")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(DS.Colors.textSecondary)
-                .padding(8)
-                .background(DS.Colors.surfaceElevated.opacity(0.9))
-                .clipShape(Circle())
-                .overlay(Circle().strokeBorder(DS.Colors.border, lineWidth: 1))
-        }
-        .padding(6)
     }
 
     // MARK: - Gesture handlers
