@@ -204,15 +204,22 @@ struct CategoryCard: View {
                                    startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
 
             // Decorative piece
-            VStack { HStack { Spacer()
-                Image(decorativePiece)
-                    .renderingMode(.template)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 56, height: 56)
-                    .foregroundColor(theme.gradient[0].opacity(0.15))
-                    .rotationEffect(.degrees(-10)).offset(x: 8, y: -8)
-            }; Spacer() }
+            VStack {
+                HStack {
+                    Spacer()
+                    
+                    Image(decorativePiece)
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 56, height: 56)
+                        .foregroundColor(theme.gradient[0].opacity(0.15))
+                        .rotationEffect(.degrees(-10))
+                        .offset(x: -8, y: 26)
+                };
+                
+                Spacer()
+            }
 
             VStack(alignment: .leading, spacing: DS.Spacing.sm) {
                 ZStack {
