@@ -273,7 +273,7 @@ struct PaywallView: View {
         guard let product = currentProduct else { return "" }
         if PremiumProductID.subscriptions.contains(product.id) {
             if subs.showTrialLabel(for: product) {
-                return String(localized: "7 days free, then \(product.displayPrice). Auto-renews. Cancel anytime in Settings.")
+                return String(localized: "7 days free, then \(product.displayPrice). Auto-renews. Cancel anytime.")
             } else {
                 return String(localized: "\(product.displayPrice). Auto-renews. Cancel anytime.")
             }
@@ -396,6 +396,7 @@ private struct ProductOptionCard: View {
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundColor(DS.Colors.textPrimary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     if let trialLabel {
                         Text(trialLabel)
                             .font(.system(size: 10, weight: .bold))
@@ -425,7 +426,7 @@ private struct ProductOptionCard: View {
                         .tracking(0.5)
                 }
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: 60)
             .padding(DS.Spacing.md)
             .background(
                 ZStack {
