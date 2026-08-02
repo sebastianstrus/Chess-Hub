@@ -117,9 +117,9 @@ struct StatsRowView: View {
 
     var body: some View {
         HStack(spacing: DS.Spacing.md) {
-            StatPill(value: "\(store.puzzles.count)", label: "Puzzles",   icon: "square.grid.2x2.fill")
-            StatPill(value: "\(store.totalSolved)",   label: "Solved",    icon: "checkmark.circle.fill")
-            StatPill(value: "\(store.totalFavorites)",label: "Saved",     icon: "heart.fill")
+            StatPill(value: "\(store.puzzles.count)", label: String(localized: "Puzzles"), icon: "square.grid.2x2.fill")
+            StatPill(value: "\(store.totalSolved)",   label: String(localized: "Solved"),  icon: "checkmark.circle.fill")
+            StatPill(value: "\(store.totalFavorites)",label: String(localized: "Saved"),   icon: "heart.fill")
         }
     }
 }
