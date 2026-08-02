@@ -44,7 +44,7 @@ struct PuzzleLibraryView: View {
     private var filteredThemes: [PuzzleTheme] {
         guard !searchText.isEmpty else { return PuzzleTheme.browsable }
         return PuzzleTheme.browsable.filter {
-            $0.rawValue.localizedCaseInsensitiveContains(searchText) ||
+            $0.localizedName.localizedCaseInsensitiveContains(searchText) ||
             $0.description.localizedCaseInsensitiveContains(searchText)
         }
     }
@@ -87,7 +87,7 @@ struct CategoryListRow: View {
                 Image(systemName: theme.icon).font(.system(size: 22, weight: .semibold)).foregroundColor(.white)
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(theme.rawValue).font(.system(size: 16, weight: .semibold)).foregroundColor(DS.Colors.textPrimary)
+                Text(theme.localizedName).font(.system(size: 16, weight: .semibold)).foregroundColor(DS.Colors.textPrimary)
                 Text(theme.description).font(.system(size: 13)).foregroundColor(DS.Colors.textTertiary).lineLimit(1)
             }
             Spacer()

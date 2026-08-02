@@ -205,7 +205,7 @@ struct CategoryCard: View {
                     Image(systemName: theme.icon).font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(theme.rawValue).font(.system(size: 15, weight: .semibold)).foregroundColor(DS.Colors.textPrimary)
+                    Text(theme.localizedName).font(.system(size: 15, weight: .semibold)).foregroundColor(DS.Colors.textPrimary)
                     Text("\(count) puzzle\(count == 1 ? "" : "s")").font(.system(size: 12, weight: .medium))
                         .foregroundColor(DS.Colors.textTertiary)
                 }

@@ -12,7 +12,7 @@ struct PuzzleListView: View {
         ZStack {
             DS.Colors.background.ignoresSafeArea()
             if puzzles.isEmpty {
-                EmptyStateView(message: "No puzzles found for \(theme.rawValue) with current filter.")
+                EmptyStateView(message: String(localized: "No puzzles found for \(theme.localizedName) with current filter."))
             } else {
                 ScrollView(showsIndicators: false) {
                     CategoryBannerView(theme: theme, count: puzzles.count)
