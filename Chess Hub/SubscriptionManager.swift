@@ -27,6 +27,7 @@ final class SubscriptionManager {
     private(set) var purchaseInProgress: Bool = false
     private(set) var loadError: String?
 
+    @ObservationIgnored
     private nonisolated(unsafe) var updatesTask: Task<Void, Never>?
 
     // MARK: Lifecycle
