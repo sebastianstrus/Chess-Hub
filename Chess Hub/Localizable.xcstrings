@@ -1010,31 +1010,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fortgeschritten"
+            "value": "Schwer"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Advanced"
+            "value": "Hard"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avanzado"
+            "value": "Difícil"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avancé"
+            "value": "Difficile"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avanzato"
+            "value": "Difficile"
           }
         },
         "ja": {
@@ -1046,31 +1046,31 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avansert"
+            "value": "Vanskelig"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaawansowany"
+            "value": "Trudny"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avançado"
+            "value": "Difícil"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avancerad"
+            "value": "Svår"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Просунутий"
+            "value": "Складний"
           }
         }
       }
@@ -1436,67 +1436,67 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anfänger"
+            "value": "Einfach"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beginner"
+            "value": "Easy"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Principiante"
+            "value": "Fácil"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Débutant"
+            "value": "Facile"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Principiante"
+            "value": "Facile"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "初心者"
+            "value": "初級"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nybegynner"
+            "value": "Enkel"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Początkujący"
+            "value": "Łatwy"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Iniciante"
+            "value": "Fácil"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nybörjare"
+            "value": "Lätt"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Початківець"
+            "value": "Legkyy"
           }
         }
       }
@@ -2752,7 +2752,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "エキスパート"
+            "value": "上級者"
           }
         },
         "nb": {
@@ -2770,7 +2770,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Especialista"
+            "value": "Expert"
           }
         },
         "sv": {
@@ -4148,31 +4148,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fortgeschritten"
+            "value": "Mittel"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Intermediate"
+            "value": "Medium"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Intermedio"
+            "value": "Medio"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Intermédiaire"
+            "value": "Moyen"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Intermedio"
+            "value": "Medio"
           }
         },
         "ja": {
@@ -4190,13 +4190,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Średniozaawansowany"
+            "value": "Średni"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Intermediário"
+            "value": "Médio"
           }
         },
         "sv": {
@@ -9501,13 +9501,13 @@
       }
     },
     "Train your tactical vision": {
-      "comment": "A description of the app.",
-      "isCommentAutoGenerated": true,
+      "comment": "Hero welcome tagline on the home screen.",
+      "isCommentAutoGenerated": false,
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trainiere dein taktisches Sehen"
+            "value": "Schärfe deinen taktischen Blick"
           }
         },
         "en": {
@@ -9525,31 +9525,31 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entraînez votre vision tactique"
+            "value": "Développe ta vision tactique"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allena la tua visione tattica"
+            "value": "Sviluppa la tua visione tattica"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "戦術的視野を鍛える"
+            "value": "戦術眼を鍛えよう"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tren din taktiske visjon"
+            "value": "Tren ditt taktiske blikk"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trenuj swoje widzenie taktyczne"
+            "value": "Rozwijaj zmysł taktyczny"
           }
         },
         "pt-BR": {
@@ -9561,13 +9561,13 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Träna din taktiska vision"
+            "value": "Träna ditt taktiska blick"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тренуйте тактичне бачення"
+            "value": "Rozvyvay taktychne bachennya"
           }
         }
       }
