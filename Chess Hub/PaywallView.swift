@@ -19,16 +19,16 @@ struct PaywallView: View {
             backgroundGradient.ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: DS.Spacing.xl) {
+                VStack(spacing: DS.Spacing.md) {
                     header
                     features
                     productList
                     ctaSection
                     legalLinks
-                    Spacer(minLength: DS.Spacing.xl)
+                    Spacer(minLength: DS.Spacing.md)
                 }
                 .padding(.horizontal, DS.Spacing.lg)
-                .padding(.top, DS.Spacing.md)
+                .padding(.top, DS.Spacing.sm)
             }
 
             closeButton
@@ -92,7 +92,7 @@ struct PaywallView: View {
     // MARK: Header
 
     private var header: some View {
-        VStack(spacing: DS.Spacing.md) {
+        VStack(spacing: DS.Spacing.sm) {
             ZStack {
                 Circle()
                     .fill(
@@ -100,16 +100,16 @@ struct PaywallView: View {
                             colors: [DS.Colors.gold.opacity(0.35), .clear],
                             center: .center,
                             startRadius: 0,
-                            endRadius: 80
+                            endRadius: 55
                         )
                     )
-                    .frame(width: 160, height: 160)
+                    .frame(width: 110, height: 110)
                 Circle()
                     .fill(DS.Colors.gold.opacity(0.12))
-                    .frame(width: 96, height: 96)
+                    .frame(width: 68, height: 68)
                     .overlay(Circle().strokeBorder(DS.Colors.gold.opacity(0.4), lineWidth: 1))
                 Image(systemName: "crown.fill")
-                    .font(.system(size: 42))
+                    .font(.system(size: 30))
                     .foregroundStyle(
                         LinearGradient(
                             colors: [DS.Colors.goldLight, DS.Colors.gold],
@@ -117,12 +117,12 @@ struct PaywallView: View {
                             endPoint: .bottom
                         )
                     )
-                    .shadow(color: DS.Colors.gold.opacity(0.6), radius: 12)
+                    .shadow(color: DS.Colors.gold.opacity(0.6), radius: 10)
             }
 
             VStack(spacing: DS.Spacing.xs) {
                 Text(String(localized: "Chess Hub Premium"))
-                    .font(.system(size: 32, weight: .bold, design: .serif))
+                    .font(.system(size: 24, weight: .bold, design: .serif))
                     .foregroundStyle(
                         LinearGradient(
                             colors: [DS.Colors.textPrimary, DS.Colors.goldLight],
@@ -131,12 +131,12 @@ struct PaywallView: View {
                         )
                     )
                 Text(String(localized: "Unlock every tactic. Master every endgame."))
-                    .font(.system(size: 15))
+                    .font(.system(size: 13))
                     .foregroundColor(DS.Colors.textSecondary)
                     .multilineTextAlignment(.center)
             }
         }
-        .padding(.top, DS.Spacing.xl)
+        .padding(.top, DS.Spacing.xs)
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 10)
         .onAppear {
@@ -238,11 +238,11 @@ struct PaywallView: View {
                         ProgressView().tint(DS.Colors.background)
                     } else {
                         Text(ctaText)
-                            .font(.system(size: 17, weight: .bold))
+                            .font(.system(size: 16, weight: .bold))
                             .foregroundColor(DS.Colors.background)
                     }
                 }
-                .frame(height: 56)
+                .frame(height: 50)
             }
             .disabled(subs.purchaseInProgress || currentProduct == nil)
             .opacity(currentProduct == nil ? 0.6 : 1)
@@ -289,7 +289,7 @@ struct PaywallView: View {
     // MARK: Legal & Restore
 
     private var legalLinks: some View {
-        VStack(spacing: DS.Spacing.md) {
+        VStack(spacing: DS.Spacing.sm) {
             Button {
                 Task {
                     await subs.restore()
@@ -299,7 +299,7 @@ struct PaywallView: View {
                 }
             } label: {
                 Text(String(localized: "Restore Purchases"))
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(DS.Colors.gold)
                     .underline()
             }
@@ -307,7 +307,7 @@ struct PaywallView: View {
             HStack(spacing: DS.Spacing.md) {
                 Link(destination: privacyURL) {
                     Text(String(localized: "Privacy Policy"))
-                        .font(.system(size: 12))
+                        .font(.system(size: 11))
                         .foregroundColor(DS.Colors.textTertiary)
                         .underline()
                 }
@@ -315,13 +315,12 @@ struct PaywallView: View {
                     .foregroundColor(DS.Colors.textTertiary)
                 Link(destination: termsURL) {
                     Text(String(localized: "Terms of Use"))
-                        .font(.system(size: 12))
+                        .font(.system(size: 11))
                         .foregroundColor(DS.Colors.textTertiary)
                         .underline()
                 }
             }
         }
-        .padding(.top, DS.Spacing.sm)
     }
 }
 
@@ -333,32 +332,32 @@ private struct FeatureRow: View {
     let subtitle: String
 
     var body: some View {
-        HStack(spacing: DS.Spacing.md) {
+        HStack(spacing: DS.Spacing.sm) {
             ZStack {
                 RoundedRectangle(cornerRadius: DS.Radius.sm)
                     .fill(DS.Colors.gold.opacity(0.15))
-                    .frame(width: 40, height: 40)
+                    .frame(width: 34, height: 34)
                     .overlay(
                         RoundedRectangle(cornerRadius: DS.Radius.sm)
                             .strokeBorder(DS.Colors.gold.opacity(0.3), lineWidth: 1)
                     )
                 Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(DS.Colors.gold)
             }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(title)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(DS.Colors.textPrimary)
                 Text(subtitle)
-                    .font(.system(size: 12))
+                    .font(.system(size: 11))
                     .foregroundColor(DS.Colors.textSecondary)
                     .lineLimit(2)
             }
             Spacer()
         }
-        .padding(.horizontal, DS.Spacing.md)
-        .padding(.vertical, DS.Spacing.sm)
+        .padding(.horizontal, DS.Spacing.sm)
+        .padding(.vertical, DS.Spacing.xs)
         .background(DS.Colors.surfaceElevated.opacity(0.5))
         .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
         .overlay(
