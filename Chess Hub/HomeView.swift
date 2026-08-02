@@ -188,7 +188,11 @@ struct CategoryCard: View {
 
             // Decorative piece
             VStack { HStack { Spacer()
-                Text(decorativePiece).font(.system(size: 48))
+                Image(decorativePiece)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 56, height: 56)
                     .foregroundColor(theme.gradient[0].opacity(0.15))
                     .rotationEffect(.degrees(-10)).offset(x: 8, y: -8)
             }; Spacer() }
@@ -215,7 +219,7 @@ struct CategoryCard: View {
     }
 
     private var decorativePiece: String {
-        ["♙","♘","♗","♖","♛","♚","♟","♞"][index % 8]
+        ["wP","wN","wB","wR","bQ","bK","bP","bN"][index % 8]
     }
 }
 
