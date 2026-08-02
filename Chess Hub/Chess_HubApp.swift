@@ -10,15 +10,17 @@ import SwiftUI
 @main
 struct Chess_HubApp: App {
     @State private var store = PuzzleStore()
-        @StateObject private var appState = AppState()
-     
-        var body: some Scene {
-            WindowGroup {
-                RootView()
-                    .environmentObject(appState)
-                    .environment(store)
-                    .preferredColorScheme(.dark)
-            }
+    @State private var subscriptions = SubscriptionManager()
+    @StateObject private var appState = AppState()
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environmentObject(appState)
+                .environment(store)
+                .environment(subscriptions)
+                .preferredColorScheme(.dark)
         }
     }
+}
      

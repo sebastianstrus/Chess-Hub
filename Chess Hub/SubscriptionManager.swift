@@ -1,0 +1,183 @@
+import Foundation
+import StoreKit
+import SwiftUI
+
+// MARK: - Product IDs
+
+enum PremiumProductID: String, CaseIterable {
+    case monthly  = "com.chesshub.premium.monthly"
+    case yearly   = "com.chesshub.premium.yearly"
+    case lifetime = "com.chesshub.premium.lifetime"
+
+    static var all: [String] { allCases.map(\.rawValue) }
+    static var subscriptions: [String] { [monthly.rawValue, yearly.rawValue] }
+}
+
+// MARK: - Subscription Manager
+
+@Observable
+@MainActor
+final class SubscriptionManager {
+
+    // MARK: State
+
+    private(set) var products: [Product] = []
+    private(set) var isPremium: Bool = false
+    private(set) var isTrialEligible: Bool = true
+    private(set) var purchaseInProgress: Bool = false
+    private(set) var loadError: String?
+
+    private nonisolated(unsafe) var updatesTask: Task<Void, Never>?
+
+    // MARK: Lifecycle
+
+    init() {
+        updatesTask = listenForTransactionUpdates()
+        Task {
+            await loadProducts()
+            await refreshEntitlements()
+            await refreshTrialEligibility()
+        }
+    }
+
+    deinit {
+        updatesTask?.cancel()
+    }
+
+    // MARK: Loading
+
+    func loadProducts() async {
+        do {
+            let fetched = try await Product.products(for: PremiumProductID.all)
+            products = fetched.sorted { lhs, rhs in
+                order(for: lhs.id) < order(for: rhs.id)
+            }
+            loadError = nil
+        } catch {
+            loadError = error.localizedDescription
+        }
+    }
+
+    private func order(for id: String) -> Int {
+        switch id {
+        case PremiumProductID.monthly.rawValue:  return 0
+        case PremiumProductID.yearly.rawValue:   return 1
+        case PremiumProductID.lifetime.rawValue: return 2
+        default: return 99
+        }
+    }
+
+    // MARK: Purchase / Restore
+
+    func purchase(_ product: Product) async -> Bool {
+        purchaseInProgress = true
+        defer { purchaseInProgress = false }
+
+        do {
+            let result = try await product.purchase()
+            switch result {
+            case .success(let verification):
+                let transaction = try checkVerified(verification)
+                await transaction.finish()
+                await refreshEntitlements()
+                await refreshTrialEligibility()
+                return true
+            case .userCancelled, .pending:
+                return false
+            @unknown default:
+                return false
+            }
+        } catch {
+            loadError = error.localizedDescription
+            return false
+        }
+    }
+
+    func restore() async {
+        do {
+            try await AppStore.sync()
+        } catch {
+            loadError = error.localizedDescription
+        }
+        await refreshEntitlements()
+        await refreshTrialEligibility()
+    }
+
+    // MARK: Entitlements
+
+    func refreshEntitlements() async {
+        var active = false
+        for await result in Transaction.currentEntitlements {
+            if let transaction = try? checkVerified(result),
+               PremiumProductID.all.contains(transaction.productID),
+               transaction.revocationDate == nil {
+                if let expiration = transaction.expirationDate, expiration < Date() {
+                    continue
+                }
+                active = true
+                break
+            }
+        }
+        isPremium = active
+    }
+
+    // MARK: Trial Eligibility
+
+    func refreshTrialEligibility() async {
+        // Trial eligibility applies to the auto-renewable subscription group.
+        // If any transaction in the group has been used, the user is no longer eligible.
+        var everSubscribed = false
+        for await result in Transaction.all {
+            if case .verified(let transaction) = result,
+               PremiumProductID.subscriptions.contains(transaction.productID) {
+                everSubscribed = true
+                break
+            }
+        }
+        isTrialEligible = !everSubscribed
+    }
+
+    // MARK: - Helpers
+
+    private func listenForTransactionUpdates() -> Task<Void, Never> {
+        Task.detached { [weak self] in
+            for await update in Transaction.updates {
+                guard let self else { return }
+                if case .verified(let transaction) = update {
+                    await transaction.finish()
+                    await self.refreshEntitlements()
+                    await self.refreshTrialEligibility()
+                }
+            }
+        }
+    }
+
+    private func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
+        switch result {
+        case .unverified(_, let error):
+            throw error
+        case .verified(let value):
+            return value
+        }
+    }
+
+    // MARK: - Product Convenience
+
+    var monthlyProduct: Product? {
+        products.first { $0.id == PremiumProductID.monthly.rawValue }
+    }
+    var yearlyProduct: Product? {
+        products.first { $0.id == PremiumProductID.yearly.rawValue }
+    }
+    var lifetimeProduct: Product? {
+        products.first { $0.id == PremiumProductID.lifetime.rawValue }
+    }
+
+    /// True if this product is an auto-renewable subscription that offers a free trial
+    /// AND the user is currently eligible for it.
+    func showTrialLabel(for product: Product) -> Bool {
+        guard isTrialEligible else { return false }
+        guard PremiumProductID.subscriptions.contains(product.id) else { return false }
+        return product.subscription?.introductoryOffer?.paymentMode == .freeTrial
+    }
+}

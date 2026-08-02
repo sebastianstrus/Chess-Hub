@@ -2,9 +2,11 @@ import SwiftUI
 
 struct PuzzleLibraryView: View {
     @Environment(PuzzleStore.self) private var store
+    @Environment(SubscriptionManager.self) private var subs
     @State private var searchText = ""
     @State private var showFindByIDSheet = false
     @State private var foundPuzzleID: String?
+    @State private var showPaywall = false
 
     var body: some View {
         NavigationStack {
@@ -18,10 +20,20 @@ struct PuzzleLibraryView: View {
 
                         LazyVStack(spacing: DS.Spacing.md) {
                             ForEach(filteredThemes) { theme in
-                                NavigationLink(destination: PuzzleListView(theme: theme)) {
-                                    CategoryListRow(theme: theme, count: store.totalCount(forTheme: theme))
+                                let locked = theme.isPremium && !subs.isPremium
+                                if locked {
+                                    Button {
+                                        showPaywall = true
+                                    } label: {
+                                        CategoryListRow(theme: theme, count: store.totalCount(forTheme: theme), isLocked: true)
+                                    }
+                                    .buttonStyle(.plain)
+                                } else {
+                                    NavigationLink(destination: PuzzleListView(theme: theme)) {
+                                        CategoryListRow(theme: theme, count: store.totalCount(forTheme: theme), isLocked: false)
+                                    }
+                                    .buttonStyle(.plain)
                                 }
-                                .buttonStyle(.plain)
                             }
                         }
                         .padding(.horizontal, DS.Spacing.lg)
@@ -42,7 +54,13 @@ struct PuzzleLibraryView: View {
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    FindByIDToolbarButton { showFindByIDSheet = true }
+                    FindByIDToolbarButton {
+                        if subs.isPremium {
+                            showFindByIDSheet = true
+                        } else {
+                            showPaywall = true
+                        }
+                    }
                 }
             }
             .sheet(isPresented: $showFindByIDSheet) {
@@ -57,6 +75,10 @@ struct PuzzleLibraryView: View {
                 if let puzzle = store.puzzle(byID: id) {
                     PuzzleSolverView(puzzle: puzzle)
                 }
+            }
+            .fullScreenCover(isPresented: $showPaywall) {
+                PaywallView()
+                    .environment(subs)
             }
         }
     }
@@ -223,7 +245,9 @@ struct SearchBar: View {
 
 // MARK: - Category List Row
 struct CategoryListRow: View {
-    let theme: PuzzleTheme; let count: Int
+    let theme: PuzzleTheme
+    let count: Int
+    var isLocked: Bool = false
 
     var body: some View {
         HStack(spacing: DS.Spacing.md) {
@@ -235,22 +259,56 @@ struct CategoryListRow: View {
                 Image(systemName: theme.icon).font(.system(size: 22, weight: .semibold)).foregroundColor(.white)
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(theme.localizedName).font(.system(size: 16, weight: .semibold)).foregroundColor(DS.Colors.textPrimary)
+                HStack(spacing: 6) {
+                    Text(theme.localizedName).font(.system(size: 16, weight: .semibold)).foregroundColor(DS.Colors.textPrimary)
+                    if isLocked {
+                        PremiumBadge()
+                    }
+                }
                 Text(theme.description).font(.system(size: 13)).foregroundColor(DS.Colors.textTertiary).lineLimit(1)
             }
             Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
-                Text("\(count)").font(.system(size: 18, weight: .bold, design: .rounded))
-                    .foregroundColor(theme.gradient[0])
-                HStack(spacing: 2) {
-                    Text(theme.difficulty).font(.system(size: 11)).foregroundColor(DS.Colors.textTertiary)
-                    Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
-                        .foregroundColor(DS.Colors.textTertiary)
+            if isLocked {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(DS.Colors.gold)
+            } else {
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("\(count)").font(.system(size: 18, weight: .bold, design: .rounded))
+                        .foregroundColor(theme.gradient[0])
+                    HStack(spacing: 2) {
+                        Text(theme.difficulty).font(.system(size: 11)).foregroundColor(DS.Colors.textTertiary)
+                        Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
+                            .foregroundColor(DS.Colors.textTertiary)
+                    }
                 }
             }
         }
         .padding(DS.Spacing.md).background(DS.Colors.surfaceElevated)
         .clipShape(RoundedRectangle(cornerRadius: DS.Radius.lg))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.lg).strokeBorder(DS.Colors.border, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: DS.Radius.lg).strokeBorder(
+            isLocked ? DS.Colors.gold.opacity(0.35) : DS.Colors.border,
+            lineWidth: 1)
+        )
+        .opacity(isLocked ? 0.85 : 1.0)
+    }
+}
+
+// MARK: - Premium Badge
+struct PremiumBadge: View {
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "crown.fill")
+                .font(.system(size: 8, weight: .bold))
+            Text(String(localized: "PRO"))
+                .font(.system(size: 9, weight: .bold))
+                .tracking(0.8)
+        }
+        .foregroundColor(DS.Colors.gold)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .background(DS.Colors.gold.opacity(0.12))
+        .clipShape(Capsule())
+        .overlay(Capsule().strokeBorder(DS.Colors.gold.opacity(0.4), lineWidth: 1))
     }
 }

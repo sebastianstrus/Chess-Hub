@@ -2,9 +2,12 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject var appState: AppState
+    @Environment(SubscriptionManager.self) private var subs
     @State private var showPermissionDeniedAlert = false
     @State private var showIntro = false
-    
+    @State private var showPaywall = false
+    @State private var showRestoreNoneAlert = false
+
     var body: some View {
         NavigationView {
             ZStack {
@@ -12,6 +15,9 @@ struct SettingsView: View {
                 
                 ScrollView {
                     VStack(spacing: 20) {
+                        // Premium Section
+                        premiumSection
+
                         // Daily Reminder Section
                         SettingsSection(title: String(localized: "settings.dailyReminder")) {
                             VStack(spacing: 12) {
@@ -160,9 +166,104 @@ struct SettingsView: View {
                 OnboardingView()
                     .environmentObject(appState)
             }
+            .fullScreenCover(isPresented: $showPaywall) {
+                PaywallView()
+                    .environment(subs)
+            }
+            .alert(String(localized: "Nothing to Restore"), isPresented: $showRestoreNoneAlert) {
+                Button(String(localized: "OK"), role: .cancel) { }
+            } message: {
+                Text(String(localized: "No active premium purchases were found on your Apple ID."))
+            }
         }
     }
-    
+
+    // Premium section (upgrade or active status)
+    @ViewBuilder
+    private var premiumSection: some View {
+        if subs.isPremium {
+            SettingsSection(title: String(localized: "Chess Hub Premium")) {
+                HStack(spacing: DS.Spacing.md) {
+                    ZStack {
+                        Circle().fill(DS.Colors.gold.opacity(0.15)).frame(width: 40, height: 40)
+                            .overlay(Circle().strokeBorder(DS.Colors.gold.opacity(0.4), lineWidth: 1))
+                        Image(systemName: "crown.fill")
+                            .font(.system(size: 16))
+                            .foregroundColor(DS.Colors.gold)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(localized: "Premium Active"))
+                            .font(.body).foregroundColor(DS.Colors.textPrimary)
+                        Text(String(localized: "You have unlimited access."))
+                            .font(.caption).foregroundColor(DS.Colors.textSecondary)
+                    }
+                    Spacer()
+                }
+            }
+        } else {
+            Button {
+                showPaywall = true
+            } label: {
+                HStack(spacing: DS.Spacing.md) {
+                    ZStack {
+                        Circle()
+                            .fill(
+                                LinearGradient(
+                                    colors: [DS.Colors.goldLight, DS.Colors.gold],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .frame(width: 44, height: 44)
+                        Image(systemName: "crown.fill")
+                            .font(.system(size: 18))
+                            .foregroundColor(DS.Colors.background)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(localized: "Upgrade to Premium"))
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(DS.Colors.textPrimary)
+                        Text(String(localized: "Unlock all categories and features"))
+                            .font(.caption)
+                            .foregroundColor(DS.Colors.textSecondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption)
+                        .foregroundColor(DS.Colors.textTertiary)
+                }
+                .padding(DS.Spacing.md)
+                .background(DS.Colors.surface)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .strokeBorder(DS.Colors.gold.opacity(0.35), lineWidth: 1)
+                )
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                Task {
+                    await subs.restore()
+                    if !subs.isPremium {
+                        showRestoreNoneAlert = true
+                    }
+                }
+            } label: {
+                HStack {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 13))
+                    Text(String(localized: "Restore Purchases"))
+                        .font(.system(size: 14, weight: .semibold))
+                    Spacer()
+                }
+                .foregroundColor(DS.Colors.gold)
+                .padding(.vertical, DS.Spacing.sm)
+                .padding(.horizontal, DS.Spacing.md)
+            }
+        }
+    }
+
     // Get the current language name
     private var currentLanguageName: String {
         let locale = Locale.current
@@ -229,4 +330,5 @@ struct SettingsSection<Content: View>: View {
 #Preview {
     SettingsView()
         .environmentObject(AppState())
+        .environment(SubscriptionManager())
 }

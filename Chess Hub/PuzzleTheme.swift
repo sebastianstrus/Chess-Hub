@@ -142,4 +142,15 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
     static var browsable: [PuzzleTheme] {
         allCases.filter { $0 != .favorites }
     }
+
+    /// Categories fully accessible without a premium subscription.
+    /// Everything else requires premium (hard paywall).
+    var isPremium: Bool {
+        switch self {
+        case .mateIn1, .backRankMate, .hangingPiece, .favorites:
+            return false
+        default:
+            return true
+        }
+    }
 }

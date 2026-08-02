@@ -158,22 +158,39 @@ struct SectionHeader: View {
 // MARK: - Category Grid
 struct CategoryGridView: View {
     @Environment(PuzzleStore.self) private var store
+    @Environment(SubscriptionManager.self) private var subs
+    @State private var showPaywall = false
     let columns = [GridItem(.flexible(), spacing: DS.Spacing.md), GridItem(.flexible(), spacing: DS.Spacing.md)]
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: DS.Spacing.md) {
             ForEach(Array(PuzzleTheme.featured.enumerated()), id: \.element) { index, theme in
-                NavigationLink(destination: PuzzleListView(theme: theme)) {
-                    CategoryCard(theme: theme, count: store.totalCount(forTheme: theme), index: index)
+                let locked = theme.isPremium && !subs.isPremium
+                if locked {
+                    Button {
+                        showPaywall = true
+                    } label: {
+                        CategoryCard(theme: theme, count: store.totalCount(forTheme: theme), index: index, isLocked: true)
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    NavigationLink(destination: PuzzleListView(theme: theme)) {
+                        CategoryCard(theme: theme, count: store.totalCount(forTheme: theme), index: index, isLocked: false)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
+        }
+        .fullScreenCover(isPresented: $showPaywall) {
+            PaywallView()
+                .environment(subs)
         }
     }
 }
 
 struct CategoryCard: View {
     let theme: PuzzleTheme; let count: Int; let index: Int
+    var isLocked: Bool = false
     @State private var appeared = false
 
     var body: some View {
@@ -210,6 +227,23 @@ struct CategoryCard: View {
                         .foregroundColor(DS.Colors.textTertiary)
                 }
             }.padding(DS.Spacing.md)
+
+            if isLocked {
+                VStack {
+                    HStack {
+                        Spacer()
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(DS.Colors.gold)
+                            .padding(6)
+                            .background(DS.Colors.background.opacity(0.7))
+                            .clipShape(Circle())
+                            .overlay(Circle().strokeBorder(DS.Colors.gold.opacity(0.35), lineWidth: 1))
+                            .padding(DS.Spacing.sm)
+                    }
+                    Spacer()
+                }
+            }
         }
         .frame(height: 130)
         .scaleEffect(appeared ? 1 : 0.9).opacity(appeared ? 1 : 0)
