@@ -85,9 +85,11 @@ struct SettingsView: View {
                                         Text(String(localized: "settings.language"))
                                             .font(.body)
                                             .foregroundColor(DS.Colors.textPrimary)
+                                            .multilineTextAlignment(.leading)
                                         Text(String(localized: "settings.language.description"))
                                             .font(.caption)
                                             .foregroundColor(DS.Colors.textSecondary)
+                                            .multilineTextAlignment(.leading)
                                     }
                                     Spacer()
                                     Text(currentLanguageName)
