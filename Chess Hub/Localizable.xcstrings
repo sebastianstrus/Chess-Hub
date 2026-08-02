@@ -1516,73 +1516,73 @@
         }
       }
     },
-    "500+ hand-picked puzzles" : {
+    "50K+ puzzles" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Über 500 handverlesene Aufgaben"
+            "value" : "50.000+ Aufgaben"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "500+ hand-picked puzzles"
+            "value" : "50K+ puzzles"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Más de 500 problemas seleccionados"
+            "value" : "Más de 50 mil problemas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus de 500 problèmes sélectionnés avec soin"
+            "value" : "Plus de 50 000 problèmes"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oltre 500 problemi selezionati a mano"
+            "value" : "Oltre 50.000 problemi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "500問以上の厳選された問題"
+            "value" : "5万問以上の問題"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "500+ håndplukkede oppgaver"
+            "value" : "50 000+ oppgaver"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "500+ ręcznie wyselekcjonowanych zadań"
+            "value" : "50 000+ zadań"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mais de 500 desafios selecionados a dedo"
+            "value" : "Mais de 50 mil desafios"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "500+ handplockade uppgifter"
+            "value" : "50 000+ uppgifter"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "500+ ретельно відібраних задач"
+            "value" : "50 000+ задач"
           }
         }
       }
@@ -5634,67 +5634,67 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matt in 1–4 Herausforderungen"
+            "value" : "Matt in 1–4 Zügen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mate in 1–4 challenges"
+            "value" : "Mate in 1–4 moves"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desafíos de mate en 1–4"
+            "value" : "Mate en 1–4 jugadas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Défis de mat en 1–4"
+            "value" : "Mat en 1–4 coups"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sfide di scacco matto in 1–4"
+            "value" : "Scacco matto in 1–4 mosse"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1〜4手詰めチャレンジ"
+            "value" : "1〜4手詰めの問題"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matt i 1–4 utfordringer"
+            "value" : "Matt i 1–4 trekk"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyzwania mat w 1–4"
+            "value" : "Mat w 1–4 ruchach"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desafios de mate em 1–4"
+            "value" : "Xeque-mate em 1–4 lances"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matt i 1–4 utmaningar"
+            "value" : "Matt i 1–4 drag"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виклики мату в 1–4 ходи"
+            "value" : "Мат у 1–4 ходи"
           }
         }
       }
@@ -7563,67 +7563,67 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schnellzugriff-Sammlung"
+            "value" : "Schnellzugriff"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quick access collection"
+            "value" : "Quick Access"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colección de acceso rápido"
+            "value" : "Acceso rápido"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collection à accès rapide"
+            "value" : "Accès rapide"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collezione ad accesso rapido"
+            "value" : "Accesso rapido"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "クイックアクセスコレクション"
+            "value" : "クイックアクセス"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hurtigtilgang-samling"
+            "value" : "Hurtigtilgang"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kolekcja szybkiego dostępu"
+            "value" : "Szybki dostęp"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coleção de acesso rápido"
+            "value" : "Acesso rápido"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snabbåtkomst-samling"
+            "value" : "Snabbåtkomst"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Колекція швидкого доступу"
+            "value" : "Швидкий доступ"
           }
         }
       }
