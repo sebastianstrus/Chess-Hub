@@ -25,26 +25,26 @@ struct OnboardingView: View {
         OnboardingPage(
             piece: "♔",
             title: String(localized: "Welcome to\nChess Hub"),
-            subtitle: "Your Tactical Training Ground",
-            description: "Sharpen your chess mind with hundreds of carefully curated puzzles across all skill levels.",
+            subtitle: String(localized: "Your Tactical Training Ground"),
+            description: String(localized: "Sharpen your chess mind with hundreds of carefully curated puzzles across all skill levels."),
             accentColor: DS.Colors.gold,
-            features: ["500+ hand-picked puzzles", "5 difficulty categories", "Track your progress"]
+            features: [String(localized: "500+ hand-picked puzzles"), String(localized: "5 difficulty categories"), String(localized: "Track your progress")]
         ),
         OnboardingPage(
             piece: "♞",
-            title: "Train Like\na Grandmaster",
-            subtitle: "Structured Puzzle Categories",
-            description: "From instant mate-in-one shots to complex four-move combinations. Every puzzle teaches you a new pattern.",
+            title: String(localized: "Train Like\na Grandmaster"),
+            subtitle: String(localized: "Structured Puzzle Categories"),
+            description: String(localized: "From instant mate-in-one shots to complex four-move combinations. Every puzzle teaches you a new pattern."),
             accentColor: Color(hex: "#A0B8D0"),
-            features: ["Mate in 1–4 challenges", "Special Selfmate puzzles", "Step-by-step solutions"]
+            features: [String(localized: "Mate in 1–4 challenges"), String(localized: "Time attack: 10 min"), String(localized: "Special Selfmate puzzles"), String(localized: "Step-by-step solutions")]
         ),
         OnboardingPage(
             piece: "♛",
-            title: "Build Your\nFavorites",
-            subtitle: "Save & Revisit Anytime",
-            description: "Heart the puzzles you love most. Return to difficult positions until you've truly mastered them.",
+            title: String(localized: "Build Your\nFavorites"),
+            subtitle: String(localized: "Save & Revisit Anytime"),
+            description: String(localized: "Heart the puzzles you love most. Return to difficult positions until you've truly mastered them."),
             accentColor: Color(hex: "#E07080"),
-            features: ["Unlimited favorites", "Quick access collection", "Never lose a puzzle"]
+            features: [String(localized: "Unlimited favorites"), String(localized: "Quick access collection"), String(localized: "Never lose a puzzle")]
         )
     ]
 
@@ -60,7 +60,7 @@ struct OnboardingView: View {
                 HStack {
                     Spacer()
                     Button(action: complete) {
-                        Text("Skip")
+                        Text(String(localized: "Skip"))
                             .font(.system(size: 14, weight: .medium))
                             .foregroundColor(DS.Colors.textTertiary)
                             .padding(.horizontal, DS.Spacing.md)
@@ -99,7 +99,7 @@ struct OnboardingView: View {
                     // CTA Button
                     Button(action: advance) {
                         HStack(spacing: DS.Spacing.sm) {
-                            Text(currentPage == pages.count - 1 ? "Start Solving" : "Continue")
+                            Text(currentPage == pages.count - 1 ? String(localized: "Start Solving") : String(localized: "Continue"))
                                 .font(.system(size: 17, weight: .semibold))
                                 .foregroundColor(DS.Colors.background)
 
