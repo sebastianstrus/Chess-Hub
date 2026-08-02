@@ -268,19 +268,14 @@ struct CategoryListRow: View {
                 Text(theme.description).font(.system(size: 13)).foregroundColor(DS.Colors.textTertiary).lineLimit(1)
             }
             Spacer()
-            if isLocked {
-                Image(systemName: "lock.fill")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(DS.Colors.gold)
-            } else {
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text("\(count)").font(.system(size: 18, weight: .bold, design: .rounded))
-                        .foregroundColor(theme.gradient[0])
-                    HStack(spacing: 2) {
-                        Text(theme.difficulty).font(.system(size: 11)).foregroundColor(DS.Colors.textTertiary)
-                        Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
-                            .foregroundColor(DS.Colors.textTertiary)
-                    }
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("\(count)").font(.system(size: 18, weight: .bold, design: .rounded))
+                    .foregroundColor(isLocked ? DS.Colors.textSecondary : theme.gradient[0])
+                HStack(spacing: 4) {
+                    Text(theme.difficulty).font(.system(size: 11)).foregroundColor(DS.Colors.textTertiary)
+                    Image(systemName: isLocked ? "lock.fill" : "chevron.right")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundColor(isLocked ? DS.Colors.gold : DS.Colors.textTertiary)
                 }
             }
         }
