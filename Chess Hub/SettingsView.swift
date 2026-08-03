@@ -9,7 +9,7 @@ struct SettingsView: View {
     @State private var showRestoreNoneAlert = false
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ZStack {
                 DS.Colors.background.ignoresSafeArea()
                 
