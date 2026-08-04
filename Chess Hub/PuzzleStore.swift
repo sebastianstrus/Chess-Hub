@@ -162,6 +162,12 @@ class PuzzleStore {
         saveFavorites()
     }
 
+    func resetProgress() {
+        solvedIDs.removeAll()
+        recentlySolvedIDs.removeAll()
+        saveProgress()
+    }
+
     // MARK: - Stats
 
     var totalSolved: Int { solvedIDs.count }

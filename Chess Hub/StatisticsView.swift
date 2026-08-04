@@ -2,6 +2,7 @@ import SwiftUI
 
 struct StatisticsView: View {
     @Environment(PuzzleStore.self) private var store
+    @State private var showResetConfirmation = false
 
     var body: some View {
         ZStack {
@@ -31,6 +32,11 @@ struct StatisticsView: View {
                             }
                         }
                     }
+
+                    ResetProgressButton(isDisabled: store.totalSolved == 0) {
+                        showResetConfirmation = true
+                    }
+                    .padding(.top, DS.Spacing.sm)
                 }
                 .padding(.horizontal, DS.Spacing.lg)
                 .padding(.top, DS.Spacing.md)
@@ -40,6 +46,49 @@ struct StatisticsView: View {
         .navigationTitle(String(localized: "statistics.title"))
         .navigationBarTitleDisplayMode(.large)
         .toolbarColorScheme(.dark, for: .navigationBar)
+        .alert(
+            String(localized: "statistics.resetProgress.title"),
+            isPresented: $showResetConfirmation
+        ) {
+            Button(String(localized: "settings.cancel"), role: .cancel) { }
+            Button(String(localized: "statistics.resetProgress.confirm"), role: .destructive) {
+                store.resetProgress()
+            }
+        } message: {
+            Text(String(localized: "statistics.resetProgress.message"))
+        }
+    }
+}
+
+// MARK: - Reset Progress Button
+
+private struct ResetProgressButton: View {
+    let isDisabled: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: DS.Spacing.sm) {
+                Image(systemName: "arrow.counterclockwise")
+                    .font(.system(size: 14, weight: .semibold))
+                Text(String(localized: "statistics.resetProgress"))
+                    .font(.system(size: 15, weight: .semibold))
+            }
+            .foregroundColor(isDisabled ? DS.Colors.textTertiary : DS.Colors.danger)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, DS.Spacing.md)
+            .background(DS.Colors.surfaceElevated)
+            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
+            .overlay(
+                RoundedRectangle(cornerRadius: DS.Radius.md)
+                    .strokeBorder(
+                        isDisabled ? DS.Colors.border : DS.Colors.danger.opacity(0.4),
+                        lineWidth: 1
+                    )
+            )
+        }
+        .disabled(isDisabled)
+        .opacity(isDisabled ? 0.6 : 1)
     }
 }
 
