@@ -172,7 +172,7 @@ struct RatingFilterButton: View {
             HStack(spacing: DS.Spacing.sm) {
                 Image(systemName: "slider.horizontal.3")
                     .font(.system(size: 14, weight: .semibold))
-                Text(String(localized: "Rating: \(currentFilter.rawValue)"))
+                Text(String(localized: "Rating: \(currentFilter.displayName)"))
                     .font(.system(size: 14, weight: .medium))
                 Spacer()
                 Image(systemName: "chevron.down")
@@ -252,7 +252,7 @@ struct RatingRangeCard: View {
                 }
                 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(range.rawValue)
+                    Text(range.displayName)
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(DS.Colors.textPrimary)
                     Text(range == .all ? String(localized: "Show all puzzles") : String(localized: "Rating \(range.rawValue)"))

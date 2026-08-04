@@ -24,6 +24,13 @@ enum RatingRange: String, CaseIterable, Identifiable {
         range.contains(rating)
     }
     
+    var displayName: String {
+        switch self {
+        case .all: return String(localized: "All Levels")
+        default: return rawValue
+        }
+    }
+    
     var icon: String {
         switch self {
         case .all: return "square.grid.2x2"
