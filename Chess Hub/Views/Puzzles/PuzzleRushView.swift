@@ -249,18 +249,18 @@ struct PuzzleRushView: View {
                 VStack(spacing: DS.Spacing.md) {
                     RuleCard(
                         icon: "clock.fill",
-                        title: "3 Minutes",
-                        description: "Solve as many puzzles as you can"
+                        title: String(localized: "3 Minutes"),
+                        description: String(localized: "Solve as many puzzles as you can")
                     )
                     RuleCard(
                         icon: "heart.fill",
-                        title: "3 Lives",
-                        description: "Three wrong moves and you're out"
+                        title: String(localized: "3 Lives"),
+                        description: String(localized: "Three wrong moves and you're out")
                     )
                     RuleCard(
                         icon: "trophy.fill",
-                        title: "High Score",
-                        description: "Beat your personal best"
+                        title: String(localized: "High Score"),
+                        description: String(localized: "Beat your personal best")
                     )
                 }
                 .padding(.horizontal, DS.Spacing.lg)
