@@ -18,6 +18,28 @@ struct SettingsView: View {
                         // Premium Section
                         premiumSection
 
+                        // Statistics Section
+                        SettingsSection(title: String(localized: "settings.statistics")) {
+                            NavigationLink(destination: StatisticsView()) {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(String(localized: "settings.statistics"))
+                                            .font(.body)
+                                            .foregroundColor(DS.Colors.textPrimary)
+                                            .multilineTextAlignment(.leading)
+                                        Text(String(localized: "settings.statistics.description"))
+                                            .font(.caption)
+                                            .foregroundColor(DS.Colors.textSecondary)
+                                            .multilineTextAlignment(.leading)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption)
+                                        .foregroundColor(DS.Colors.textTertiary)
+                                }
+                            }
+                        }
+
                         // Daily Reminder Section
                         SettingsSection(title: String(localized: "settings.dailyReminder")) {
                             VStack(spacing: 12) {

@@ -1,0 +1,229 @@
+import SwiftUI
+
+struct StatisticsView: View {
+    @Environment(PuzzleStore.self) private var store
+
+    var body: some View {
+        ZStack {
+            DS.Colors.background.ignoresSafeArea()
+
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: DS.Spacing.lg) {
+                    OverallProgressCard(
+                        solved: store.totalSolved,
+                        total: store.totalPuzzles,
+                        favorites: store.totalFavorites
+                    )
+
+                    VStack(alignment: .leading, spacing: DS.Spacing.md) {
+                        Text(String(localized: "statistics.byCategory"))
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(DS.Colors.textSecondary)
+                            .padding(.horizontal, DS.Spacing.xs)
+
+                        LazyVStack(spacing: DS.Spacing.sm) {
+                            ForEach(PuzzleTheme.browsable) { theme in
+                                CategoryStatRow(
+                                    theme: theme,
+                                    solved: store.solvedCount(forTheme: theme),
+                                    total: store.totalCount(forTheme: theme)
+                                )
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, DS.Spacing.lg)
+                .padding(.top, DS.Spacing.md)
+                .padding(.bottom, DS.Spacing.xxxl)
+            }
+        }
+        .navigationTitle(String(localized: "statistics.title"))
+        .navigationBarTitleDisplayMode(.large)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+}
+
+// MARK: - Overall Progress Card
+
+private struct OverallProgressCard: View {
+    let solved: Int
+    let total: Int
+    let favorites: Int
+
+    private var progress: Double {
+        guard total > 0 else { return 0 }
+        return Double(solved) / Double(total)
+    }
+
+    private var percentText: String {
+        "\(Int((progress * 100).rounded()))%"
+    }
+
+    var body: some View {
+        VStack(spacing: DS.Spacing.md) {
+            HStack(alignment: .center, spacing: DS.Spacing.lg) {
+                ZStack {
+                    Circle()
+                        .stroke(DS.Colors.border, lineWidth: 8)
+                        .frame(width: 92, height: 92)
+                    Circle()
+                        .trim(from: 0, to: max(0.001, progress))
+                        .stroke(
+                            LinearGradient(
+                                colors: [DS.Colors.goldLight, DS.Colors.gold],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            style: StrokeStyle(lineWidth: 8, lineCap: .round)
+                        )
+                        .rotationEffect(.degrees(-90))
+                        .frame(width: 92, height: 92)
+                        .animation(.easeInOut(duration: 0.4), value: progress)
+                    Text(percentText)
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .foregroundColor(DS.Colors.textPrimary)
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(String(localized: "statistics.overall"))
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(DS.Colors.textSecondary)
+                    Text("\(solved) / \(total)")
+                        .font(.system(size: 24, weight: .bold, design: .rounded))
+                        .foregroundColor(DS.Colors.textPrimary)
+                    Text(String(localized: "statistics.puzzlesSolved"))
+                        .font(.system(size: 12))
+                        .foregroundColor(DS.Colors.textTertiary)
+                }
+
+                Spacer()
+            }
+
+            Divider().background(DS.Colors.border)
+
+            HStack(spacing: DS.Spacing.md) {
+                StatChip(
+                    icon: "checkmark.seal.fill",
+                    tint: DS.Colors.success,
+                    value: "\(solved)",
+                    label: String(localized: "statistics.solved")
+                )
+                StatChip(
+                    icon: "heart.fill",
+                    tint: Color(hex: "#E07080"),
+                    value: "\(favorites)",
+                    label: String(localized: "statistics.favorites")
+                )
+                StatChip(
+                    icon: "square.stack.3d.up.fill",
+                    tint: DS.Colors.gold,
+                    value: "\(total)",
+                    label: String(localized: "statistics.total")
+                )
+            }
+        }
+        .padding(DS.Spacing.md)
+        .background(DS.Colors.surfaceElevated)
+        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.lg))
+        .overlay(
+            RoundedRectangle(cornerRadius: DS.Radius.lg)
+                .strokeBorder(DS.Colors.border, lineWidth: 1)
+        )
+    }
+}
+
+// MARK: - Stat Chip
+
+private struct StatChip: View {
+    let icon: String
+    let tint: Color
+    let value: String
+    let label: String
+
+    var body: some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(tint)
+                Text(value)
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundColor(DS.Colors.textPrimary)
+            }
+            Text(label)
+                .font(.system(size: 11))
+                .foregroundColor(DS.Colors.textTertiary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, DS.Spacing.sm)
+        .background(DS.Colors.surface)
+        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.sm))
+    }
+}
+
+// MARK: - Category Stat Row
+
+private struct CategoryStatRow: View {
+    let theme: PuzzleTheme
+    let solved: Int
+    let total: Int
+
+    private var progress: Double {
+        guard total > 0 else { return 0 }
+        return Double(solved) / Double(total)
+    }
+
+    var body: some View {
+        VStack(spacing: DS.Spacing.sm) {
+            HStack(spacing: DS.Spacing.md) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: DS.Radius.sm)
+                        .fill(LinearGradient(colors: theme.gradient, startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .frame(width: 40, height: 40)
+                    Image(systemName: theme.icon)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundColor(.white)
+                }
+
+                Text(theme.localizedName)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(DS.Colors.textPrimary)
+                    .lineLimit(1)
+
+                Spacer()
+
+                Text("\(solved) / \(total)")
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundColor(theme.gradient[0])
+            }
+
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(DS.Colors.border)
+                        .frame(height: 6)
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(LinearGradient(colors: theme.gradient, startPoint: .leading, endPoint: .trailing))
+                        .frame(width: proxy.size.width * progress, height: 6)
+                        .animation(.easeInOut(duration: 0.4), value: progress)
+                }
+            }
+            .frame(height: 6)
+        }
+        .padding(DS.Spacing.md)
+        .background(DS.Colors.surfaceElevated)
+        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
+        .overlay(
+            RoundedRectangle(cornerRadius: DS.Radius.md)
+                .strokeBorder(DS.Colors.border, lineWidth: 1)
+        )
+    }
+}
+
+#Preview {
+    NavigationStack {
+        StatisticsView()
+            .environment(PuzzleStore())
+    }
+    .preferredColorScheme(.dark)
+}

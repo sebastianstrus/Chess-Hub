@@ -88,6 +88,17 @@ class PuzzleStore {
         }
         return themeCounts[theme.lichessKey] ?? 0
     }
+
+    func solvedCount(forTheme theme: PuzzleTheme) -> Int {
+        if theme == .favorites {
+            return favoriteIDs.intersection(solvedIDs).count
+        }
+        return puzzles.reduce(0) { count, puzzle in
+            count + (puzzle.themes.contains(theme.lichessKey) && solvedIDs.contains(puzzle.id) ? 1 : 0)
+        }
+    }
+
+    var totalPuzzles: Int { puzzles.count }
     
     var allFavorites: [Puzzle] {
         puzzles.filter { favoriteIDs.contains($0.id) }
