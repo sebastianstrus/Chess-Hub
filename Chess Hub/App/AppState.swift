@@ -19,6 +19,20 @@ class AppState: ObservableObject {
     @Published var dailyReminderEnabled: Bool = false
     
     @Published var dailyReminderTime: Date = Date()
+
+    /// Set from `.onOpenURL` when the user taps the widget or the daily
+    /// puzzle notification. `RootView` observes this and presents the
+    /// daily puzzle over whatever is currently on screen.
+    @Published var showDailyPuzzle: Bool = false
+
+    func handleDeepLink(_ url: URL) {
+        guard url.scheme == SharedStorage.deepLinkScheme else { return }
+        // Accept both chesshub://daily-puzzle and chesshub:///daily-puzzle
+        let target = url.host ?? url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        if target == "daily-puzzle" {
+            showDailyPuzzle = true
+        }
+    }
     
     // Toggle daily reminder with permission handling
     // Completion parameter: shouldShowAlert (true = show "go to settings" alert)
@@ -121,5 +135,45 @@ struct RootView: View {
         }
         .animation(.easeInOut(duration: 0.6), value: appState.showSplash)
         .animation(.easeInOut(duration: 0.5), value: appState.hasSeenOnboarding)
+        .fullScreenCover(isPresented: $appState.showDailyPuzzle) {
+            DailyPuzzleDeepLinkDestination()
+        }
+    }
+}
+
+// MARK: - Daily Puzzle Deep Link Destination
+
+/// Presented modally when the user opens the app via the widget tap or
+/// the daily puzzle notification. Waits for `PuzzleStore` to finish
+/// loading and then shows the daily puzzle inside its own navigation
+/// stack.
+struct DailyPuzzleDeepLinkDestination: View {
+    @Environment(PuzzleStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let puzzle = store.dailyPuzzle {
+                    PuzzleSolverView(puzzle: puzzle)
+                } else {
+                    ZStack {
+                        DS.Colors.background.ignoresSafeArea()
+                        ProgressView()
+                            .tint(DS.Colors.gold)
+                    }
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .foregroundColor(DS.Colors.textSecondary)
+                    }
+                }
+            }
+        }
     }
 }

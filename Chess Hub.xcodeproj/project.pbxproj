@@ -8,21 +8,89 @@
 
 /* Begin PBXBuildFile section */
 		7D20B7602F66FD50001FAC4E /* ChessKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7D20B75F2F66FD50001FAC4E /* ChessKit */; };
+		7D9D4B4430234328009452BA /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D9D4B4330234328009452BA /* WidgetKit.framework */; };
+		7D9D4B4630234328009452BA /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D9D4B4530234328009452BA /* SwiftUI.framework */; };
+		7D9D4B513023432A009452BA /* DailyPuzzleWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7D9D4B4130234327009452BA /* DailyPuzzleWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		7D9D4B4F3023432A009452BA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7DDDEE5B2F65B63C00858E60 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7D9D4B4030234327009452BA;
+			remoteInfo = DailyPuzzleWidgetExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		7D9D4B563023432A009452BA /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7D9D4B513023432A009452BA /* DailyPuzzleWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		7D9D4B4130234327009452BA /* DailyPuzzleWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DailyPuzzleWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		7D9D4B4330234328009452BA /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		7D9D4B4530234328009452BA /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		7D9D4B58302343E7009452BA /* DailyPuzzleWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DailyPuzzleWidgetExtension.entitlements; sourceTree = "<group>"; };
 		7DDDEE632F65B63C00858E60 /* Chess Hub.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Chess Hub.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		7D9D4B523023432A009452BA /* Exceptions for "DailyPuzzleWidget" folder in "DailyPuzzleWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 7D9D4B4030234327009452BA /* DailyPuzzleWidgetExtension */;
+		};
+		7D9D4B6230234AE9009452BA /* Exceptions for "Chess Hub" folder in "Chess Hub" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"Chess-Hub-Info.plist",
+			);
+			target = 7DDDEE622F65B63C00858E60 /* Chess Hub */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		7D9D4B4730234328009452BA /* DailyPuzzleWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				7D9D4B523023432A009452BA /* Exceptions for "DailyPuzzleWidget" folder in "DailyPuzzleWidgetExtension" target */,
+			);
+			path = DailyPuzzleWidget;
+			sourceTree = "<group>";
+		};
 		7DDDEE652F65B63C00858E60 /* Chess Hub */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				7D9D4B6230234AE9009452BA /* Exceptions for "Chess Hub" folder in "Chess Hub" target */,
+			);
 			path = "Chess Hub";
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		7D9D4B3E30234327009452BA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7D9D4B4630234328009452BA /* SwiftUI.framework in Frameworks */,
+				7D9D4B4430234328009452BA /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7DDDEE602F65B63C00858E60 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -34,10 +102,22 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		7D9D4B4230234328009452BA /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				7D9D4B4330234328009452BA /* WidgetKit.framework */,
+				7D9D4B4530234328009452BA /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		7DDDEE5A2F65B63C00858E60 = {
 			isa = PBXGroup;
 			children = (
+				7D9D4B58302343E7009452BA /* DailyPuzzleWidgetExtension.entitlements */,
 				7DDDEE652F65B63C00858E60 /* Chess Hub */,
+				7D9D4B4730234328009452BA /* DailyPuzzleWidget */,
+				7D9D4B4230234328009452BA /* Frameworks */,
 				7DDDEE642F65B63C00858E60 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -46,6 +126,7 @@
 			isa = PBXGroup;
 			children = (
 				7DDDEE632F65B63C00858E60 /* Chess Hub.app */,
+				7D9D4B4130234327009452BA /* DailyPuzzleWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -53,6 +134,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		7D9D4B4030234327009452BA /* DailyPuzzleWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7D9D4B533023432A009452BA /* Build configuration list for PBXNativeTarget "DailyPuzzleWidgetExtension" */;
+			buildPhases = (
+				7D9D4B3D30234327009452BA /* Sources */,
+				7D9D4B3E30234327009452BA /* Frameworks */,
+				7D9D4B3F30234327009452BA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7D9D4B4730234328009452BA /* DailyPuzzleWidget */,
+			);
+			name = DailyPuzzleWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = DailyPuzzleWidgetExtension;
+			productReference = 7D9D4B4130234327009452BA /* DailyPuzzleWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		7DDDEE622F65B63C00858E60 /* Chess Hub */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7DDDEE6E2F65B63E00858E60 /* Build configuration list for PBXNativeTarget "Chess Hub" */;
@@ -60,10 +163,12 @@
 				7DDDEE5F2F65B63C00858E60 /* Sources */,
 				7DDDEE602F65B63C00858E60 /* Frameworks */,
 				7DDDEE612F65B63C00858E60 /* Resources */,
+				7D9D4B563023432A009452BA /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				7D9D4B503023432A009452BA /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				7DDDEE652F65B63C00858E60 /* Chess Hub */,
@@ -83,9 +188,12 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2630;
+				LastSwiftUpdateCheck = 2650;
 				LastUpgradeCheck = 2630;
 				TargetAttributes = {
+					7D9D4B4030234327009452BA = {
+						CreatedOnToolsVersion = 26.5;
+					};
 					7DDDEE622F65B63C00858E60 = {
 						CreatedOnToolsVersion = 26.3;
 					};
@@ -109,11 +217,19 @@
 			projectRoot = "";
 			targets = (
 				7DDDEE622F65B63C00858E60 /* Chess Hub */,
+				7D9D4B4030234327009452BA /* DailyPuzzleWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		7D9D4B3F30234327009452BA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7DDDEE612F65B63C00858E60 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -124,6 +240,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		7D9D4B3D30234327009452BA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7DDDEE5F2F65B63C00858E60 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -133,7 +256,79 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		7D9D4B503023432A009452BA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7D9D4B4030234327009452BA /* DailyPuzzleWidgetExtension */;
+			targetProxy = 7D9D4B4F3023432A009452BA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		7D9D4B543023432A009452BA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = DailyPuzzleWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4SL936GBZY;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DailyPuzzleWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = DailyPuzzleWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sebastianstrus.chesspuzzles.DailyPuzzleWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7D9D4B553023432A009452BA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = DailyPuzzleWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4SL936GBZY;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DailyPuzzleWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = DailyPuzzleWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sebastianstrus.chesspuzzles.DailyPuzzleWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		7DDDEE6C2F65B63E00858E60 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -260,11 +455,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Chess Hub/Chess Hub.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 4SL936GBZY;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Chess-Hub-Info.plist";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -293,11 +490,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Chess Hub/Chess Hub.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 4SL936GBZY;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Chess-Hub-Info.plist";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -324,6 +523,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		7D9D4B533023432A009452BA /* Build configuration list for PBXNativeTarget "DailyPuzzleWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7D9D4B543023432A009452BA /* Debug */,
+				7D9D4B553023432A009452BA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		7DDDEE5E2F65B63C00858E60 /* Build configuration list for PBXProject "Chess Hub" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

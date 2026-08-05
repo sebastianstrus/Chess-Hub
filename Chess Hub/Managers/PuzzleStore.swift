@@ -158,6 +158,12 @@ class PuzzleStore {
         }
         
         saveProgress()
+
+        // Refresh the widget so the "solved" indicator updates immediately
+        // if the user just solved today's daily puzzle.
+        if let daily = dailyPuzzle, daily.id == id {
+            SharedStorage.reloadWidgetTimelines()
+        }
     }
 
     func toggleFavorite(_ id: String) {
@@ -173,6 +179,7 @@ class PuzzleStore {
         solvedIDs.removeAll()
         recentlySolvedIDs.removeAll()
         saveProgress()
+        SharedStorage.reloadWidgetTimelines()
     }
 
     // MARK: - Stats
@@ -221,7 +228,28 @@ class PuzzleStore {
                 self.puzzles = decoded
                 self.themeCounts = counts
                 self.isLoading = false
+                self.publishDailyPuzzleSnapshot()
             }
+        }
+    }
+
+    /// Writes today's daily puzzle to the App Group container so the
+    /// widget can render it. Also triggers a widget reload if the puzzle
+    /// changed since the last snapshot (typically a new day).
+    private func publishDailyPuzzleSnapshot() {
+        guard let daily = dailyPuzzle else { return }
+        let today = Calendar.current.startOfDay(for: Date())
+        let snapshot = DailyPuzzleSnapshot(
+            id: daily.id,
+            fen: daily.fen,
+            rating: daily.rating,
+            playerIsWhite: daily.playerIsWhite,
+            date: today
+        )
+        let previous = SharedStorage.readDailyPuzzle()
+        SharedStorage.writeDailyPuzzle(snapshot)
+        if previous != snapshot {
+            SharedStorage.reloadWidgetTimelines()
         }
     }
 
@@ -234,12 +262,17 @@ class PuzzleStore {
     private func saveProgress() {
         UserDefaults.standard.set(Array(solvedIDs), forKey: solvedKey)
         UserDefaults.standard.set(recentlySolvedIDs, forKey: recentlySolvedKey)
+        // Mirror solved IDs into the App Group so the widget can read them.
+        SharedStorage.writeSolvedIDs(solvedIDs)
     }
 
     private func loadProgress() {
         solvedIDs   = Set(UserDefaults.standard.stringArray(forKey: solvedKey) ?? [])
         favoriteIDs = Set(UserDefaults.standard.stringArray(forKey: favoritesKey) ?? [])
         recentlySolvedIDs = UserDefaults.standard.stringArray(forKey: recentlySolvedKey) ?? []
+        // Keep the App Group copy in sync on launch so the widget reflects
+        // the current solved state even before the user solves anything new.
+        SharedStorage.writeSolvedIDs(solvedIDs)
     }
 
     private func saveFavorites() {

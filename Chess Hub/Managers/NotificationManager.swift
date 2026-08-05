@@ -81,6 +81,11 @@ class NotificationManager {
         content.body = String(localized: "notification.dailyPuzzle.body")
         content.sound = .default
         content.badge = 1
+        // Deep link so tapping the notification opens the daily puzzle,
+        // the same as tapping the widget.
+        content.userInfo = [
+            NotificationDelegate.deepLinkUserInfoKey: SharedStorage.dailyPuzzleDeepLink.absoluteString
+        ]
         
         // Extract hour and minute from the provided time
         let calendar = Calendar.current
