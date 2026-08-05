@@ -177,6 +177,7 @@ struct RatingFilterButton: View {
             HStack(spacing: DS.Spacing.xs) {
                 Image(systemName: "slider.horizontal.3")
                     .font(.system(size: 14, weight: .semibold))
+                    .frame(width: 18, height: 18)
                 Text(currentFilter.displayName)
                     .font(.system(size: 14, weight: .medium))
                     .lineLimit(1)
@@ -222,8 +223,16 @@ struct SolvedFilterMenu: View {
             HStack(spacing: DS.Spacing.xs) {
                 Image(systemName: store.solvedFilter.icon)
                     .font(.system(size: 14, weight: .semibold))
-                Text(store.solvedFilter.displayName)
-                    .font(.system(size: 14, weight: .medium))
+                    .frame(width: 18, height: 18)
+                ZStack {
+                    ForEach(SolvedFilter.allCases) { filter in
+                        Text(filter.displayName)
+                            .font(.system(size: 14, weight: .medium))
+                            .hidden()
+                    }
+                    Text(store.solvedFilter.displayName)
+                        .font(.system(size: 14, weight: .medium))
+                }
                 Image(systemName: "chevron.down")
                     .font(.system(size: 11, weight: .semibold))
             }
