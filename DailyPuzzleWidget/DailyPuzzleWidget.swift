@@ -75,16 +75,25 @@ struct DailyPuzzleWidgetEntryView: View {
     // MARK: Small
 
     private var smallLayout: some View {
-        VStack(spacing: 6) {
-            header
+        Group {
             if let snapshot = entry.snapshot {
                 WidgetChessBoard(fen: snapshot.fen, flipped: !snapshot.playerIsWhite)
                     .aspectRatio(1, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
-                    .overlay(alignment: .topTrailing) {
-                        if entry.isSolved { solvedBadge }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(entry.isSolved ? 3 : 0)
+                    .overlay {
+                        if entry.isSolved {
+                            RoundedRectangle(cornerRadius: 3)
+                                .strokeBorder(
+                                    LinearGradient(
+                                        colors: [Color.green, Color.green.opacity(0.55)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    ),
+                                    lineWidth: 2
+                                )
+                        }
                     }
-                footerCompact(snapshot: snapshot)
             } else {
                 emptyState
             }
@@ -92,38 +101,52 @@ struct DailyPuzzleWidgetEntryView: View {
     }
 
     // MARK: Medium
-
     private var mediumLayout: some View {
         HStack(spacing: 12) {
             if let snapshot = entry.snapshot {
                 WidgetChessBoard(fen: snapshot.fen, flipped: !snapshot.playerIsWhite)
                     .aspectRatio(1, contentMode: .fit)
                     .frame(maxHeight: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
-                    .overlay(alignment: .topTrailing) {
-                        if entry.isSolved { solvedBadge }
+                    .padding(entry.isSolved ? 3 : 0)
+                    .overlay {
+                        if entry.isSolved {
+                            RoundedRectangle(cornerRadius: 3)
+                                .strokeBorder(
+                                    LinearGradient(
+                                        colors: [Color.green, Color.green.opacity(0.55)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    ),
+                                    lineWidth: 2
+                                )
+                        }
                     }
 
                 VStack(alignment: .leading, spacing: 6) {
-                    header
-                    Text("Puzzle #\(snapshot.id)")
-                        .font(.system(size: 14, weight: .semibold))
-                        .lineLimit(1)
-                    Text(snapshot.playerIsWhite ? "White to move" : "Black to move")
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
                     HStack(spacing: 6) {
-                        Label("\(snapshot.rating)", systemImage: "star.fill")
-                            .labelStyle(.titleAndIcon)
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(.yellow)
+                        Text(String(localized: "DAILY PUZZLE"))
+                            .font(.system(size: 10, weight: .bold))
+                            .tracking(1.2)
+                            .foregroundStyle(Color.widgetGold)
                         if entry.isSolved {
-                            Label("Solved", systemImage: "checkmark.circle.fill")
-                                .labelStyle(.titleAndIcon)
-                                .font(.system(size: 11, weight: .medium))
-                                .foregroundStyle(.green)
+                            solvedDot
                         }
                     }
+                    Text(String(localized: "Puzzle #\(snapshot.id)"))
+                        .font(.system(size: 14, weight: .semibold))
+                        .lineLimit(1)
+                    Text(snapshot.playerIsWhite
+                         ? String(localized: "White to move")
+                         : String(localized: "Black to move"))
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                    HStack(spacing: 4) {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 10))
+                        Text("\(snapshot.rating)")
+                            .font(.system(size: 11, weight: .semibold))
+                    }
+                    .foregroundStyle(Color.widgetGold)
                     Spacer(minLength: 0)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -135,39 +158,15 @@ struct DailyPuzzleWidgetEntryView: View {
 
     // MARK: Pieces
 
-    private var header: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "sparkles")
-                .font(.system(size: 9, weight: .semibold))
-            Text("DAILY PUZZLE")
-                .font(.system(size: 10, weight: .bold))
-                .tracking(1.2)
+    private var solvedDot: some View {
+        ZStack {
+            Circle()
+                .fill(Color.green)
+                .frame(width: 14, height: 14)
+            Image(systemName: "checkmark")
+                .font(.system(size: 8, weight: .bold))
+                .foregroundStyle(.white)
         }
-        .foregroundStyle(.yellow)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func footerCompact(snapshot: DailyPuzzleSnapshot) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: "star.fill")
-                .font(.system(size: 9))
-            Text("\(snapshot.rating)")
-                .font(.system(size: 11, weight: .semibold))
-            Spacer()
-            if entry.isSolved {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.green)
-            }
-        }
-        .foregroundStyle(.secondary)
-    }
-
-    private var solvedBadge: some View {
-        Image(systemName: "checkmark.circle.fill")
-            .font(.system(size: 16, weight: .bold))
-            .foregroundStyle(.green, .white)
-            .padding(4)
     }
 
     private var emptyState: some View {
@@ -175,7 +174,7 @@ struct DailyPuzzleWidgetEntryView: View {
             Image(systemName: "square.grid.3x3")
                 .font(.system(size: 28))
                 .foregroundStyle(.secondary)
-            Text("Open Chess Hub")
+            Text(String(localized: "Open Chess Hub"))
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -184,7 +183,7 @@ struct DailyPuzzleWidgetEntryView: View {
     }
 }
 
-// MARK: - Widget Chess Board (Unicode based, no asset dependencies)
+// MARK: - Widget Chess Board (uses the same piece assets as the app)
 
 struct WidgetChessBoard: View {
     let fen: String
@@ -207,30 +206,26 @@ struct WidgetChessBoard: View {
                         .position(x: CGFloat(col) * sq + sq / 2,
                                   y: CGFloat(row) * sq + sq / 2)
                 }
-                ForEach(Array(pieces.enumerated()), id: \.offset) { index, piece in
-                    if let piece = piece {
+                ForEach(Array(pieces.enumerated()), id: \.offset) { index, name in
+                    if let name = name {
                         let row = flipped ? (7 - index / 8) : (index / 8)
                         let col = flipped ? (7 - index % 8) : (index % 8)
-                        Text(String(piece))
-                            .font(.system(size: sq * 0.85))
-                            .minimumScaleFactor(0.5)
-                            .foregroundStyle(piece.isUppercase ? Color.white : Color.black)
-                            .shadow(color: piece.isUppercase ? .black.opacity(0.35) : .white.opacity(0.25), radius: 0.4)
-                            .frame(width: sq, height: sq)
+                        Image(name)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: sq * 0.88, height: sq * 0.88)
                             .position(x: CGFloat(col) * sq + sq / 2,
                                       y: CGFloat(row) * sq + sq / 2)
                     }
                 }
             }
         }
-        .drawingGroup()
     }
 
-    /// Returns a 64-entry board where each cell is a chess piece unicode
-    /// character (uppercase = white, lowercase = black) or nil for empty
-    /// squares.
-    private static func parseFEN(_ fen: String) -> [Character?] {
-        var board: [Character?] = []
+    /// Returns a 64-entry board where each cell is the asset name
+    /// (e.g. "wP", "bK") or nil for empty squares.
+    private static func parseFEN(_ fen: String) -> [String?] {
+        var board: [String?] = []
         guard let placement = fen.split(separator: " ").first else {
             return Array(repeating: nil, count: 64)
         }
@@ -239,7 +234,7 @@ struct WidgetChessBoard: View {
                 if let digit = char.wholeNumberValue {
                     board.append(contentsOf: Array(repeating: nil, count: digit))
                 } else {
-                    board.append(pieceGlyph(for: char))
+                    board.append(assetName(for: char))
                 }
             }
         }
@@ -247,23 +242,27 @@ struct WidgetChessBoard: View {
         return board
     }
 
-    private static func pieceGlyph(for char: Character) -> Character {
-        switch char {
-        case "K": return "\u{2654}"
-        case "Q": return "\u{2655}"
-        case "R": return "\u{2656}"
-        case "B": return "\u{2657}"
-        case "N": return "\u{2658}"
-        case "P": return "\u{2659}"
-        case "k": return "\u{265A}"
-        case "q": return "\u{265B}"
-        case "r": return "\u{265C}"
-        case "b": return "\u{265D}"
-        case "n": return "\u{265E}"
-        case "p": return "\u{265F}"
-        default:  return char
+    private static func assetName(for char: Character) -> String? {
+        let color = char.isUppercase ? "w" : "b"
+        let kind: String
+        switch char.lowercased() {
+        case "k": kind = "K"
+        case "q": kind = "Q"
+        case "r": kind = "R"
+        case "b": kind = "B"
+        case "n": kind = "N"
+        case "p": kind = "P"
+        default: return nil
         }
+        return color + kind
     }
+}
+
+// MARK: - Colors
+
+extension Color {
+    /// Matches the gold accent used across the app.
+    static let widgetGold = Color(red: 0.83, green: 0.68, blue: 0.21)
 }
 
 // MARK: - Widget Configuration
@@ -289,8 +288,8 @@ struct DailyPuzzleWidget: Widget {
                     .background(Color.black)
             }
         }
-        .configurationDisplayName("Daily Puzzle")
-        .description("Solve today's chess puzzle. Tap to open.")
+        .configurationDisplayName(Text("Daily Puzzle"))
+        .description(Text("Solve today's chess puzzle. Tap to open."))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
