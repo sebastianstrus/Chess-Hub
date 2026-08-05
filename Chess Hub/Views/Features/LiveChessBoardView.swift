@@ -125,18 +125,25 @@ final class ChessBoardState {
         return result
     }
     
-    func updatePieceIdentitiesAfterMove(from: Square, to: Square) {
+    func updatePieceIdentitiesAfterMove(from: Square, to: Square, wasPromotion: Bool = false) {
         // Update the identity map AFTER the move has happened
         guard let movedPiece = board.position.piece(at: to) else { return }
-        
-        let oldKey = currentPieceKey(movedPiece).replacingOccurrences(of: to.algebraic, with: from.algebraic)
+
+        let oldKey: String
+        if wasPromotion {
+            // Before promotion the piece was a pawn on `from`
+            let c = movedPiece.color == .white ? "w" : "b"
+            oldKey = "\(c)P@\(from.algebraic)"
+        } else {
+            oldKey = currentPieceKey(movedPiece).replacingOccurrences(of: to.algebraic, with: from.algebraic)
+        }
         let newKey = currentPieceKey(movedPiece)
-        
+
         // Find the ID that was tracking the piece and update it
         if let id = pieceIdentities.first(where: { $0.value == oldKey })?.key {
             pieceIdentities[id] = newKey
         }
-        
+
         // Clean up any orphaned identities (captured pieces)
         let currentKeys = Set(allPieces().map { currentPieceKey($0) })
         pieceIdentities = pieceIdentities.filter { currentKeys.contains($0.value) }
@@ -187,36 +194,63 @@ final class ChessBoardState {
 
     // MARK: Mutations
 
-    func move(from: Square, to: Square, animated: Bool = false) {
+    func move(from: Square, to: Square, promotion: Piece.Kind? = nil, animated: Bool = false) {
         // Check move type before making the move
         let isCapture = board.position.piece(at: to) != nil
         let isCastle = isCastlingMove(from: from, to: to)
-        
+
         // Play move sound with haptic feedback
         SoundManager.shared.playMove(isCapture: isCapture, isCastle: isCastle)
-        
+
+        let performMove = {
+            if let move = self.board.move(pieceAt: from, to: to) {
+                var wasPromotion = false
+                if let promotion, case .promotion = self.board.state {
+                    self.board.completePromotion(of: move, to: promotion)
+                    wasPromotion = true
+                }
+                self.updatePieceIdentitiesAfterMove(from: from, to: to, wasPromotion: wasPromotion)
+            }
+        }
+
         if animated {
             withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
-                board.move(pieceAt: from, to: to)
-                updatePieceIdentitiesAfterMove(from: from, to: to)
+                performMove()
             }
         } else {
-            board.move(pieceAt: from, to: to)
-            updatePieceIdentitiesAfterMove(from: from, to: to)
+            performMove()
         }
+    }
+
+    /// Returns true if moving the piece at `from` to `to` would be a pawn promotion.
+    func isPromotionMove(from: Square, to: Square) -> Bool {
+        guard let piece = board.position.piece(at: from), piece.kind == .pawn else { return false }
+        let toRankIdx = to.rankIndex
+        return (piece.color == .white && toRankIdx == 7) || (piece.color == .black && toRankIdx == 0)
     }
 
     // MARK: UCI parsing
 
-    /// Parse "e2e4" or "e7e8q" → (from, to). Ignores promotion char (board handles it).
-    func parseUCI(_ uci: String) -> (from: Square, to: Square)? {
+    /// Parse "e2e4" or "e7e8q" → (from, to, promotion). Promotion kind is nil if no promotion suffix.
+    func parseUCI(_ uci: String) -> (from: Square, to: Square, promotion: Piece.Kind?)? {
         guard uci.count >= 4 else { return nil }
         let chars   = Array(uci)
         let fromStr = String(chars[0...1])
         let toStr   = String(chars[2...3])
         guard let from = Square.from(fromStr),
               let to   = Square.from(toStr) else { return nil }
-        return (from, to)
+
+        var promotion: Piece.Kind? = nil
+        if uci.count >= 5 {
+            switch chars[4] {
+            case "q", "Q": promotion = .queen
+            case "r", "R": promotion = .rook
+            case "b", "B": promotion = .bishop
+            case "n", "N": promotion = .knight
+            default: promotion = nil
+            }
+        }
+        return (from, to, promotion)
     }
 }
 
@@ -230,6 +264,12 @@ struct LiveChessBoardView: View {
     @State private var state: ChessBoardState
     @State private var boardFlipped: Bool
     @State private var dragLocation: CGPoint = .zero
+    @State private var pendingPromotion: PendingPromotion? = nil
+
+    private struct PendingPromotion: Equatable {
+        let from: Square
+        let to: Square
+    }
 
     init(puzzle: Puzzle, onMoveResult: @escaping (Bool) -> Void) {
         self.puzzle       = puzzle
@@ -265,6 +305,11 @@ struct LiveChessBoardView: View {
                     Color.red.opacity(0.18)
                         .frame(width: size, height: size)
                         .allowsHitTesting(false)
+                }
+
+                // Promotion piece picker
+                if pendingPromotion != nil {
+                    promotionPickerLayer(size: size, sqSize: sqSize)
                 }
             }
             .frame(width: size, height: size)
@@ -416,16 +461,83 @@ struct LiveChessBoardView: View {
             .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 1)
     }
 
+    // MARK: - Promotion picker
+
+    private static let promotionKinds: [Piece.Kind] = [.queen, .knight, .rook, .bishop]
+
+    /// (row, col) squares occupied by promotion picker pieces, in the given order.
+    private func promotionPickerSquares(for pending: PendingPromotion) -> [(row: Int, col: Int)] {
+        let (destRow, destCol) = displayRowCol(pending.to)
+        // Direction extends into the board from the promotion edge.
+        let dir = destRow == 0 ? 1 : -1
+        return (0..<Self.promotionKinds.count).map { i in
+            (row: destRow + i * dir, col: destCol)
+        }
+    }
+
+    @ViewBuilder
+    private func promotionPickerLayer(size: CGFloat, sqSize: CGFloat) -> some View {
+        if let pending = pendingPromotion {
+            // Dim the rest of the board so the picker stands out.
+            Color.black.opacity(0.55)
+                .frame(width: size, height: size)
+                .transition(.opacity)
+
+            let squares = promotionPickerSquares(for: pending)
+            let playerColor: Piece.Color = puzzle.playerIsWhite ? .white : .black
+
+            ForEach(0..<Self.promotionKinds.count, id: \.self) { i in
+                let kind = Self.promotionKinds[i]
+                let rc = squares[i]
+                let piece = Piece(kind, color: playerColor, square: pending.to)
+                ZStack {
+                    Circle()
+                        .fill(Color.white)
+                        .shadow(color: .black.opacity(0.35), radius: 4, x: 0, y: 2)
+                    Image(pieceImageName(piece))
+                        .resizable()
+                        .scaledToFit()
+                        .padding(sqSize * 0.08)
+                }
+                .frame(width: sqSize * 0.94, height: sqSize * 0.94)
+                .position(x: CGFloat(rc.col) * sqSize + sqSize / 2,
+                          y: CGFloat(rc.row) * sqSize + sqSize / 2)
+            }
+        }
+    }
+
+    private func handlePromotionPickerTap(_ loc: CGPoint, sqSize: CGFloat) {
+        guard let pending = pendingPromotion else { return }
+        let col = max(0, min(7, Int(loc.x / sqSize)))
+        let row = max(0, min(7, Int(loc.y / sqSize)))
+        let squares = promotionPickerSquares(for: pending)
+
+        if let idx = squares.firstIndex(where: { $0.row == row && $0.col == col }) {
+            let kind = Self.promotionKinds[idx]
+            withAnimation(.easeInOut(duration: 0.2)) {
+                pendingPromotion = nil
+            }
+            SoundManager.shared.playSelection()
+            performPlayerMove(from: pending.from, to: pending.to, promotion: kind)
+        } else {
+            // Tap outside picker cancels
+            withAnimation(.easeInOut(duration: 0.2)) {
+                pendingPromotion = nil
+            }
+        }
+    }
+
     // MARK: - Gesture handlers
 
     private func onDragChanged(_ v: DragGesture.Value, sqSize: CGFloat) {
+        if pendingPromotion != nil { return }
         if !state.isDragging {
             let sq = displaySquare(point: v.startLocation, sqSize: sqSize)
             guard let piece = state.piece(at: sq), isPlayerPiece(piece) else { return }
-            
+
             // Haptic feedback when picking up a piece
             SoundManager.shared.playSelection()
-            
+
             state.isDragging        = true
             state.draggingFrom      = sq
             state.selectedSquare    = sq
@@ -436,12 +548,18 @@ struct LiveChessBoardView: View {
 
     private func onDragEnded(_ v: DragGesture.Value, sqSize: CGFloat) {
         defer { state.isDragging = false; state.draggingFrom = nil; dragLocation = .zero }
+        if pendingPromotion != nil { return }
         guard let from = state.draggingFrom else { return }
         let to = displaySquare(point: v.location, sqSize: sqSize)
         tryMove(from: from, to: to)
     }
 
     private func onTap(_ loc: CGPoint, sqSize: CGFloat) {
+        if pendingPromotion != nil {
+            // Cancel promotion picker if tap is outside piece column
+            handlePromotionPickerTap(loc, sqSize: sqSize)
+            return
+        }
         let tapped = displaySquare(point: loc, sqSize: sqSize)
         if let sel = state.selectedSquare {
             if state.legalDestinations.contains(tapped) {
@@ -469,25 +587,38 @@ struct LiveChessBoardView: View {
         state.selectedSquare    = nil
         state.legalDestinations = []
 
+        // Promotion moves must go through the picker so the user selects a piece.
+        if state.isPromotionMove(from: from, to: to)
+            && state.legalSquares(from: from).contains(to) {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                pendingPromotion = PendingPromotion(from: from, to: to)
+            }
+            return
+        }
+
+        performPlayerMove(from: from, to: to, promotion: nil)
+    }
+
+    private func performPlayerMove(from: Square, to: Square, promotion: Piece.Kind?) {
         guard state.solutionIndex < puzzle.playerMoves.count else { return }
         let expected = puzzle.playerMoves[state.solutionIndex]
-        guard let (expFrom, expTo) = state.parseUCI(expected) else { return }
+        guard let (expFrom, expTo, expPromotion) = state.parseUCI(expected) else { return }
 
-        let matchesExpected = (from == expFrom && to == expTo)
+        let matchesExpected = (from == expFrom && to == expTo && promotion == expPromotion)
         // Accept any legal checkmating move on the final ply of a mate puzzle,
         // since some Lichess mate puzzles have multiple mating moves ("cooks")
         // but only record one line.
         let isAlternateMate = !matchesExpected
             && state.solutionIndex == puzzle.playerMoves.count - 1
             && puzzle.themes.contains("mate")
-            && moveDeliversCheckmate(from: from, to: to)
+            && moveDeliversCheckmate(from: from, to: to, promotion: promotion)
 
         if matchesExpected || isAlternateMate {
-            state.move(from: from, to: to)
+            state.move(from: from, to: to, promotion: promotion)
             state.lastMoveFrom   = from
             state.lastMoveTo     = to
             state.solutionIndex += 1
-            
+
             // Check if puzzle is fully solved
             if state.solutionIndex >= puzzle.playerMoves.count {
                 // Puzzle completed - play success sound
@@ -495,7 +626,7 @@ struct LiveChessBoardView: View {
                     SoundManager.shared.playSuccess()
                 }
             }
-            
+
             onMoveResult(true)
 
             if state.solutionIndex < puzzle.playerMoves.count {
@@ -506,16 +637,19 @@ struct LiveChessBoardView: View {
         } else {
             // Wrong move - play failure sound with haptic
             SoundManager.shared.playFailure()
-            
+
             withAnimation(.easeIn(duration: 0.08))             { state.wrongFlash = true  }
             withAnimation(.easeOut(duration: 0.4).delay(0.08)) { state.wrongFlash = false }
             onMoveResult(false)
         }
     }
 
-    private func moveDeliversCheckmate(from: Square, to: Square) -> Bool {
+    private func moveDeliversCheckmate(from: Square, to: Square, promotion: Piece.Kind? = nil) -> Bool {
         var scratch = state.board
-        guard scratch.move(pieceAt: from, to: to) != nil else { return false }
+        guard let move = scratch.move(pieceAt: from, to: to) else { return false }
+        if let promotion, case .promotion = scratch.state {
+            scratch.completePromotion(of: move, to: promotion)
+        }
         if case .checkmate = scratch.state { return true }
         return false
     }
@@ -523,8 +657,8 @@ struct LiveChessBoardView: View {
     private func playOpponentResponse() {
         guard state.solutionIndex < puzzle.playerMoves.count else { return }
         let uci = puzzle.playerMoves[state.solutionIndex]
-        guard let (from, to) = state.parseUCI(uci) else { return }
-        state.move(from: from, to: to, animated: true)
+        guard let (from, to, promotion) = state.parseUCI(uci) else { return }
+        state.move(from: from, to: to, promotion: promotion, animated: true)
         withAnimation(.easeInOut(duration: 0.01)) {
             state.lastMoveFrom = from
             state.lastMoveTo   = to
@@ -541,8 +675,8 @@ struct LiveChessBoardView: View {
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             let uci = puzzle.opponentFirstMove
-            guard let (from, to) = state.parseUCI(uci) else { return }
-            state.move(from: from, to: to, animated: true)
+            guard let (from, to, promotion) = state.parseUCI(uci) else { return }
+            state.move(from: from, to: to, promotion: promotion, animated: true)
             state.lastMoveFrom  = from
             state.lastMoveTo    = to
             state.opponentMoved = true
