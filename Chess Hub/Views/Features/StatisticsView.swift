@@ -105,7 +105,8 @@ private struct OverallProgressCard: View {
     }
 
     private var percentText: String {
-        "\(Int((progress * 100).rounded()))%"
+        let value = (progress * 1000).rounded(.down) / 10
+        return String(format: "%.1f%%", value)
     }
 
     var body: some View {
