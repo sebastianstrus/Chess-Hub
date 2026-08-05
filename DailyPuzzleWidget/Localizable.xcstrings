@@ -66,6 +66,12 @@
             "state" : "translated",
             "value" : "Хід чорних"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vez das pretas"
+          }
         }
       }
     },
@@ -131,6 +137,12 @@
             "state" : "translated",
             "value" : "Задача дня"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Problema Diário"
+          }
         }
       }
     },
@@ -194,6 +206,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ЗАДАЧА ДНЯ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PROBLEMA DIÁRIO"
           }
         }
       }
@@ -260,6 +278,12 @@
             "state" : "translated",
             "value" : "Відкрити Chess Hub"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Chess Hub"
+          }
         }
       }
     },
@@ -324,6 +348,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Задача #%@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Problema #%@"
           }
         }
       }
@@ -390,6 +420,12 @@
             "state" : "translated",
             "value" : "Розв'яжіть сьогоднішню шахову задачу. Торкніться, щоб відкрити."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolva o problema de xadrez de hoje. Toque para abrir."
+          }
         }
       }
     },
@@ -453,6 +489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Хід білих"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vez das brancas"
           }
         }
       }
