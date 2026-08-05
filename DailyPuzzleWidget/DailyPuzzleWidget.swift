@@ -135,11 +135,12 @@ struct DailyPuzzleWidgetEntryView: View {
                     Text(String(localized: "Puzzle #\(snapshot.id)"))
                         .font(.system(size: 14, weight: .semibold))
                         .lineLimit(1)
+                        .foregroundStyle(.white)
                     Text(snapshot.playerIsWhite
                          ? String(localized: "White to move")
                          : String(localized: "Black to move"))
                         .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.white.opacity(0.7))
                     HStack(spacing: 4) {
                         Image(systemName: "star.fill")
                             .font(.system(size: 10))
@@ -269,24 +270,18 @@ extension Color {
 
 struct DailyPuzzleWidget: Widget {
     let kind: String = "DailyPuzzleWidget"
-
+    
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
-            if #available(iOS 17.0, *) {
-                DailyPuzzleWidgetEntryView(entry: entry)
-                    .containerBackground(for: .widget) {
-                        LinearGradient(
-                            colors: [Color(red: 0.10, green: 0.10, blue: 0.12),
-                                     Color(red: 0.05, green: 0.05, blue: 0.07)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    }
-            } else {
-                DailyPuzzleWidgetEntryView(entry: entry)
-                    .padding()
-                    .background(Color.black)
-            }
+            DailyPuzzleWidgetEntryView(entry: entry)
+                .containerBackground(for: .widget) {
+                    LinearGradient(
+                        colors: [Color(red: 0.10, green: 0.10, blue: 0.12),
+                                 Color(red: 0.05, green: 0.05, blue: 0.07)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                }
         }
         .configurationDisplayName(Text("Daily Puzzle"))
         .description(Text("Solve today's chess puzzle. Tap to open."))
