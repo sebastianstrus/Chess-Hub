@@ -1,6 +1,32 @@
 import Foundation
 import Observation
 
+// MARK: - Solved Filter
+
+enum SolvedFilter: String, CaseIterable, Identifiable {
+    case all
+    case unsolved
+    case solved
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .all:      return String(localized: "All")
+        case .unsolved: return String(localized: "Unsolved")
+        case .solved:   return String(localized: "Solved")
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .all:      return "square.stack.3d.up"
+        case .unsolved: return "circle.dashed"
+        case .solved:   return "checkmark.circle.fill"
+        }
+    }
+}
+
 // MARK: - Rating Range
 
 enum RatingRange: String, CaseIterable, Identifiable {
@@ -60,6 +86,9 @@ class PuzzleStore {
     // Rating filter
     var ratingFilter: RatingRange = .all
 
+    // Solved filter
+    var solvedFilter: SolvedFilter = .all
+
     // MARK: Init
     init() {
         load()
@@ -81,7 +110,17 @@ class PuzzleStore {
         if ratingFilter != .all {
             filtered = filtered.filter { ratingFilter.contains($0.rating) }
         }
-        
+
+        // Apply solved filter
+        switch solvedFilter {
+        case .all:
+            break
+        case .unsolved:
+            filtered = filtered.filter { !solvedIDs.contains($0.id) }
+        case .solved:
+            filtered = filtered.filter { solvedIDs.contains($0.id) }
+        }
+
         return filtered
     }
 

@@ -18,9 +18,14 @@ struct PuzzleListView: View {
                     CategoryBannerView(theme: theme, count: puzzles.count)
                         .padding(.bottom, DS.Spacing.sm)
                     
-                    // Rating filter button
-                    RatingFilterButton(currentFilter: store.ratingFilter) {
-                        showFilterSheet = true
+                    // Filters row: rating (flex) + solved-status (compact)
+                    HStack(spacing: DS.Spacing.sm) {
+                        RatingFilterButton(currentFilter: store.ratingFilter) {
+                            showFilterSheet = true
+                        }
+                        .frame(maxWidth: .infinity)
+
+                        SolvedFilterMenu()
                     }
                     .padding(.horizontal, DS.Spacing.lg)
                     .padding(.bottom, DS.Spacing.lg)
@@ -169,14 +174,16 @@ struct RatingFilterButton: View {
     
     var body: some View {
         Button(action: action) {
-            HStack(spacing: DS.Spacing.sm) {
+            HStack(spacing: DS.Spacing.xs) {
                 Image(systemName: "slider.horizontal.3")
                     .font(.system(size: 14, weight: .semibold))
-                Text(String(localized: "Rating: \(currentFilter.displayName)"))
+                Text(currentFilter.displayName)
                     .font(.system(size: 14, weight: .medium))
-                Spacer()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                Spacer(minLength: DS.Spacing.xs)
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 11, weight: .semibold))
             }
             .foregroundColor(currentFilter == .all ? DS.Colors.textSecondary : DS.Colors.gold)
             .padding(.horizontal, DS.Spacing.md)
@@ -186,6 +193,48 @@ struct RatingFilterButton: View {
             .overlay(
                 RoundedRectangle(cornerRadius: DS.Radius.md)
                     .strokeBorder(currentFilter == .all ? DS.Colors.border : DS.Colors.gold.opacity(0.4), lineWidth: 1)
+            )
+        }
+    }
+}
+
+// MARK: - Solved Filter Menu
+struct SolvedFilterMenu: View {
+    @Environment(PuzzleStore.self) private var store
+
+    var body: some View {
+        Menu {
+            ForEach(SolvedFilter.allCases) { filter in
+                Button {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                        store.solvedFilter = filter
+                    }
+                } label: {
+                    if store.solvedFilter == filter {
+                        Label(filter.displayName, systemImage: "checkmark")
+                    } else {
+                        Label(filter.displayName, systemImage: filter.icon)
+                    }
+                }
+            }
+        } label: {
+            let isActive = store.solvedFilter != .all
+            HStack(spacing: DS.Spacing.xs) {
+                Image(systemName: store.solvedFilter.icon)
+                    .font(.system(size: 14, weight: .semibold))
+                Text(store.solvedFilter.displayName)
+                    .font(.system(size: 14, weight: .medium))
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 11, weight: .semibold))
+            }
+            .foregroundColor(isActive ? DS.Colors.gold : DS.Colors.textSecondary)
+            .padding(.horizontal, DS.Spacing.md)
+            .padding(.vertical, DS.Spacing.sm)
+            .background(DS.Colors.surfaceElevated)
+            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
+            .overlay(
+                RoundedRectangle(cornerRadius: DS.Radius.md)
+                    .strokeBorder(isActive ? DS.Colors.gold.opacity(0.4) : DS.Colors.border, lineWidth: 1)
             )
         }
     }
