@@ -556,6 +556,12 @@ struct LiveChessBoardView: View {
         if pendingPromotion != nil { return }
         guard let from = state.draggingFrom else { return }
         let to = displaySquare(point: v.location, sqSize: sqSize)
+        // Releasing on the origin square cancels the drag instead of counting as a wrong move.
+        if to == from {
+            state.selectedSquare    = nil
+            state.legalDestinations = []
+            return
+        }
         tryMove(from: from, to: to)
     }
 
