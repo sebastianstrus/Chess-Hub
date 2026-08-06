@@ -11,25 +11,26 @@ struct PuzzleListView: View {
     var body: some View {
         ZStack {
             DS.Colors.background.ignoresSafeArea()
-            if puzzles.isEmpty {
-                EmptyStateView(message: String(localized: "No puzzles found for \(theme.localizedName) with current filter."))
-            } else {
-                ScrollView(showsIndicators: false) {
-                    CategoryBannerView(theme: theme, count: puzzles.count)
-                        .padding(.bottom, DS.Spacing.sm)
-                    
-                    // Filters row: rating (flex) + solved-status (compact)
-                    HStack(spacing: DS.Spacing.sm) {
-                        RatingFilterButton(currentFilter: store.ratingFilter) {
-                            showFilterSheet = true
-                        }
-                        .frame(maxWidth: .infinity)
+            ScrollView(showsIndicators: false) {
+                CategoryBannerView(theme: theme, count: puzzles.count)
+                    .padding(.bottom, DS.Spacing.sm)
 
-                        SolvedFilterMenu()
+                // Filters row: rating (flex) + solved-status (compact)
+                HStack(spacing: DS.Spacing.sm) {
+                    RatingFilterButton(currentFilter: store.ratingFilter) {
+                        showFilterSheet = true
                     }
-                    .padding(.horizontal, DS.Spacing.lg)
-                    .padding(.bottom, DS.Spacing.lg)
+                    .frame(maxWidth: .infinity)
 
+                    SolvedFilterMenu()
+                }
+                .padding(.horizontal, DS.Spacing.lg)
+                .padding(.bottom, DS.Spacing.lg)
+
+                if puzzles.isEmpty {
+                    EmptyStateView(message: String(localized: "No puzzles found for \(theme.localizedName) with current filter."))
+                        .padding(.top, DS.Spacing.xxxl)
+                } else {
                     LazyVStack(spacing: DS.Spacing.md) {
                         ForEach(Array(puzzles.enumerated()), id: \.element.id) { index, puzzle in
                             NavigationLink(destination: PuzzleSolverView(puzzle: puzzle, theme: theme)) {
