@@ -265,6 +265,7 @@ struct LiveChessBoardView: View {
     @State private var boardFlipped: Bool
     @State private var dragLocation: CGPoint = .zero
     @State private var pendingPromotion: PendingPromotion? = nil
+    @State private var didSetup = false
 
     private struct PendingPromotion: Equatable {
         let from: Square
@@ -324,7 +325,11 @@ struct LiveChessBoardView: View {
             }
         }
         .aspectRatio(1, contentMode: .fit)
-        .onAppear { setupPuzzle() }
+        .onAppear {
+            guard !didSetup else { return }
+            didSetup = true
+            setupPuzzle()
+        }
     }
 
     // MARK: - Board layer
