@@ -13,6 +13,7 @@ enum SharedStorage {
 
     static let dailyPuzzleKey = "sharedDailyPuzzle"
     static let solvedIDsKey = "solvedPuzzleIDs"
+    static let dailyPuzzleSolvedDateKey = "dailyPuzzleSolvedDate"
 
     static let deepLinkScheme = "chesshub"
     static let dailyPuzzleDeepLink = URL(string: "chesshub://daily-puzzle")!
@@ -46,6 +47,29 @@ enum SharedStorage {
 
     static func readSolvedIDs() -> Set<String> {
         Set(defaults.stringArray(forKey: solvedIDsKey) ?? [])
+    }
+
+    // MARK: Daily solved date
+
+    /// The date (start of day) on which the current daily puzzle was solved,
+    /// or nil if today's daily has not been solved yet. Tracked separately
+    /// from the global solved set so re-appearances of an already-solved
+    /// puzzle in the daily rotation don't appear pre-solved.
+    static func writeDailySolvedDate(_ date: Date?) {
+        if let date {
+            defaults.set(date, forKey: dailyPuzzleSolvedDateKey)
+        } else {
+            defaults.removeObject(forKey: dailyPuzzleSolvedDateKey)
+        }
+    }
+
+    static func readDailySolvedDate() -> Date? {
+        defaults.object(forKey: dailyPuzzleSolvedDateKey) as? Date
+    }
+
+    static func isDailySolvedToday() -> Bool {
+        guard let solved = readDailySolvedDate() else { return false }
+        return Calendar.current.isDate(solved, inSameDayAs: Date())
     }
 
     // MARK: Widget refresh

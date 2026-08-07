@@ -11,6 +11,7 @@ enum SharedStorage {
 
     static let dailyPuzzleKey = "sharedDailyPuzzle"
     static let solvedIDsKey = "solvedPuzzleIDs"
+    static let dailyPuzzleSolvedDateKey = "dailyPuzzleSolvedDate"
 
     static let deepLinkScheme = "chesshub"
     static let dailyPuzzleDeepLink = URL(string: "chesshub://daily-puzzle")!
@@ -24,9 +25,15 @@ enum SharedStorage {
         return try? JSONDecoder().decode(DailyPuzzleSnapshot.self, from: data)
     }
 
-    static func isSolved(_ id: String) -> Bool {
-        let ids = defaults.stringArray(forKey: solvedIDsKey) ?? []
-        return ids.contains(id)
+    /// Whether today's daily puzzle has been solved today. Uses the shared
+    /// solved-date value written by the main app rather than checking the
+    /// global solved set, so puzzles that happened to be solved in another
+    /// context don't appear pre-solved in the widget.
+    static func isDailySolvedToday() -> Bool {
+        guard let solved = defaults.object(forKey: dailyPuzzleSolvedDateKey) as? Date else {
+            return false
+        }
+        return Calendar.current.isDate(solved, inSameDayAs: Date())
     }
 }
 

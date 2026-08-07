@@ -13,6 +13,7 @@ struct Chess_HubApp: App {
     @State private var store = PuzzleStore()
     @State private var subscriptions = SubscriptionManager()
     @StateObject private var appState = AppState()
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         // Route notification taps through the shared deep link pipeline.
@@ -29,6 +30,13 @@ struct Chess_HubApp: App {
                 .onOpenURL { url in
                     appState.handleDeepLink(url)
                 }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            // Re-evaluate the daily puzzle when returning to foreground so a
+            // new day picks a fresh puzzle without requiring a relaunch.
+            if newPhase == .active {
+                store.refreshDailyPuzzleIfNeeded()
+            }
         }
     }
 }

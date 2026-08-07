@@ -80,6 +80,16 @@ class PuzzleStore {
     private(set) var favoriteIDs: Set<String> = []
     private(set) var recentlySolvedIDs: [String] = []
 
+    /// The puzzle chosen as today's daily. Cached in memory so views observe
+    /// changes; persisted via App Group storage so the widget stays in sync.
+    private(set) var dailyPuzzle: Puzzle?
+
+    /// Start-of-day date on which today's daily puzzle was solved. `nil`
+    /// means the current daily has not been solved. Tracked separately from
+    /// `solvedIDs` so a puzzle solved in another context (library, rush)
+    /// doesn't make the daily appear pre-solved when the rotation reuses it.
+    private(set) var dailyPuzzleSolvedDate: Date?
+
     /// Cached total counts per lichess theme key — computed once when puzzles load.
     private var themeCounts: [String: Int] = [:]
     
@@ -198,9 +208,14 @@ class PuzzleStore {
         
         saveProgress()
 
-        // Refresh the widget so the "solved" indicator updates immediately
-        // if the user just solved today's daily puzzle.
+        // If the user just solved today's daily puzzle, record today's date
+        // so the "Completed today" state is bound to the daily flow rather
+        // than the global solved set. Also refresh the widget.
         if let daily = dailyPuzzle, daily.id == id {
+            let today = Calendar.current.startOfDay(for: Date())
+            dailyPuzzleSolvedDate = today
+            UserDefaults.standard.set(today, forKey: dailySolvedDateKey)
+            SharedStorage.writeDailySolvedDate(today)
             SharedStorage.reloadWidgetTimelines()
         }
     }
@@ -217,6 +232,9 @@ class PuzzleStore {
     func resetProgress() {
         solvedIDs.removeAll()
         recentlySolvedIDs.removeAll()
+        dailyPuzzleSolvedDate = nil
+        UserDefaults.standard.removeObject(forKey: dailySolvedDateKey)
+        SharedStorage.writeDailySolvedDate(nil)
         saveProgress()
         SharedStorage.reloadWidgetTimelines()
     }
@@ -227,24 +245,62 @@ class PuzzleStore {
     var totalFavorites: Int { favoriteIDs.count }
     
     // MARK: - Daily Puzzle
-    
-    var dailyPuzzle: Puzzle? {
-        guard !puzzles.isEmpty else { return nil }
-        
-        // Use current date to deterministically select a puzzle
+
+    var isDailyPuzzleSolved: Bool {
+        guard let solved = dailyPuzzleSolvedDate else { return false }
+        return Calendar.current.isDate(solved, inSameDayAs: Date())
+    }
+
+    /// Ensures `dailyPuzzle` reflects today's puzzle. If the cached snapshot
+    /// is from a previous day (or missing), picks a new one — preferring
+    /// puzzles the user has not yet solved, falling back to any puzzle when
+    /// all have been solved — and publishes it to shared storage so the
+    /// widget updates too. Safe to call repeatedly; a no-op when nothing
+    /// needs to change.
+    func refreshDailyPuzzleIfNeeded() {
+        guard !puzzles.isEmpty else { return }
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
+
+        // Reuse the stored snapshot if it still represents today.
+        if let snapshot = SharedStorage.readDailyPuzzle(),
+           calendar.isDate(snapshot.date, inSameDayAs: today),
+           let existing = puzzles.first(where: { $0.id == snapshot.id }) {
+            if dailyPuzzle?.id != existing.id {
+                dailyPuzzle = existing
+            }
+            return
+        }
+
+        // A new day (or first launch): pick a new daily.
+        let unsolved = puzzles.filter { !solvedIDs.contains($0.id) }
+        let pool = unsolved.isEmpty ? puzzles : unsolved
+        guard !pool.isEmpty else { return }
+
         let referenceDate = calendar.date(from: DateComponents(year: 2024, month: 1, day: 1))!
         let daysSinceReference = calendar.dateComponents([.day], from: referenceDate, to: today).day ?? 0
-        
-        // Use day number to select a puzzle (cycles through all puzzles)
-        let index = daysSinceReference % puzzles.count
-        return puzzles[index]
-    }
-    
-    var isDailyPuzzleSolved: Bool {
-        guard let daily = dailyPuzzle else { return false }
-        return isSolved(daily.id)
+        let index = abs(daysSinceReference) % pool.count
+        let selected = pool[index]
+
+        dailyPuzzle = selected
+
+        // A new day starts unsolved regardless of prior state.
+        dailyPuzzleSolvedDate = nil
+        UserDefaults.standard.removeObject(forKey: dailySolvedDateKey)
+        SharedStorage.writeDailySolvedDate(nil)
+
+        let snapshot = DailyPuzzleSnapshot(
+            id: selected.id,
+            fen: selected.fen,
+            rating: selected.rating,
+            playerIsWhite: selected.playerIsWhite,
+            date: today
+        )
+        let previous = SharedStorage.readDailyPuzzle()
+        SharedStorage.writeDailyPuzzle(snapshot)
+        if previous != snapshot {
+            SharedStorage.reloadWidgetTimelines()
+        }
     }
 
     // MARK: - Load JSON
@@ -267,28 +323,8 @@ class PuzzleStore {
                 self.puzzles = decoded
                 self.themeCounts = counts
                 self.isLoading = false
-                self.publishDailyPuzzleSnapshot()
+                self.refreshDailyPuzzleIfNeeded()
             }
-        }
-    }
-
-    /// Writes today's daily puzzle to the App Group container so the
-    /// widget can render it. Also triggers a widget reload if the puzzle
-    /// changed since the last snapshot (typically a new day).
-    private func publishDailyPuzzleSnapshot() {
-        guard let daily = dailyPuzzle else { return }
-        let today = Calendar.current.startOfDay(for: Date())
-        let snapshot = DailyPuzzleSnapshot(
-            id: daily.id,
-            fen: daily.fen,
-            rating: daily.rating,
-            playerIsWhite: daily.playerIsWhite,
-            date: today
-        )
-        let previous = SharedStorage.readDailyPuzzle()
-        SharedStorage.writeDailyPuzzle(snapshot)
-        if previous != snapshot {
-            SharedStorage.reloadWidgetTimelines()
         }
     }
 
@@ -297,6 +333,7 @@ class PuzzleStore {
     private let solvedKey   = "solvedPuzzleIDs"
     private let favoritesKey = "favoritePuzzleIDs"
     private let recentlySolvedKey = "recentlySolvedPuzzleIDs"
+    private let dailySolvedDateKey = "dailyPuzzleSolvedDate"
 
     private func saveProgress() {
         UserDefaults.standard.set(Array(solvedIDs), forKey: solvedKey)
@@ -309,9 +346,11 @@ class PuzzleStore {
         solvedIDs   = Set(UserDefaults.standard.stringArray(forKey: solvedKey) ?? [])
         favoriteIDs = Set(UserDefaults.standard.stringArray(forKey: favoritesKey) ?? [])
         recentlySolvedIDs = UserDefaults.standard.stringArray(forKey: recentlySolvedKey) ?? []
-        // Keep the App Group copy in sync on launch so the widget reflects
+        dailyPuzzleSolvedDate = UserDefaults.standard.object(forKey: dailySolvedDateKey) as? Date
+        // Keep the App Group copies in sync on launch so the widget reflects
         // the current solved state even before the user solves anything new.
         SharedStorage.writeSolvedIDs(solvedIDs)
+        SharedStorage.writeDailySolvedDate(dailyPuzzleSolvedDate)
     }
 
     private func saveFavorites() {

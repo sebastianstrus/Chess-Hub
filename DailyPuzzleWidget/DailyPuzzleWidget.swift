@@ -33,7 +33,9 @@ struct Provider: TimelineProvider {
 
     private func currentEntry() -> DailyPuzzleEntry {
         let snapshot = SharedStorage.readDailyPuzzle()
-        let solved = snapshot.map { SharedStorage.isSolved($0.id) } ?? false
+        // Only mark solved when today's daily flow was completed today, not
+        // when the underlying puzzle happens to be in the global solved set.
+        let solved = snapshot != nil && SharedStorage.isDailySolvedToday()
         return DailyPuzzleEntry(date: Date(), snapshot: snapshot, isSolved: solved)
     }
 }
