@@ -449,6 +449,8 @@ struct LiveChessBoardView: View {
                 y: CGFloat(row) * sqSize + sqSize / 2
             )
             .allowsHitTesting(false)
+            .id(checkSquare)
+            .transition(.opacity.animation(.easeInOut(duration: 0.2)))
         }
     }
 
