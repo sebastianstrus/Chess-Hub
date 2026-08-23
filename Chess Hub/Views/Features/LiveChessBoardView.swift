@@ -17,7 +17,7 @@ import ChessKit
 extension Square {
     /// 0-based file index (a=0 … h=7)
     var fileIndex: Int { Square.allCases.firstIndex(of: self)! % 8 }
-    /// 0-based rank index (1=0 … 8=7)
+    /// 0-based rank index (1=0 … 8=7)My re
     var rankIndex: Int { Square.allCases.firstIndex(of: self)! / 8 }
 
     /// Build a Square from 0-based file and rank indices.
@@ -488,6 +488,7 @@ struct LiveChessBoardView: View {
             // Dim the rest of the board so the picker stands out.
             Color.black.opacity(0.55)
                 .frame(width: size, height: size)
+                .clipShape(Rectangle())
                 .transition(.opacity)
 
             let squares = promotionPickerSquares(for: pending)

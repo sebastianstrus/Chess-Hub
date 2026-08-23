@@ -55,10 +55,9 @@ struct PuzzleSolverView: View {
                         handleMoveResult(correct: correct)
                     }
                     .id(boardID)
-                    .padding(.horizontal, DS.Spacing.lg)
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.lg))
+                    .clipped()
                     .overlay(
-                        RoundedRectangle(cornerRadius: DS.Radius.lg)
+                        Rectangle()
                             .strokeBorder(
                                 LinearGradient(
                                     colors: [DS.Colors.goldLight.opacity(0.4), DS.Colors.goldDark.opacity(0.15)],
@@ -67,7 +66,6 @@ struct PuzzleSolverView: View {
                                 ),
                                 lineWidth: 1.5
                             )
-                            .padding(.horizontal, DS.Spacing.lg)
                     )
                     .shadow(color: .black.opacity(0.4), radius: 20, x: 0, y: 8)
 
