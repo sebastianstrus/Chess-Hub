@@ -39,20 +39,20 @@ enum DS {
         case blue
         case tournament
         case midnight
-
+        
         var id: String { rawValue }
-
-        var displayName: String {
+        
+        var displayName: LocalizedStringKey {
             switch self {
-            case .classic:    return "Classic"
-            case .wood:       return "Wood"
-            case .walnut:     return "Walnut"
-            case .blue:       return "Blue"
-            case .tournament: return "Tournament"
-            case .midnight:   return "Midnight"
+            case .classic:    return "board_theme_classic"
+            case .wood:       return "board_theme_wood"
+            case .walnut:     return "board_theme_walnut"
+            case .blue:       return "board_theme_blue"
+            case .tournament: return "board_theme_tournament"
+            case .midnight:   return "board_theme_midnight"
             }
         }
-
+        
         var lightSquare: Color {
             switch self {
             case .classic:    return Color(hex: "#EEEED2")
