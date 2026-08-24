@@ -91,7 +91,7 @@ private struct ARBoardContainerView: UIViewRepresentable {
 
         let config = ARWorldTrackingConfiguration()
         config.planeDetection = [.horizontal]
-        config.environmentTexturing = .automatic // Automatyczne odbicia i światło
+        config.environmentTexturing = .automatic
         
         arView.renderOptions = [
             .disablePersonOcclusion,
@@ -118,7 +118,6 @@ private struct ARBoardContainerView: UIViewRepresentable {
     }
 
     // MARK: - Coordinator
-
     final class Coordinator: NSObject, ARSessionDelegate {
         private let puzzle: Puzzle
         @Binding private var boardPlaced: Bool
@@ -135,7 +134,6 @@ private struct ARBoardContainerView: UIViewRepresentable {
         }
 
         // MARK: Session delegate
-
         func session(_ session: ARSession, didAdd anchors: [ARAnchor]) {
             if anchors.contains(where: { $0 is ARPlaneAnchor }) {
                 Task { @MainActor in
@@ -145,7 +143,6 @@ private struct ARBoardContainerView: UIViewRepresentable {
         }
 
         // MARK: Tap handling
-
         @objc func handleTap(_ recognizer: UITapGestureRecognizer) {
             guard let arView else { return }
             let location = recognizer.location(in: arView)
@@ -203,14 +200,13 @@ private struct ARBoardContainerView: UIViewRepresentable {
 @MainActor
 private final class ARChessBoardScene {
     let root = Entity()
-    private let boardContainer = Entity() // New container for holding geometry & pieces
+    private let boardContainer = Entity()
     private let puzzle: Puzzle
 
-    private var pieces: [Square: ModelEntity] = [:]
+    private var pieces: [Square: Entity] = [:]
     private var pieceInfo: [Square: (kind: Piece.Kind, color: Piece.Color)] = [:]
     private var squareEntities: [Square: ModelEntity] = [:]
 
-    // Dimensions
     static let boardSize: Float   = 0.30
     static let squareSize: Float  = boardSize / 8
     static let boardHeight: Float = 0.006
@@ -219,7 +215,6 @@ private final class ARChessBoardScene {
     init(puzzle: Puzzle) {
         self.puzzle = puzzle
         
-        // Dodajmy kontener do roota
         root.addChild(boardContainer)
         
         buildBase()
@@ -227,16 +222,12 @@ private final class ARChessBoardScene {
         buildCoordinateLabels()
         buildInitialPieces()
 
-        // Obracamy tylko kontener z zawartością, zamiast głównego roota
         if !puzzle.playerIsWhite {
             boardContainer.orientation = simd_quatf(angle: .pi, axis: SIMD3<Float>(0, 1, 0))
         }
     }
 
     // MARK: - Static geometry
-
-    /// Extra border (per side) around the 8×8 grid. Wide enough to hold the
-    /// coordinate labels comfortably.
     private static let borderPadding: Float = 0.030
 
     private func buildBase() {
@@ -278,7 +269,6 @@ private final class ARChessBoardScene {
     }
 
     // MARK: - Coordinate labels (a–h, 1–8)
-
     private func buildCoordinateLabels() {
         let files = ["a", "b", "c", "d", "e", "f", "g", "h"]
         let halfBoard    = Self.boardSize / 2
@@ -286,7 +276,6 @@ private final class ARChessBoardScene {
         let labelY:      Float   = Self.boardHeight + 0.0006
         let fontSize:    CGFloat = 0.009
 
-        // Files (a–h) along the front (rank 1, +Z) and back (rank 8, -Z) edges.
         for (i, letter) in files.enumerated() {
             let x = (Float(i) - 3.5) * Self.squareSize
             addFlatLabel(
@@ -303,7 +292,6 @@ private final class ARChessBoardScene {
             )
         }
 
-        // Ranks (1–8) down the left (a-file, -X) and right (h-file, +X) edges.
         for rank in 0..<8 {
             let z = (3.5 - Float(rank)) * Self.squareSize
             let letter = "\(rank + 1)"
@@ -323,8 +311,6 @@ private final class ARChessBoardScene {
         }
     }
 
-    /// Adds a text label lying flat on the board's border, rotated around Y so
-    /// that it is readable from the edge it sits next to.
     private func addFlatLabel(text: String, position: SIMD3<Float>, yaw: Float, fontSize: CGFloat) {
         let mesh = MeshResource.generateText(
             text,
@@ -336,15 +322,10 @@ private final class ARChessBoardScene {
         )
         let material = UnlitMaterial(color: UIColor(red: 0.94, green: 0.86, blue: 0.62, alpha: 1.0))
         let textEntity = ModelEntity(mesh: mesh, materials: [material])
-        // Text is generated with its origin at the lower-left of the baseline;
-        // shift it so that the mesh centre lies on the container's origin.
         textEntity.position = -mesh.bounds.center
 
         let container = Entity()
         container.addChild(textEntity)
-        // Lay text flat (originally in XY plane) onto the board's XZ plane,
-        // then yaw it around Y so the reader sees it right-way-up from
-        // whichever edge it is placed on.
         let layFlat = simd_quatf(angle: -.pi / 2, axis: SIMD3<Float>(1, 0, 0))
         let yawRot  = simd_quatf(angle: yaw,      axis: SIMD3<Float>(0, 1, 0))
         container.orientation = yawRot * layFlat
@@ -353,45 +334,37 @@ private final class ARChessBoardScene {
         boardContainer.addChild(container)
     }
 
-    // MARK: - Initial pieces (from FEN, BEFORE opponent's first move)
-
-    // In ARChessBoardScene:
-
+    // MARK: - Initial pieces
     private func buildInitialPieces() {
         guard let position = Position(fen: puzzle.fen) else { return }
         
         for piece in position.pieces {
             let rawEntity = ChessPieceEntityFactory.loadPiece(kind: piece.kind, color: piece.color)
             
-            let modelEntity: Entity
-            if let m = rawEntity as? ModelEntity {
-                modelEntity = m
-            } else {
-                let container = Entity()
-                container.addChild(rawEntity)
-                modelEntity = container
-            }
+            let pieceEntity = Entity()
+            pieceEntity.addChild(rawEntity)
 
-            let pieceYaw: Float = .pi
-            modelEntity.orientation = simd_quatf(angle: pieceYaw, axis: SIMD3<Float>(0, 1, 0))
+            let pitch = simd_quatf(angle: -.pi / 2, axis: SIMD3<Float>(1, 0, 0))
             
-            modelEntity.position = Self.squarePosition(
+            let pieceYaw: Float = (piece.color == .white) ? .pi : 0
+            let yaw = simd_quatf(angle: pieceYaw, axis: SIMD3<Float>(0, 1, 0))
+            
+            rawEntity.orientation = yaw * pitch
+            
+            pieceEntity.position = Self.squarePosition(
                 file: piece.square.fileIndex,
                 rank: piece.square.rankIndex,
                 y: Self.pieceBaseY
             )
             
-            boardContainer.addChild(modelEntity)
+            boardContainer.addChild(pieceEntity)
             
-            if let model = modelEntity as? ModelEntity {
-                pieces[piece.square] = model
-            }
+            pieces[piece.square] = pieceEntity
             pieceInfo[piece.square] = (piece.kind, piece.color)
         }
     }
 
     // MARK: - Move animation
-
     func playOpponentFirstMove(duration: TimeInterval = 0.55) {
         guard let (from, to, promotion) = Self.parseUCI(puzzle.opponentFirstMove) else { return }
         animateMove(from: from, to: to, promotion: promotion, duration: duration)
@@ -401,14 +374,14 @@ private final class ARChessBoardScene {
     private func animateMove(from: Square, to: Square, promotion: Piece.Kind?, duration: TimeInterval) {
         guard let piece = pieces[from], let info = pieceInfo[from] else { return }
 
-        // Capture: remove the piece already sitting on the destination square.
+        // Capture
         if let captured = pieces[to] {
             captured.removeFromParent()
             pieces[to] = nil
             pieceInfo[to] = nil
         }
 
-        // Castling: king moves 2 squares horizontally; also slide the rook.
+        // Castling
         if info.kind == .king && abs(from.fileIndex - to.fileIndex) == 2 {
             let rank = from.rankIndex
             let kingSide = to.fileIndex > from.fileIndex
@@ -422,7 +395,7 @@ private final class ARChessBoardScene {
                 )
                 rook.move(
                     to: Transform(translation: destPos),
-                    relativeTo: root,
+                    relativeTo: boardContainer,
                     duration: duration,
                     timingFunction: .easeInOut
                 )
@@ -433,8 +406,6 @@ private final class ARChessBoardScene {
             }
         }
 
-        // En passant: diagonal pawn move to an empty destination captures
-        // the pawn behind the destination square.
         if info.kind == .pawn
             && from.fileIndex != to.fileIndex
             && pieces[to] == nil {
@@ -446,11 +417,10 @@ private final class ARChessBoardScene {
             }
         }
 
-        // Slide the moving piece from its origin to its destination.
         let destPos = Self.squarePosition(file: to.fileIndex, rank: to.rankIndex, y: Self.pieceBaseY)
         piece.move(
             to: Transform(translation: destPos),
-            relativeTo: boardContainer, // Zamiast relativeTo: root
+            relativeTo: boardContainer,
             duration: duration,
             timingFunction: .easeInOut
         )
@@ -460,40 +430,37 @@ private final class ARChessBoardScene {
 
         if let promotion {
             Task { @MainActor in
-                let promoted = await ChessPieceEntityFactory.loadPiece(kind: promotion, color: info.color)
-                promoted.position = destPos
-                promoted.isEnabled = false
-                boardContainer.addChild(promoted)
+                let rawPromoted = ChessPieceEntityFactory.loadPiece(kind: promotion, color: info.color)
                 
-                let modelEntity = (promoted as? ModelEntity) ?? {
-                    let w = ModelEntity()
-                    w.addChild(promoted)
-                    return w
-                }()
+                let promotedContainer = Entity()
+                promotedContainer.addChild(rawPromoted)
+                
+                let pitch = simd_quatf(angle: .pi / 2, axis: SIMD3<Float>(1, 0, 0))
+                let pieceYaw: Float = (info.color == .white) ? .pi : 0
+                let yaw = simd_quatf(angle: pieceYaw, axis: SIMD3<Float>(0, 1, 0))
+                rawPromoted.orientation = yaw * pitch
+                
+                promotedContainer.position = destPos
+                promotedContainer.isEnabled = false
+                boardContainer.addChild(promotedContainer)
                 
                 let promotionDelay = UInt64(duration * 1_000_000_000)
                 try? await Task.sleep(nanoseconds: promotionDelay)
                 
                 piece.removeFromParent()
-                promoted.isEnabled = true
+                promotedContainer.isEnabled = true
                 
-                // Zapisujemy promowaną figurę na polu docelowym
-                pieces[to] = modelEntity
+                pieces[to] = promotedContainer
                 pieceInfo[to] = (promotion, info.color)
             }
         } else {
-            // Zwykły ruch: dotychczasowa figura trafia na nowe pole w słowniku
             pieces[to] = piece
             pieceInfo[to] = info
         }
     }
 
     // MARK: - Last-move highlight
-
     private func highlightLastMove(from: Square, to: Square) {
-        // Repaint the involved squares in-place so the board stays perfectly
-        // flat — matches the muted highlight the 2D LiveChessBoardView uses
-        // (#CDD16E on light squares, #AAAA44 on dark squares).
         let lightHighlight = SimpleMaterial(
             color: UIColor(red: 0.804, green: 0.820, blue: 0.431, alpha: 1.0),
             roughness: 0.5,
@@ -513,10 +480,7 @@ private final class ARChessBoardScene {
     }
 
     // MARK: - Helpers
-
     static func squarePosition(file: Int, rank: Int, y: Float) -> SIMD3<Float> {
-        // Map a-file → -X, h-file → +X
-        // Map rank 1 → +Z (near camera), rank 8 → -Z (far)
         let x = (Float(file) - 3.5) * squareSize
         let z = (3.5 - Float(rank)) * squareSize
         return SIMD3<Float>(x, y, z)
@@ -545,7 +509,6 @@ private final class ARChessBoardScene {
 }
 
 // MARK: - Piece Entity Factory
-
 private enum ChessPieceEntityFactory {
     @MainActor
         static func loadPiece(kind: Piece.Kind, color: Piece.Color) -> Entity {
