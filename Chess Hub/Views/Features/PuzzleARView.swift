@@ -216,6 +216,7 @@ private final class ARChessBoardScene {
         self.puzzle = puzzle
         buildBase()
         buildSquares()
+        buildCoordinateLabels()
         buildInitialPieces()
 
         // If the player is black, rotate the whole board 180° so that the
@@ -227,12 +228,15 @@ private final class ARChessBoardScene {
 
     // MARK: - Static geometry
 
+    /// Extra border (per side) around the 8×8 grid. Wide enough to hold the
+    /// coordinate labels comfortably.
+    private static let borderPadding: Float = 0.030
+
     private func buildBase() {
         let baseColor = UIColor(red: 0.08, green: 0.06, blue: 0.05, alpha: 1.0)
         let material = SimpleMaterial(color: baseColor, roughness: 0.6, isMetallic: false)
-        let padding: Float = 0.015
         let mesh = MeshResource.generateBox(
-            size: SIMD3<Float>(Self.boardSize + padding, Self.boardHeight, Self.boardSize + padding)
+            size: SIMD3<Float>(Self.boardSize + Self.borderPadding, Self.boardHeight, Self.boardSize + Self.borderPadding)
         )
         let base = ModelEntity(mesh: mesh, materials: [material])
         base.position = SIMD3<Float>(0, Self.boardHeight / 2, 0)
@@ -264,6 +268,82 @@ private final class ARChessBoardScene {
                 squareEntities[Square.from(fileIndex: file, rankIndex: rank)] = square
             }
         }
+    }
+
+    // MARK: - Coordinate labels (a–h, 1–8)
+
+    private func buildCoordinateLabels() {
+        let files = ["a", "b", "c", "d", "e", "f", "g", "h"]
+        let halfBoard    = Self.boardSize / 2
+        let labelInset:  Float   = 0.008
+        let labelY:      Float   = Self.boardHeight + 0.0006
+        let fontSize:    CGFloat = 0.009
+
+        // Files (a–h) along the front (rank 1, +Z) and back (rank 8, -Z) edges.
+        for (i, letter) in files.enumerated() {
+            let x = (Float(i) - 3.5) * Self.squareSize
+            addFlatLabel(
+                text: letter,
+                position: SIMD3<Float>(x, labelY, halfBoard + labelInset),
+                yaw: 0,
+                fontSize: fontSize
+            )
+            addFlatLabel(
+                text: letter,
+                position: SIMD3<Float>(x, labelY, -halfBoard - labelInset),
+                yaw: .pi,
+                fontSize: fontSize
+            )
+        }
+
+        // Ranks (1–8) down the left (a-file, -X) and right (h-file, +X) edges.
+        for rank in 0..<8 {
+            let z = (3.5 - Float(rank)) * Self.squareSize
+            let letter = "\(rank + 1)"
+            addFlatLabel(
+                text: letter,
+                position: SIMD3<Float>(-halfBoard - labelInset, labelY, z),
+                yaw: 0,
+                fontSize: fontSize
+            )
+            
+            addFlatLabel(
+                text: letter,
+                position: SIMD3<Float>(halfBoard + labelInset, labelY, z),
+                yaw: .pi,
+                fontSize: fontSize
+            )
+        }
+    }
+
+    /// Adds a text label lying flat on the board's border, rotated around Y so
+    /// that it is readable from the edge it sits next to.
+    private func addFlatLabel(text: String, position: SIMD3<Float>, yaw: Float, fontSize: CGFloat) {
+        let mesh = MeshResource.generateText(
+            text,
+            extrusionDepth: 0.0002,
+            font: .systemFont(ofSize: fontSize, weight: .bold),
+            containerFrame: .zero,
+            alignment: .center,
+            lineBreakMode: .byTruncatingTail
+        )
+        let material = UnlitMaterial(color: UIColor(red: 0.94, green: 0.86, blue: 0.62, alpha: 1.0))
+        let textEntity = ModelEntity(mesh: mesh, materials: [material])
+        // Text is generated with its origin at the lower-left of the baseline;
+        // shift it so that the mesh centre lies on the container's origin.
+        textEntity.position = -mesh.bounds.center
+
+        let container = Entity()
+        container.addChild(textEntity)
+        // Lay text flat (originally in XY plane) onto the board's XZ plane,
+        // then yaw it around Y so the reader sees it right-way-up from
+        // whichever edge it is placed on.
+        let layFlat = simd_quatf(angle: -.pi / 2, axis: SIMD3<Float>(1, 0, 0))
+        let yawRot  = simd_quatf(angle: yaw,      axis: SIMD3<Float>(0, 1, 0))
+        container.orientation = yawRot * layFlat
+        container.position = position
+
+        root.addChild(container)
     }
 
     // MARK: - Initial pieces (from FEN, BEFORE opponent's first move)
