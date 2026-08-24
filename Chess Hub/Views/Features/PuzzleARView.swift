@@ -91,10 +91,13 @@ private struct ARBoardContainerView: UIViewRepresentable {
 
         let config = ARWorldTrackingConfiguration()
         config.planeDetection = [.horizontal]
-        config.environmentTexturing = .automatic
-        if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
-            config.sceneReconstruction = .mesh
-        }
+        config.environmentTexturing = .automatic // Automatyczne odbicia i światło
+        
+        arView.renderOptions = [
+            .disablePersonOcclusion,
+            .disableDepthOfField
+        ]
+        
         arView.session.run(config, options: [])
         arView.session.delegate = context.coordinator
 
@@ -200,13 +203,14 @@ private struct ARBoardContainerView: UIViewRepresentable {
 @MainActor
 private final class ARChessBoardScene {
     let root = Entity()
+    private let boardContainer = Entity() // New container for holding geometry & pieces
     private let puzzle: Puzzle
 
     private var pieces: [Square: ModelEntity] = [:]
     private var pieceInfo: [Square: (kind: Piece.Kind, color: Piece.Color)] = [:]
     private var squareEntities: [Square: ModelEntity] = [:]
 
-    // Physical dimensions in metres
+    // Dimensions
     static let boardSize: Float   = 0.30
     static let squareSize: Float  = boardSize / 8
     static let boardHeight: Float = 0.006
@@ -214,15 +218,18 @@ private final class ARChessBoardScene {
 
     init(puzzle: Puzzle) {
         self.puzzle = puzzle
+        
+        // Dodajmy kontener do roota
+        root.addChild(boardContainer)
+        
         buildBase()
         buildSquares()
         buildCoordinateLabels()
         buildInitialPieces()
 
-        // If the player is black, rotate the whole board 180° so that the
-        // player's pieces sit on the side closer to the camera.
+        // Obracamy tylko kontener z zawartością, zamiast głównego roota
         if !puzzle.playerIsWhite {
-            root.orientation = simd_quatf(angle: .pi, axis: SIMD3<Float>(0, 1, 0))
+            boardContainer.orientation = simd_quatf(angle: .pi, axis: SIMD3<Float>(0, 1, 0))
         }
     }
 
@@ -240,7 +247,7 @@ private final class ARChessBoardScene {
         )
         let base = ModelEntity(mesh: mesh, materials: [material])
         base.position = SIMD3<Float>(0, Self.boardHeight / 2, 0)
-        root.addChild(base)
+        boardContainer.addChild(base)
     }
 
     private func buildSquares() {
@@ -264,7 +271,7 @@ private final class ARChessBoardScene {
                     rank: rank,
                     y: Self.boardHeight + squareThickness / 2
                 )
-                root.addChild(square)
+                boardContainer.addChild(square)
                 squareEntities[Square.from(fileIndex: file, rankIndex: rank)] = square
             }
         }
@@ -343,22 +350,42 @@ private final class ARChessBoardScene {
         container.orientation = yawRot * layFlat
         container.position = position
 
-        root.addChild(container)
+        boardContainer.addChild(container)
     }
 
     // MARK: - Initial pieces (from FEN, BEFORE opponent's first move)
 
+    // In ARChessBoardScene:
+
     private func buildInitialPieces() {
         guard let position = Position(fen: puzzle.fen) else { return }
+        
         for piece in position.pieces {
-            let entity = ChessPieceEntityFactory.build(kind: piece.kind, color: piece.color)
-            entity.position = Self.squarePosition(
+            let rawEntity = ChessPieceEntityFactory.loadPiece(kind: piece.kind, color: piece.color)
+            
+            let modelEntity: Entity
+            if let m = rawEntity as? ModelEntity {
+                modelEntity = m
+            } else {
+                let container = Entity()
+                container.addChild(rawEntity)
+                modelEntity = container
+            }
+
+            let pieceYaw: Float = .pi
+            modelEntity.orientation = simd_quatf(angle: pieceYaw, axis: SIMD3<Float>(0, 1, 0))
+            
+            modelEntity.position = Self.squarePosition(
                 file: piece.square.fileIndex,
                 rank: piece.square.rankIndex,
                 y: Self.pieceBaseY
             )
-            root.addChild(entity)
-            pieces[piece.square] = entity
+            
+            boardContainer.addChild(modelEntity)
+            
+            if let model = modelEntity as? ModelEntity {
+                pieces[piece.square] = model
+            }
             pieceInfo[piece.square] = (piece.kind, piece.color)
         }
     }
@@ -423,7 +450,7 @@ private final class ARChessBoardScene {
         let destPos = Self.squarePosition(file: to.fileIndex, rank: to.rankIndex, y: Self.pieceBaseY)
         piece.move(
             to: Transform(translation: destPos),
-            relativeTo: root,
+            relativeTo: boardContainer, // Zamiast relativeTo: root
             duration: duration,
             timingFunction: .easeInOut
         )
@@ -432,21 +459,30 @@ private final class ARChessBoardScene {
         pieceInfo[from] = nil
 
         if let promotion {
-            // Swap the pawn model for the promoted piece once the slide finishes.
-            let promoted = ChessPieceEntityFactory.build(kind: promotion, color: info.color)
-            promoted.position = destPos
-            promoted.isEnabled = false
-            root.addChild(promoted)
-            pieces[to] = promoted
-            pieceInfo[to] = (promotion, info.color)
-
-            let promotionDelay = UInt64(duration * 1_000_000_000)
             Task { @MainActor in
+                let promoted = await ChessPieceEntityFactory.loadPiece(kind: promotion, color: info.color)
+                promoted.position = destPos
+                promoted.isEnabled = false
+                boardContainer.addChild(promoted)
+                
+                let modelEntity = (promoted as? ModelEntity) ?? {
+                    let w = ModelEntity()
+                    w.addChild(promoted)
+                    return w
+                }()
+                
+                let promotionDelay = UInt64(duration * 1_000_000_000)
                 try? await Task.sleep(nanoseconds: promotionDelay)
+                
                 piece.removeFromParent()
                 promoted.isEnabled = true
+                
+                // Zapisujemy promowaną figurę na polu docelowym
+                pieces[to] = modelEntity
+                pieceInfo[to] = (promotion, info.color)
             }
         } else {
+            // Zwykły ruch: dotychczasowa figura trafia na nowe pole w słowniku
             pieces[to] = piece
             pieceInfo[to] = info
         }
@@ -511,143 +547,34 @@ private final class ARChessBoardScene {
 // MARK: - Piece Entity Factory
 
 private enum ChessPieceEntityFactory {
-    static let squareSize: Float = ARChessBoardScene.squareSize
-
-    static func build(kind: Piece.Kind, color: Piece.Color) -> ModelEntity {
-        let container = ModelEntity()
-        let material = pieceMaterial(for: color)
-
-        // Common base: small disc pedestal.
-        let baseHeight: Float = 0.004
-        let baseRadius: Float = squareSize * 0.36
-        let baseMesh = MeshResource.generateCylinder(height: baseHeight, radius: baseRadius)
-        let base = ModelEntity(mesh: baseMesh, materials: [material])
-        base.position = SIMD3<Float>(0, baseHeight / 2, 0)
-        container.addChild(base)
-
-        let body = buildPieceBody(kind: kind, material: material, startY: baseHeight)
-        container.addChild(body)
-
-        return container
-    }
-
-    private static func pieceMaterial(for color: Piece.Color) -> SimpleMaterial {
-        let uiColor: UIColor = color == .white
-            ? UIColor(red: 0.97, green: 0.95, blue: 0.90, alpha: 1.0)
-            : UIColor(red: 0.14, green: 0.13, blue: 0.12, alpha: 1.0)
-        return SimpleMaterial(color: uiColor, roughness: 0.35, isMetallic: false)
-    }
-
-    private static func buildPieceBody(kind: Piece.Kind, material: SimpleMaterial, startY: Float) -> Entity {
-        let container = Entity()
-
-        switch kind {
-        case .pawn:
-            let stemH: Float = 0.014
-            let stem = ModelEntity(
-                mesh: .generateCylinder(height: stemH, radius: squareSize * 0.14),
-                materials: [material]
-            )
-            stem.position = SIMD3<Float>(0, startY + stemH / 2, 0)
-            container.addChild(stem)
-
-            let headR: Float = squareSize * 0.18
-            let head = ModelEntity(mesh: .generateSphere(radius: headR), materials: [material])
-            head.position = SIMD3<Float>(0, startY + stemH + headR * 0.6, 0)
-            container.addChild(head)
-
-        case .rook:
-            let bodyH: Float = 0.024
-            let body = ModelEntity(
-                mesh: .generateBox(size: SIMD3<Float>(squareSize * 0.46, bodyH, squareSize * 0.46), cornerRadius: 0.002),
-                materials: [material]
-            )
-            body.position = SIMD3<Float>(0, startY + bodyH / 2, 0)
-            container.addChild(body)
-
-            let postH: Float = 0.006
-            let postSize: Float = squareSize * 0.12
-            let postMesh = MeshResource.generateBox(size: SIMD3<Float>(postSize, postH, postSize))
-            for dx in [Float(-1), 1] {
-                for dz in [Float(-1), 1] {
-                    let post = ModelEntity(mesh: postMesh, materials: [material])
-                    let offset = squareSize * 0.17
-                    post.position = SIMD3<Float>(dx * offset, startY + bodyH + postH / 2, dz * offset)
-                    container.addChild(post)
-                }
+    @MainActor
+        static func loadPiece(kind: Piece.Kind, color: Piece.Color) -> Entity {
+            let name = assetName(for: kind, color: color)
+            
+            do {
+                let entity = try Entity.load(named: name)
+                entity.scale *= SIMD3<Float>(repeating: 0.80)
+                
+                return entity
+            } catch {
+                print("❌ Failed to load 3D model: \(name) — error: \(error)")
+                let fallbackMesh = MeshResource.generateBox(size: 0.02)
+                let fallbackMat = SimpleMaterial(color: color == .white ? .white : .black, roughness: 0.5, isMetallic: false)
+                return ModelEntity(mesh: fallbackMesh, materials: [fallbackMat])
             }
-
-        case .knight:
-            let bodyH: Float = 0.020
-            let body = ModelEntity(
-                mesh: .generateBox(size: SIMD3<Float>(squareSize * 0.36, bodyH, squareSize * 0.42), cornerRadius: 0.003),
-                materials: [material]
-            )
-            body.position = SIMD3<Float>(0, startY + bodyH / 2, 0)
-            container.addChild(body)
-
-            let headH: Float = 0.012
-            let head = ModelEntity(
-                mesh: .generateBox(size: SIMD3<Float>(squareSize * 0.30, headH, squareSize * 0.20), cornerRadius: 0.002),
-                materials: [material]
-            )
-            head.position = SIMD3<Float>(0, startY + bodyH + headH / 2, squareSize * 0.10)
-            container.addChild(head)
-
-        case .bishop:
-            let coneH: Float = 0.030
-            let cone = ModelEntity(
-                mesh: .generateCone(height: coneH, radius: squareSize * 0.20),
-                materials: [material]
-            )
-            cone.position = SIMD3<Float>(0, startY + coneH / 2, 0)
-            container.addChild(cone)
-
-            let ballR: Float = squareSize * 0.08
-            let ball = ModelEntity(mesh: .generateSphere(radius: ballR), materials: [material])
-            ball.position = SIMD3<Float>(0, startY + coneH + ballR * 0.4, 0)
-            container.addChild(ball)
-
-        case .queen:
-            let bodyH: Float = 0.028
-            let body = ModelEntity(
-                mesh: .generateCylinder(height: bodyH, radius: squareSize * 0.20),
-                materials: [material]
-            )
-            body.position = SIMD3<Float>(0, startY + bodyH / 2, 0)
-            container.addChild(body)
-
-            let crownR: Float = squareSize * 0.16
-            let crown = ModelEntity(mesh: .generateSphere(radius: crownR), materials: [material])
-            crown.position = SIMD3<Float>(0, startY + bodyH + crownR * 0.5, 0)
-            container.addChild(crown)
-
-        case .king:
-            let bodyH: Float = 0.030
-            let body = ModelEntity(
-                mesh: .generateCylinder(height: bodyH, radius: squareSize * 0.20),
-                materials: [material]
-            )
-            body.position = SIMD3<Float>(0, startY + bodyH / 2, 0)
-            container.addChild(body)
-
-            let armThickness: Float = 0.004
-            let armLength: Float = squareSize * 0.20
-            let vertical = ModelEntity(
-                mesh: .generateBox(size: SIMD3<Float>(armThickness, armLength, armThickness)),
-                materials: [material]
-            )
-            vertical.position = SIMD3<Float>(0, startY + bodyH + armLength / 2, 0)
-            container.addChild(vertical)
-
-            let horizontal = ModelEntity(
-                mesh: .generateBox(size: SIMD3<Float>(armLength * 0.7, armThickness, armThickness)),
-                materials: [material]
-            )
-            horizontal.position = SIMD3<Float>(0, startY + bodyH + armLength * 0.75, 0)
-            container.addChild(horizontal)
         }
-
-        return container
+    
+    private static func assetName(for kind: Piece.Kind, color: Piece.Color) -> String {
+        let colorSuffix = color == .white ? "white" : "black"
+        let kindName: String
+        switch kind {
+        case .pawn:   kindName = "pawn"
+        case .rook:   kindName = "rook"
+        case .knight: kindName = "knight"
+        case .bishop: kindName = "bishop"
+        case .queen:  kindName = "queen"
+        case .king:   kindName = "king"
+        }
+        return "piece_\(kindName)_\(colorSuffix)"
     }
 }
