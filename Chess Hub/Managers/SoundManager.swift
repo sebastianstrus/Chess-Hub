@@ -20,6 +20,8 @@ final class SoundManager {
     // Settings
     var soundEnabled: Bool = true
     var hapticEnabled: Bool = true
+    var failureSoundEnabled: Bool = true
+    var successSoundEnabled: Bool = true
     
     private init() {
         // Configure audio session to play sounds even in silent mode
@@ -173,13 +175,17 @@ final class SoundManager {
     
     /// Play success sound with haptic feedback
     func playSuccess() {
-        playSound("success", volume: 0.3)
+        if successSoundEnabled {
+            playSound("success", volume: 0.3)
+        }
         hapticSuccess()
     }
     
     /// Play failure sound with haptic feedback
     func playFailure() {
-        playSound("failure", volume: 0.1)
+        if failureSoundEnabled {
+            playSound("failure", volume: 0.1)
+        }
         hapticError()
     }
     

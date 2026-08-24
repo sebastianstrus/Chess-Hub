@@ -93,17 +93,38 @@ struct SettingsView: View {
                         
                         // Sound Settings Section
                         SettingsSection(title: String(localized: "settings.sound")) {
-                            Toggle(isOn: $appState.soundEnabled) {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(String(localized: "settings.sound"))
-                                        .font(.body)
-                                        .foregroundColor(DS.Colors.textPrimary)
-                                    Text(String(localized: "settings.sound.description"))
-                                        .font(.caption)
-                                        .foregroundColor(DS.Colors.textSecondary)
+                            VStack(spacing: 12) {
+                                Toggle(isOn: $appState.soundEnabled) {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(String(localized: "settings.sound"))
+                                            .font(.body)
+                                            .foregroundColor(DS.Colors.textPrimary)
+                                        Text(String(localized: "settings.sound.description"))
+                                            .font(.caption)
+                                            .foregroundColor(DS.Colors.textSecondary)
+                                    }
+                                }
+                                .tint(DS.Colors.gold)
+                                
+                                if appState.soundEnabled {
+                                    Divider()
+                                        .background(DS.Colors.border)
+                                    
+                                    Toggle(isOn: $appState.failureSoundEnabled) {
+                                        Text(String(localized: "settings.sound.failure"))
+                                            .font(.body)
+                                            .foregroundColor(DS.Colors.textPrimary)
+                                    }
+                                    .tint(DS.Colors.gold)
+                                    
+                                    Toggle(isOn: $appState.successSoundEnabled) {
+                                        Text(String(localized: "settings.sound.success"))
+                                            .font(.body)
+                                            .foregroundColor(DS.Colors.textPrimary)
+                                    }
+                                    .tint(DS.Colors.gold)
                                 }
                             }
-                            .tint(DS.Colors.gold)
                         }
                         
                         // Language Section

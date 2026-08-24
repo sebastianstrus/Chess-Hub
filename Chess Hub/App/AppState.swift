@@ -16,6 +16,20 @@ class AppState: ObservableObject {
         }
     }
     
+    @Published var failureSoundEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(failureSoundEnabled, forKey: "failureSoundEnabled")
+            SoundManager.shared.failureSoundEnabled = failureSoundEnabled
+        }
+    }
+    
+    @Published var successSoundEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(successSoundEnabled, forKey: "successSoundEnabled")
+            SoundManager.shared.successSoundEnabled = successSoundEnabled
+        }
+    }
+    
     @Published var dailyReminderEnabled: Bool = false
     
     @Published var dailyReminderTime: Date = Date()
@@ -84,6 +98,22 @@ class AppState: ObservableObject {
             self.soundEnabled = UserDefaults.standard.bool(forKey: "soundEnabled")
         }
         
+        // Failure sound is enabled by default
+        if UserDefaults.standard.object(forKey: "failureSoundEnabled") == nil {
+            self.failureSoundEnabled = true
+            UserDefaults.standard.set(true, forKey: "failureSoundEnabled")
+        } else {
+            self.failureSoundEnabled = UserDefaults.standard.bool(forKey: "failureSoundEnabled")
+        }
+        
+        // Success sound is enabled by default
+        if UserDefaults.standard.object(forKey: "successSoundEnabled") == nil {
+            self.successSoundEnabled = true
+            UserDefaults.standard.set(true, forKey: "successSoundEnabled")
+        } else {
+            self.successSoundEnabled = UserDefaults.standard.bool(forKey: "successSoundEnabled")
+        }
+        
         // Daily reminder time - default to 9:00 AM
         if let data = UserDefaults.standard.data(forKey: "dailyReminderTime"),
            let decoded = try? JSONDecoder().decode(Date.self, from: data) {
@@ -101,6 +131,8 @@ class AppState: ObservableObject {
         
         // Sync with SoundManager
         SoundManager.shared.soundEnabled = soundEnabled
+        SoundManager.shared.failureSoundEnabled = failureSoundEnabled
+        SoundManager.shared.successSoundEnabled = successSoundEnabled
         
         // Request permission and schedule reminder if enabled
         if dailyReminderEnabled {
