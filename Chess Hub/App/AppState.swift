@@ -31,8 +31,12 @@ class AppState: ObservableObject {
     }
     
     @Published var dailyReminderEnabled: Bool = false
-    
+
     @Published var dailyReminderTime: Date = Date()
+
+    @Published var boardTheme: DS.BoardTheme {
+        didSet { UserDefaults.standard.set(boardTheme.rawValue, forKey: "boardTheme") }
+    }
 
     /// Set from `.onOpenURL` when the user taps the widget or the daily
     /// puzzle notification. `RootView` observes this and presents the
@@ -128,6 +132,14 @@ class AppState: ObservableObject {
         
         // Daily reminder is disabled by default (user must opt-in)
         self.dailyReminderEnabled = UserDefaults.standard.bool(forKey: "dailyReminderEnabled")
+
+        // Board theme - default to Wood (matches the previous hardcoded look)
+        if let raw = UserDefaults.standard.string(forKey: "boardTheme"),
+           let theme = DS.BoardTheme(rawValue: raw) {
+            self.boardTheme = theme
+        } else {
+            self.boardTheme = .wood
+        }
         
         // Sync with SoundManager
         SoundManager.shared.soundEnabled = soundEnabled

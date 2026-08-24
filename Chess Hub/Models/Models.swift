@@ -43,13 +43,15 @@ struct StaticChessBoard: View {
     let fen: String
     let flipped: Bool
     private let pieces: [ChessPiece?]
-    
+
+    @EnvironmentObject private var appState: AppState
+
     init(fen: String, flipped: Bool = false) {
         self.fen = fen
         self.flipped = flipped
         self.pieces = Self.parseFEN(fen)
     }
-    
+
     var body: some View {
         GeometryReader { geo in
             let sq = geo.size.width / 8
@@ -59,7 +61,7 @@ struct StaticChessBoard: View {
                     let row = idx / 8
                     let col = idx % 8
                     Rectangle()
-                        .fill((row + col).isMultiple(of: 2) ? DS.Colors.pieceLight : DS.Colors.pieceDark)
+                        .fill((row + col).isMultiple(of: 2) ? appState.boardTheme.lightSquare : appState.boardTheme.darkSquare)
                         .frame(width: sq, height: sq)
                         .position(x: CGFloat(col) * sq + sq/2, y: CGFloat(row) * sq + sq/2)
                 }

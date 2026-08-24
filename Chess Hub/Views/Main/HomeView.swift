@@ -393,6 +393,8 @@ struct DailyPuzzleCard: View {
 // MARK: - Shared UI Components
 
 struct MiniChessBoard: View {
+    @EnvironmentObject private var appState: AppState
+
     var body: some View {
         GeometryReader { geo in
             let sq = geo.size.width / 8
@@ -401,7 +403,7 @@ struct MiniChessBoard: View {
                     HStack(spacing: 0) {
                         ForEach(0..<8, id: \.self) { col in
                             Rectangle()
-                                .fill((row + col).isMultiple(of: 2) ? DS.Colors.pieceLight : DS.Colors.pieceDark)
+                                .fill((row + col).isMultiple(of: 2) ? appState.boardTheme.lightSquare : appState.boardTheme.darkSquare)
                                 .frame(width: sq, height: sq)
                         }
                     }

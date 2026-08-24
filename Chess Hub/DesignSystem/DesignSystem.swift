@@ -31,6 +31,51 @@ enum DS {
         static let gradientBottom   = Color(hex: "#12121A")
     }
 
+    // MARK: Board Themes
+    enum BoardTheme: String, CaseIterable, Identifiable {
+        case classic
+        case wood
+        case walnut
+        case blue
+        case tournament
+        case midnight
+
+        var id: String { rawValue }
+
+        var displayName: String {
+            switch self {
+            case .classic:    return "Classic"
+            case .wood:       return "Wood"
+            case .walnut:     return "Walnut"
+            case .blue:       return "Blue"
+            case .tournament: return "Tournament"
+            case .midnight:   return "Midnight"
+            }
+        }
+
+        var lightSquare: Color {
+            switch self {
+            case .classic:    return Color(hex: "#EEEED2")
+            case .wood:       return Color(hex: "#F0D9B5")
+            case .walnut:     return Color(hex: "#DCC7A1")
+            case .blue:       return Color(hex: "#D9E2EA")
+            case .tournament: return Color(hex: "#E8E5D0")
+            case .midnight:   return Color(hex: "#CBD5E1")
+            }
+        }
+
+        var darkSquare: Color {
+            switch self {
+            case .classic:    return Color(hex: "#769656")
+            case .wood:       return Color(hex: "#B58863")
+            case .walnut:     return Color(hex: "#8B6B4A")
+            case .blue:       return Color(hex: "#6B8EAD")
+            case .tournament: return Color(hex: "#5B7653")
+            case .midnight:   return Color(hex: "#4A5568")
+            }
+        }
+    }
+
     // MARK: Typography
     enum Typography {
         // Use SF Pro Display for headers, SF Pro Text for body

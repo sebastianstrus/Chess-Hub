@@ -261,6 +261,7 @@ struct LiveChessBoardView: View {
     let puzzle: Puzzle
     let onMoveResult: (Bool) -> Void
 
+    @EnvironmentObject private var appState: AppState
     @State private var state: ChessBoardState
     @State private var boardFlipped: Bool
     @State private var dragLocation: CGPoint = .zero
@@ -377,7 +378,7 @@ struct LiveChessBoardView: View {
     }
 
     private func labelColor(row: Int, col: Int) -> Color {
-        ((row + col).isMultiple(of: 2) ? DS.Colors.pieceDark : DS.Colors.pieceLight).opacity(0.6)
+        ((row + col).isMultiple(of: 2) ? appState.boardTheme.darkSquare : appState.boardTheme.lightSquare).opacity(0.6)
     }
 
     // MARK: - Legal move indicators
@@ -733,7 +734,7 @@ struct LiveChessBoardView: View {
 
     private func squareColor(row: Int, col: Int, sq: Square) -> Color {
         let isLight = (row + col).isMultiple(of: 2)
-        let base    = isLight ? DS.Colors.pieceLight : DS.Colors.pieceDark
+        let base    = isLight ? appState.boardTheme.lightSquare : appState.boardTheme.darkSquare
 
         // Selected square: bright yellow highlight
         if sq == state.selectedSquare {

@@ -127,6 +127,35 @@ struct SettingsView: View {
                             }
                         }
                         
+                        // Board Theme Section
+                        SettingsSection(title: String(localized: "settings.boardTheme")) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(String(localized: "settings.boardTheme"))
+                                        .font(.body)
+                                        .foregroundColor(DS.Colors.textPrimary)
+                                    Text(String(localized: "settings.boardTheme.description"))
+                                        .font(.caption)
+                                        .foregroundColor(DS.Colors.textSecondary)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                                ScrollView(.horizontal, showsIndicators: false) {
+                                    HStack(spacing: 12) {
+                                        ForEach(DS.BoardTheme.allCases) { theme in
+                                            BoardThemeOption(
+                                                theme: theme,
+                                                isSelected: appState.boardTheme == theme
+                                            ) {
+                                                appState.boardTheme = theme
+                                            }
+                                        }
+                                    }
+                                    .padding(.vertical, 4)
+                                }
+                            }
+                        }
+
                         // Language Section
                         SettingsSection(title: String(localized: "settings.language")) {
                             Button(action: openLanguageSettings) {
@@ -347,6 +376,41 @@ struct SettingsSection<Content: View>: View {
             .background(DS.Colors.surface)
             .cornerRadius(12)
         }
+    }
+}
+
+// Board Theme Picker Option
+struct BoardThemeOption: View {
+    let theme: DS.BoardTheme
+    let isSelected: Bool
+    let onSelect: () -> Void
+
+    var body: some View {
+        Button(action: onSelect) {
+            VStack(spacing: 6) {
+                VStack(spacing: 0) {
+                    HStack(spacing: 0) {
+                        Rectangle().fill(theme.lightSquare)
+                        Rectangle().fill(theme.darkSquare)
+                    }
+                    HStack(spacing: 0) {
+                        Rectangle().fill(theme.darkSquare)
+                        Rectangle().fill(theme.lightSquare)
+                    }
+                }
+                .frame(width: 56, height: 56)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(isSelected ? DS.Colors.gold : DS.Colors.border, lineWidth: isSelected ? 2 : 1)
+                )
+
+                Text(theme.displayName)
+                    .font(.system(size: 12, weight: isSelected ? .semibold : .regular))
+                    .foregroundColor(isSelected ? DS.Colors.gold : DS.Colors.textSecondary)
+            }
+        }
+        .buttonStyle(.plain)
     }
 }
 
