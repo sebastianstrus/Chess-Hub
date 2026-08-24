@@ -98,11 +98,19 @@ struct PuzzleSolverView: View {
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    store.toggleFavorite(puzzle.id)
-                } label: {
-                    Image(systemName: isFav ? "heart.fill" : "heart")
-                        .foregroundColor(isFav ? DS.Colors.danger : DS.Colors.textSecondary)
+                HStack(spacing: DS.Spacing.md) {
+                    NavigationLink {
+                        PuzzleARView(puzzle: puzzle)
+                    } label: {
+                        Image(systemName: "arkit")
+                            .foregroundColor(DS.Colors.textSecondary)
+                    }
+                    Button {
+                        store.toggleFavorite(puzzle.id)
+                    } label: {
+                        Image(systemName: isFav ? "heart.fill" : "heart")
+                            .foregroundColor(isFav ? DS.Colors.danger : DS.Colors.textSecondary)
+                    }
                 }
             }
         }
