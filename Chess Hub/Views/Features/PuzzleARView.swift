@@ -665,27 +665,63 @@ private final class ARChessBoardScene {
     private func handlePromotionTap(rayOrigin: SIMD3<Float>, rayDirection: SIMD3<Float>) {
         guard let from = promotionPickerFrom, let to = promotionPickerTo else { return }
 
-        // Intersect the ray with the horizontal plane at the picker's height.
-        let localHit = intersectRayInLocal(
-            rayOrigin: rayOrigin,
-            rayDirection: rayDirection,
-            atLocalY: promotionPickerLocalY
-        )
+        // Convert ray into boardContainer local space.
+        let localOrigin    = boardContainer.convert(position: rayOrigin, from: nil)
+        let localDirection = boardContainer.convert(direction: rayDirection, from: nil)
 
-        // Find the picker piece nearest to the hit point.
+        // Approximate model height so we can bound the vertical extent of the
+        // ray/piece test — pieces are scaled to ~1 squareSize tall.
+        let pieceHeight: Float = Self.squareSize
+        let pickerBase = promotionPickerLocalY
+        let pickerTop  = promotionPickerLocalY + pieceHeight
+        let yTolerance: Float = pieceHeight * 0.75
+
+        // Squared magnitude of the ray direction's horizontal component.
+        let horizMagSq = localDirection.x * localDirection.x
+                       + localDirection.z * localDirection.z
+        let horizMag   = sqrt(horizMagSq)
+
+        // For each picker piece, compute the perpendicular distance from the
+        // tap ray to that piece's central vertical axis. This is robust to
+        // parallax — taps anywhere on the piece body (base, middle, top)
+        // register as long as the ray passes near the piece's central line.
         var bestIdx: Int? = nil
         var bestDist: Float = .infinity
-        if let hit = localHit {
-            for (i, pos) in promotionPickerLocalPositions.enumerated() {
-                let dx = pos.x - hit.x
-                let dz = pos.z - hit.z
-                let d  = sqrt(dx * dx + dz * dz)
-                if d < bestDist { bestDist = d; bestIdx = i }
+
+        for (i, pos) in promotionPickerLocalPositions.enumerated() {
+            let dx = pos.x - localOrigin.x
+            let dz = pos.z - localOrigin.z
+
+            let perpDist: Float
+            let closestY: Float
+
+            if horizMag > 1e-5 {
+                // 2D cross product gives the signed perpendicular distance
+                // between the ray and the vertical line in the XZ plane.
+                let cross = localDirection.x * dz - localDirection.z * dx
+                perpDist = abs(cross) / horizMag
+                // Ray parameter where the closest approach on the line
+                // happens, used to check the closest point is within the
+                // piece's vertical extent.
+                let s = (dx * localDirection.x + dz * localDirection.z) / horizMagSq
+                closestY = localOrigin.y + s * localDirection.y
+            } else {
+                // Ray is almost vertical — distance collapses to horizontal.
+                perpDist = sqrt(dx * dx + dz * dz)
+                closestY = localOrigin.y
             }
+
+            // Reject taps that don't approach the piece's vertical span.
+            guard closestY >= pickerBase - yTolerance,
+                  closestY <= pickerTop  + yTolerance else { continue }
+
+            if perpDist < bestDist { bestDist = perpDist; bestIdx = i }
         }
 
-        // Generous tap area — a bit larger than a square so it's easy to hit.
-        let hitRadius: Float = Self.squareSize * 0.55
+        // The piece models are ~0.4 · squareSize wide; use half a square
+        // for comfortable tapping without overlapping adjacent pieces
+        // (which are spaced 1 squareSize apart).
+        let hitRadius: Float = Self.squareSize * 0.5
 
         if let idx = bestIdx, bestDist <= hitRadius {
             let kind = promotionPickerKindsOrdered[idx]
