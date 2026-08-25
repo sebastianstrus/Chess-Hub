@@ -691,14 +691,15 @@ private final class ARChessBoardScene {
             let kind = promotionPickerKindsOrdered[idx]
             SoundManager.shared.playSelection()
             awaitingPromotion = false
-            clearPromotionPicker()
             onPromotionResolved()
-            performPlayerMove(from: from, to: to, promotion: kind)
+            hidePromotionPickerAnimated { [weak self] in
+                self?.performPlayerMove(from: from, to: to, promotion: kind)
+            }
         } else {
             // Tap outside picker cancels the promotion.
             awaitingPromotion = false
-            clearPromotionPicker()
             onPromotionResolved()
+            hidePromotionPickerAnimated { }
         }
     }
 
@@ -1064,7 +1065,9 @@ private final class ARChessBoardScene {
 
     /// Displays the 4 promotion candidates as 3D pieces floating in a row
     /// directly above the promotion square. Yellow guide lines connect each
-    /// piece's base to the center of the promotion square.
+    /// piece's base to the center of the promotion square. Pieces bloom
+    /// outward from the promotion square and the lines extend upward to
+    /// meet each piece.
     private func showPromotionPicker(from: Square, to: Square) {
         clearPromotionPicker()
 
@@ -1073,19 +1076,15 @@ private final class ARChessBoardScene {
 
         let playerColor: Piece.Color = puzzle.playerIsWhite ? .white : .black
 
-        // Float ~1.8 piece heights (~1.8 * squareSize) above the board so the
-        // picker reads as a hovering menu.
+        // Float ~1.8 piece heights above the board.
         let liftY: Float = Self.squareSize * 1.8
         let pickerLocalY = Self.pieceBaseY + liftY
         promotionPickerLocalY = pickerLocalY
 
-        // Row spans across x, centered on the destination square's file.
-        // Offsets: -1.5, -0.5, +0.5, +1.5 * squareSize.
         let baseX = (Float(to.fileIndex) - 3.5) * Self.squareSize
         let baseZ = (3.5 - Float(to.rankIndex)) * Self.squareSize
         let spacing: Float = Self.squareSize
 
-        // Center of the promotion square on the board's top surface.
         let promotionSquareCenter = SIMD3<Float>(
             baseX,
             Self.boardHeight + 0.0015,
@@ -1094,11 +1093,14 @@ private final class ARChessBoardScene {
         let lineColor = UIColor(red: 1.0, green: 0.83, blue: 0.20, alpha: 1.0)
         let lineRadius: Float = 0.0012
 
+        let entranceDuration: TimeInterval = 0.55
+
         for (i, kind) in Self.promotionPickerKinds.enumerated() {
             let offsetFactor = Float(i) - 1.5
             let localX = baseX + offsetFactor * spacing
-            let localPos = SIMD3<Float>(localX, pickerLocalY, baseZ)
+            let targetPos = SIMD3<Float>(localX, pickerLocalY, baseZ)
 
+            // --- Piece entity ---
             let rawEntity = ChessPieceEntityFactory.loadPiece(kind: kind, color: playerColor)
             let pieceEntity = Entity()
             pieceEntity.addChild(rawEntity)
@@ -1108,57 +1110,119 @@ private final class ARChessBoardScene {
             let yaw = simd_quatf(angle: pieceYaw, axis: SIMD3<Float>(0, 1, 0))
             rawEntity.orientation = yaw * pitch
 
-            pieceEntity.position = localPos
+            // Start collapsed at the promotion square, then bloom into place.
+            pieceEntity.position = SIMD3<Float>(baseX, Self.pieceBaseY, baseZ)
+            pieceEntity.scale    = SIMD3<Float>(repeating: 0.01)
             boardContainer.addChild(pieceEntity)
 
-            // Yellow guide line from the promotion square's center to the
-            // base of the picker piece.
+            var pieceTarget = pieceEntity.transform
+            pieceTarget.translation = targetPos
+            pieceTarget.scale       = SIMD3<Float>(repeating: 1.0)
+            pieceEntity.move(
+                to: pieceTarget,
+                relativeTo: boardContainer,
+                duration: entranceDuration,
+                timingFunction: .easeOut
+            )
+
+            // --- Guide line ---
             let lineEntity = Self.makeLineEntity(
                 from: promotionSquareCenter,
-                to: localPos,
+                to: targetPos,
                 radius: lineRadius,
                 color: lineColor
             )
+            // Start with zero length along the local Y (the line axis).
+            lineEntity.scale = SIMD3<Float>(1, 0.001, 1)
             boardContainer.addChild(lineEntity)
+
+            var lineTarget = lineEntity.transform
+            lineTarget.scale = SIMD3<Float>(1, 1, 1)
+            lineEntity.move(
+                to: lineTarget,
+                relativeTo: boardContainer,
+                duration: entranceDuration,
+                timingFunction: .easeOut
+            )
 
             promotionPickerEntities.append(pieceEntity)
             promotionPickerEntities.append(lineEntity)
-            promotionPickerLocalPositions.append(localPos)
+            promotionPickerLocalPositions.append(targetPos)
             promotionPickerKindsOrdered.append(kind)
         }
     }
 
-    /// Builds a thin cylinder segment from `start` to `end` in local space.
+    /// Builds a line entity anchored at `start` with length growing toward
+    /// `end`. The line is a container Entity whose local +Y axis points
+    /// toward `end`, so animating its Y-scale from 0 → 1 makes the tip grow
+    /// out from `start`.
     private static func makeLineEntity(from start: SIMD3<Float>,
                                        to end: SIMD3<Float>,
                                        radius: Float,
-                                       color: UIColor) -> ModelEntity {
+                                       color: UIColor) -> Entity {
         let vector = end - start
         let length = simd_length(vector)
-        guard length > 1e-5 else {
-            return ModelEntity()
-        }
+        guard length > 1e-5 else { return Entity() }
+
         let mesh = MeshResource.generateCylinder(height: length, radius: radius)
         let material = UnlitMaterial(color: color)
-        let entity = ModelEntity(mesh: mesh, materials: [material])
-        entity.position = (start + end) / 2
+        let cylinder = ModelEntity(mesh: mesh, materials: [material])
+        // Offset so the cylinder's base sits at the container's origin.
+        cylinder.position = SIMD3<Float>(0, length / 2, 0)
 
-        // Align the cylinder's default +Y axis with the segment direction.
+        let container = Entity()
+        container.addChild(cylinder)
+        container.position = start
+
+        // Rotate container so its local +Y points toward `end`.
         let direction = vector / length
         let up = SIMD3<Float>(0, 1, 0)
         let d = simd_dot(up, direction)
         if d < 0.9999 {
             if d < -0.9999 {
-                entity.orientation = simd_quatf(angle: .pi, axis: SIMD3<Float>(1, 0, 0))
+                container.orientation = simd_quatf(angle: .pi, axis: SIMD3<Float>(1, 0, 0))
             } else {
                 let axis  = simd_normalize(simd_cross(up, direction))
                 let angle = acos(max(-1.0, min(1.0, d)))
-                entity.orientation = simd_quatf(angle: angle, axis: axis)
+                container.orientation = simd_quatf(angle: angle, axis: axis)
             }
         }
-        return entity
+        return container
     }
 
+    /// Fades out and removes all picker entities.
+    /// State is cleared synchronously; entities are removed after the
+    /// animation completes and `completion` is invoked on the main actor.
+    private func hidePromotionPickerAnimated(duration: TimeInterval = 0.28,
+                                             completion: @escaping () -> Void) {
+        let entitiesToClean = promotionPickerEntities
+
+        promotionPickerEntities.removeAll()
+        promotionPickerLocalPositions.removeAll()
+        promotionPickerKindsOrdered.removeAll()
+        promotionPickerFrom = nil
+        promotionPickerTo   = nil
+        promotionPickerLocalY = 0
+
+        for entity in entitiesToClean {
+            var target = entity.transform
+            target.scale = SIMD3<Float>(repeating: 0.001)
+            entity.move(
+                to: target,
+                relativeTo: boardContainer,
+                duration: duration,
+                timingFunction: .easeIn
+            )
+        }
+
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
+            for entity in entitiesToClean { entity.removeFromParent() }
+            completion()
+        }
+    }
+
+    /// Immediate teardown (used from `reset()`).
     private func clearPromotionPicker() {
         for entity in promotionPickerEntities { entity.removeFromParent() }
         promotionPickerEntities.removeAll()
