@@ -357,19 +357,8 @@ struct ARBoardContainerView: UIViewRepresentable {
         }
 
         private func handleGameplayTap(at location: CGPoint, in arView: ARView) {
-            let results = arView.raycast(
-                from: location,
-                allowing: .existingPlaneGeometry,
-                alignment: .horizontal
-            )
-            guard let hit = results.first ?? arView.raycast(
-                from: location,
-                allowing: .estimatedPlane,
-                alignment: .horizontal
-            ).first else { return }
-
-            let worldPos = simd_make_float3(hit.worldTransform.columns.3)
-            scene?.handleTap(worldPoint: worldPos)
+            guard let ray = arView.ray(through: location) else { return }
+            scene?.handleTap(rayOrigin: ray.origin, rayDirection: ray.direction)
         }
 
         private func placeBoard(at transform: simd_float4x4, in arView: ARView) {
@@ -447,8 +436,9 @@ private final class ARChessBoardScene {
     private var promotionPickerFrom: Square?
     private var promotionPickerTo: Square?
     private var promotionPickerEntities: [Entity] = []
-    private var promotionSlotKinds: [Square: Piece.Kind] = [:]
-    private var promotionHiddenPieces: [Entity] = []
+    private var promotionPickerLocalPositions: [SIMD3<Float>] = []
+    private var promotionPickerKindsOrdered: [Piece.Kind] = []
+    private var promotionPickerLocalY: Float = 0
     private static let promotionPickerKinds: [Piece.Kind] = [.queen, .knight, .rook, .bishop]
 
     // Callbacks
@@ -641,15 +631,21 @@ private final class ARChessBoardScene {
         opponentMoved = true
     }
 
-    func handleTap(worldPoint: SIMD3<Float>) {
+    func handleTap(rayOrigin: SIMD3<Float>, rayDirection: SIMD3<Float>) {
         guard solveState == .playing, opponentMoved else { return }
 
         if awaitingPromotion {
-            handlePromotionTap(worldPoint: worldPoint)
+            handlePromotionTap(rayOrigin: rayOrigin, rayDirection: rayDirection)
             return
         }
 
-        guard let tapped = squareAt(worldPoint: worldPoint) else { return }
+        // Intersect the ray with the board's top surface (in local space).
+        guard let local = intersectRayInLocal(
+            rayOrigin: rayOrigin,
+            rayDirection: rayDirection,
+            atLocalY: Self.boardHeight + 0.001
+        ) else { return }
+        guard let tapped = squareAtLocalPoint(local) else { return }
 
         if let sel = selectedSquare {
             if legalDestinations.contains(tapped) {
@@ -666,11 +662,33 @@ private final class ARChessBoardScene {
         }
     }
 
-    private func handlePromotionTap(worldPoint: SIMD3<Float>) {
+    private func handlePromotionTap(rayOrigin: SIMD3<Float>, rayDirection: SIMD3<Float>) {
         guard let from = promotionPickerFrom, let to = promotionPickerTo else { return }
 
-        if let tapped = squareAt(worldPoint: worldPoint),
-           let kind = promotionSlotKinds[tapped] {
+        // Intersect the ray with the horizontal plane at the picker's height.
+        let localHit = intersectRayInLocal(
+            rayOrigin: rayOrigin,
+            rayDirection: rayDirection,
+            atLocalY: promotionPickerLocalY
+        )
+
+        // Find the picker piece nearest to the hit point.
+        var bestIdx: Int? = nil
+        var bestDist: Float = .infinity
+        if let hit = localHit {
+            for (i, pos) in promotionPickerLocalPositions.enumerated() {
+                let dx = pos.x - hit.x
+                let dz = pos.z - hit.z
+                let d  = sqrt(dx * dx + dz * dz)
+                if d < bestDist { bestDist = d; bestIdx = i }
+            }
+        }
+
+        // Generous tap area — a bit larger than a square so it's easy to hit.
+        let hitRadius: Float = Self.squareSize * 0.55
+
+        if let idx = bestIdx, bestDist <= hitRadius {
+            let kind = promotionPickerKindsOrdered[idx]
             SoundManager.shared.playSelection()
             awaitingPromotion = false
             clearPromotionPicker()
@@ -1044,47 +1062,43 @@ private final class ARChessBoardScene {
 
     // MARK: - 3D Promotion picker
 
-    /// Displays the 4 promotion candidates as 3D pieces on the destination
-    /// file, extending inward from the promotion edge. Existing pieces on
-    /// those squares are hidden so the picker is unambiguous.
+    /// Displays the 4 promotion candidates as 3D pieces floating in a row
+    /// directly above the promotion square. Yellow guide lines connect each
+    /// piece's base to the center of the promotion square.
     private func showPromotionPicker(from: Square, to: Square) {
         clearPromotionPicker()
 
         promotionPickerFrom = from
         promotionPickerTo   = to
 
-        let direction = to.rankIndex == 7 ? -1 : 1
         let playerColor: Piece.Color = puzzle.playerIsWhite ? .white : .black
 
-        // Slight lift so the picker pieces read as "floating options" rather
-        // than pieces already on the board.
-        let liftY: Float = 0.010
+        // Float ~1.8 piece heights (~1.8 * squareSize) above the board so the
+        // picker reads as a hovering menu.
+        let liftY: Float = Self.squareSize * 1.8
+        let pickerLocalY = Self.pieceBaseY + liftY
+        promotionPickerLocalY = pickerLocalY
+
+        // Row spans across x, centered on the destination square's file.
+        // Offsets: -1.5, -0.5, +0.5, +1.5 * squareSize.
+        let baseX = (Float(to.fileIndex) - 3.5) * Self.squareSize
+        let baseZ = (3.5 - Float(to.rankIndex)) * Self.squareSize
+        let spacing: Float = Self.squareSize
+
+        // Center of the promotion square on the board's top surface.
+        let promotionSquareCenter = SIMD3<Float>(
+            baseX,
+            Self.boardHeight + 0.0015,
+            baseZ
+        )
+        let lineColor = UIColor(red: 1.0, green: 0.83, blue: 0.20, alpha: 1.0)
+        let lineRadius: Float = 0.0012
 
         for (i, kind) in Self.promotionPickerKinds.enumerated() {
-            let rankIdx = to.rankIndex + i * direction
-            guard (0...7).contains(rankIdx) else { continue }
-            let slot = Square.from(fileIndex: to.fileIndex, rankIndex: rankIdx)
-            promotionSlotKinds[slot] = kind
+            let offsetFactor = Float(i) - 1.5
+            let localX = baseX + offsetFactor * spacing
+            let localPos = SIMD3<Float>(localX, pickerLocalY, baseZ)
 
-            // Hide any existing board piece on this picker slot.
-            if let existing = pieces[slot] {
-                existing.isEnabled = false
-                promotionHiddenPieces.append(existing)
-            }
-
-            // Highlight the picker slot square with a bright gold color so it
-            // stands out as an interactive target.
-            if let sqEntity = squareEntities[slot] {
-                let highlight = SimpleMaterial(
-                    color: UIColor(red: 0.98, green: 0.86, blue: 0.44, alpha: 1.0),
-                    roughness: 0.5,
-                    isMetallic: false
-                )
-                sqEntity.model?.materials = [highlight]
-            }
-
-            // Load and place the picker piece slightly above the board so it
-            // clearly looks like a floating option.
             let rawEntity = ChessPieceEntityFactory.loadPiece(kind: kind, color: playerColor)
             let pieceEntity = Entity()
             pieceEntity.addChild(rawEntity)
@@ -1094,33 +1108,65 @@ private final class ARChessBoardScene {
             let yaw = simd_quatf(angle: pieceYaw, axis: SIMD3<Float>(0, 1, 0))
             rawEntity.orientation = yaw * pitch
 
-            pieceEntity.position = Self.squarePosition(
-                file: to.fileIndex,
-                rank: rankIdx,
-                y: Self.pieceBaseY + liftY
-            )
-
+            pieceEntity.position = localPos
             boardContainer.addChild(pieceEntity)
+
+            // Yellow guide line from the promotion square's center to the
+            // base of the picker piece.
+            let lineEntity = Self.makeLineEntity(
+                from: promotionSquareCenter,
+                to: localPos,
+                radius: lineRadius,
+                color: lineColor
+            )
+            boardContainer.addChild(lineEntity)
+
             promotionPickerEntities.append(pieceEntity)
+            promotionPickerEntities.append(lineEntity)
+            promotionPickerLocalPositions.append(localPos)
+            promotionPickerKindsOrdered.append(kind)
         }
     }
 
-    private func clearPromotionPicker() {
-        // Restore any pieces we hid under the picker.
-        for entity in promotionHiddenPieces { entity.isEnabled = true }
-        promotionHiddenPieces.removeAll()
+    /// Builds a thin cylinder segment from `start` to `end` in local space.
+    private static func makeLineEntity(from start: SIMD3<Float>,
+                                       to end: SIMD3<Float>,
+                                       radius: Float,
+                                       color: UIColor) -> ModelEntity {
+        let vector = end - start
+        let length = simd_length(vector)
+        guard length > 1e-5 else {
+            return ModelEntity()
+        }
+        let mesh = MeshResource.generateCylinder(height: length, radius: radius)
+        let material = UnlitMaterial(color: color)
+        let entity = ModelEntity(mesh: mesh, materials: [material])
+        entity.position = (start + end) / 2
 
-        // Remove picker piece entities.
+        // Align the cylinder's default +Y axis with the segment direction.
+        let direction = vector / length
+        let up = SIMD3<Float>(0, 1, 0)
+        let d = simd_dot(up, direction)
+        if d < 0.9999 {
+            if d < -0.9999 {
+                entity.orientation = simd_quatf(angle: .pi, axis: SIMD3<Float>(1, 0, 0))
+            } else {
+                let axis  = simd_normalize(simd_cross(up, direction))
+                let angle = acos(max(-1.0, min(1.0, d)))
+                entity.orientation = simd_quatf(angle: angle, axis: axis)
+            }
+        }
+        return entity
+    }
+
+    private func clearPromotionPicker() {
         for entity in promotionPickerEntities { entity.removeFromParent() }
         promotionPickerEntities.removeAll()
-
-        // Restore highlighted slot square colors.
-        let slots = Array(promotionSlotKinds.keys)
-        promotionSlotKinds.removeAll()
-        for slot in slots { updateSquareColor(slot) }
-
+        promotionPickerLocalPositions.removeAll()
+        promotionPickerKindsOrdered.removeAll()
         promotionPickerFrom = nil
         promotionPickerTo   = nil
+        promotionPickerLocalY = 0
     }
 
     // MARK: - Utility
@@ -1144,9 +1190,22 @@ private final class ARChessBoardScene {
         return SIMD3<Float>(x, y, z)
     }
 
-    /// Map a world-space point (on the board's top plane) to the underlying square.
-    private func squareAt(worldPoint: SIMD3<Float>) -> Square? {
-        let local = boardContainer.convert(position: worldPoint, from: nil)
+    /// Intersect a world-space ray with a horizontal plane at `y` in the
+    /// boardContainer's local coordinate system. Returns the intersection
+    /// point expressed in local coordinates.
+    private func intersectRayInLocal(rayOrigin: SIMD3<Float>,
+                                     rayDirection: SIMD3<Float>,
+                                     atLocalY y: Float) -> SIMD3<Float>? {
+        let localOrigin    = boardContainer.convert(position: rayOrigin, from: nil)
+        let localDirection = boardContainer.convert(direction: rayDirection, from: nil)
+        guard abs(localDirection.y) > 1e-5 else { return nil }
+        let t = (y - localOrigin.y) / localDirection.y
+        guard t > 0 else { return nil }
+        return localOrigin + localDirection * t
+    }
+
+    /// Map a local-space point (on the board's top plane) to the underlying square.
+    private func squareAtLocalPoint(_ local: SIMD3<Float>) -> Square? {
         let halfBoard = Self.boardSize / 2
         let tolerance: Float = 0.005
         guard abs(local.x) <= halfBoard + tolerance,
