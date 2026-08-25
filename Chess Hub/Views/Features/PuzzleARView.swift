@@ -8,23 +8,67 @@ import ChessKit
 struct PuzzleARView: View {
     let puzzle: Puzzle
     @Environment(\.dismiss) private var dismiss
+
     @State private var boardPlaced = false
     @State private var surfaceDetected = false
+    @State private var wrongFlash = false
+    @State private var pendingPromotion: PendingPromotion? = nil
+    @State private var solveState: SolveState = .playing
+    @State private var controller = ARPuzzleController()
+
+    private struct PendingPromotion: Equatable {
+        let from: Square
+        let to: Square
+    }
+
+    enum SolveState {
+        case playing
+        case solved
+        case failed
+    }
 
     var body: some View {
         ZStack {
             ARBoardContainerView(
                 puzzle: puzzle,
+                controller: controller,
                 boardPlaced: $boardPlaced,
-                surfaceDetected: $surfaceDetected
+                surfaceDetected: $surfaceDetected,
+                onWrongMove: { flashWrong() },
+                onPromotionRequired: { from, to in
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        pendingPromotion = PendingPromotion(from: from, to: to)
+                    }
+                },
+                onSolveStateChanged: { newState in
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                        solveState = newState
+                    }
+                }
             )
             .ignoresSafeArea()
+
+            if wrongFlash {
+                Color.red.opacity(0.18)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+            }
 
             VStack {
                 instructionBanner
                     .padding(.horizontal, DS.Spacing.lg)
                     .padding(.top, DS.Spacing.md)
                 Spacer()
+                if solveState != .playing {
+                    resultBanner
+                        .padding(.horizontal, DS.Spacing.lg)
+                        .padding(.bottom, DS.Spacing.xxl)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+
+            if let pending = pendingPromotion {
+                promotionPickerOverlay(pending: pending)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -46,6 +90,8 @@ struct PuzzleARView: View {
         }
     }
 
+    // MARK: - Banners
+
     @ViewBuilder
     private var instructionBanner: some View {
         let (iconName, message): (String, String) = {
@@ -53,6 +99,11 @@ struct PuzzleARView: View {
                 return ("viewfinder", "Move your device to detect a horizontal surface")
             } else if !boardPlaced {
                 return ("hand.tap.fill", "Tap on the surface to place the chess board")
+            } else if solveState == .playing {
+                return ("hand.tap.fill",
+                        puzzle.playerIsWhite
+                            ? "Tap a white piece, then tap a highlighted square"
+                            : "Tap a black piece, then tap a highlighted square")
             } else {
                 return ("checkmark.circle.fill", "Walk around to view the position from any angle")
             }
@@ -73,17 +124,186 @@ struct PuzzleARView: View {
         .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
         .overlay(RoundedRectangle(cornerRadius: DS.Radius.md).strokeBorder(DS.Colors.border, lineWidth: 1))
     }
+
+    @ViewBuilder
+    private var resultBanner: some View {
+        HStack(spacing: DS.Spacing.sm) {
+            switch solveState {
+            case .playing:
+                EmptyView()
+            case .solved:
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 20))
+                    .foregroundColor(DS.Colors.success)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Puzzle Solved!")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(DS.Colors.success)
+                    Text("Excellent calculation")
+                        .font(.system(size: 12))
+                        .foregroundColor(DS.Colors.textTertiary)
+                }
+            case .failed:
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 20))
+                    .foregroundColor(DS.Colors.danger)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Incorrect Move")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(DS.Colors.danger)
+                    Text("Study the position and try again")
+                        .font(.system(size: 12))
+                        .foregroundColor(DS.Colors.textTertiary)
+                }
+            }
+            Spacer()
+            Button {
+                resetPuzzle()
+            } label: {
+                Image(systemName: "arrow.counterclockwise")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(DS.Colors.textSecondary)
+                    .frame(width: 36, height: 36)
+                    .background(DS.Colors.surfaceElevated)
+                    .clipShape(Circle())
+                    .overlay(Circle().strokeBorder(DS.Colors.border, lineWidth: 1))
+            }
+        }
+        .padding(DS.Spacing.md)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
+        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md).strokeBorder(DS.Colors.border, lineWidth: 1))
+    }
+
+    // MARK: - Promotion picker
+
+    private static let promotionKinds: [Piece.Kind] = [.queen, .knight, .rook, .bishop]
+
+    @ViewBuilder
+    private func promotionPickerOverlay(pending: PendingPromotion) -> some View {
+        ZStack {
+            Color.black.opacity(0.55)
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture { cancelPromotion() }
+
+            let playerColor: Piece.Color = puzzle.playerIsWhite ? .white : .black
+            HStack(spacing: DS.Spacing.md) {
+                ForEach(Self.promotionKinds, id: \.self) { kind in
+                    Button {
+                        selectPromotion(kind: kind, pending: pending)
+                    } label: {
+                        ZStack {
+                            Circle()
+                                .fill(Color.white)
+                                .shadow(color: .black.opacity(0.35), radius: 4, x: 0, y: 2)
+                            Image(promotionImageName(kind: kind, color: playerColor))
+                                .resizable()
+                                .scaledToFit()
+                                .padding(10)
+                        }
+                        .frame(width: 68, height: 68)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(DS.Spacing.lg)
+            .background(.ultraThinMaterial)
+            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.lg))
+        }
+        .transition(.opacity)
+    }
+
+    private func promotionImageName(kind: Piece.Kind, color: Piece.Color) -> String {
+        let c = color == .white ? "w" : "b"
+        let k: String
+        switch kind {
+        case .queen:  k = "Q"
+        case .rook:   k = "R"
+        case .bishop: k = "B"
+        case .knight: k = "N"
+        case .king:   k = "K"
+        case .pawn:   k = "P"
+        }
+        return "\(c)\(k)"
+    }
+
+    private func selectPromotion(kind: Piece.Kind, pending: PendingPromotion) {
+        SoundManager.shared.playSelection()
+        withAnimation(.easeInOut(duration: 0.15)) {
+            pendingPromotion = nil
+        }
+        controller.completePromotion(from: pending.from, to: pending.to, kind: kind)
+    }
+
+    private func cancelPromotion() {
+        withAnimation(.easeInOut(duration: 0.15)) {
+            pendingPromotion = nil
+        }
+        controller.cancelPromotion()
+    }
+
+    // MARK: - Wrong flash / reset
+
+    private func flashWrong() {
+        withAnimation(.easeIn(duration: 0.08))             { wrongFlash = true  }
+        withAnimation(.easeOut(duration: 0.4).delay(0.08)) { wrongFlash = false }
+    }
+
+    private func resetPuzzle() {
+        withAnimation(.easeInOut(duration: 0.3)) {
+            solveState = .playing
+            pendingPromotion = nil
+            wrongFlash = false
+        }
+        controller.reset()
+    }
+}
+
+// MARK: - AR Puzzle Controller
+// Bridges SwiftUI-side actions (reset, promotion picker) with the AR scene
+// managed by the UIViewRepresentable's Coordinator.
+
+@MainActor
+final class ARPuzzleController {
+    weak var coordinator: ARBoardContainerView.Coordinator?
+
+    func reset() {
+        coordinator?.resetScene()
+    }
+
+    func completePromotion(from: Square, to: Square, kind: Piece.Kind) {
+        coordinator?.completePromotion(from: from, to: to, kind: kind)
+    }
+
+    func cancelPromotion() {
+        coordinator?.cancelPromotion()
+    }
 }
 
 // MARK: - ARView Container
 
-private struct ARBoardContainerView: UIViewRepresentable {
+struct ARBoardContainerView: UIViewRepresentable {
     let puzzle: Puzzle
+    let controller: ARPuzzleController
     @Binding var boardPlaced: Bool
     @Binding var surfaceDetected: Bool
 
+    let onWrongMove: () -> Void
+    let onPromotionRequired: (Square, Square) -> Void
+    let onSolveStateChanged: (PuzzleARView.SolveState) -> Void
+
     func makeCoordinator() -> Coordinator {
-        Coordinator(puzzle: puzzle, boardPlaced: $boardPlaced, surfaceDetected: $surfaceDetected)
+        let coord = Coordinator(
+            puzzle: puzzle,
+            boardPlaced: $boardPlaced,
+            surfaceDetected: $surfaceDetected,
+            onWrongMove: onWrongMove,
+            onPromotionRequired: onPromotionRequired,
+            onSolveStateChanged: onSolveStateChanged
+        )
+        controller.coordinator = coord
+        return coord
     }
 
     func makeUIView(context: Context) -> ARView {
@@ -92,12 +312,12 @@ private struct ARBoardContainerView: UIViewRepresentable {
         let config = ARWorldTrackingConfiguration()
         config.planeDetection = [.horizontal]
         config.environmentTexturing = .automatic
-        
+
         arView.renderOptions = [
             .disablePersonOcclusion,
             .disableDepthOfField
         ]
-        
+
         arView.session.run(config, options: [])
         arView.session.delegate = context.coordinator
 
@@ -127,10 +347,22 @@ private struct ARBoardContainerView: UIViewRepresentable {
         private var boardAnchor: AnchorEntity?
         private var scene: ARChessBoardScene?
 
-        init(puzzle: Puzzle, boardPlaced: Binding<Bool>, surfaceDetected: Binding<Bool>) {
+        private let onWrongMove: () -> Void
+        private let onPromotionRequired: (Square, Square) -> Void
+        private let onSolveStateChanged: (PuzzleARView.SolveState) -> Void
+
+        init(puzzle: Puzzle,
+             boardPlaced: Binding<Bool>,
+             surfaceDetected: Binding<Bool>,
+             onWrongMove: @escaping () -> Void,
+             onPromotionRequired: @escaping (Square, Square) -> Void,
+             onSolveStateChanged: @escaping (PuzzleARView.SolveState) -> Void) {
             self.puzzle = puzzle
             self._boardPlaced = boardPlaced
             self._surfaceDetected = surfaceDetected
+            self.onWrongMove = onWrongMove
+            self.onPromotionRequired = onPromotionRequired
+            self.onSolveStateChanged = onSolveStateChanged
         }
 
         // MARK: Session delegate
@@ -147,6 +379,14 @@ private struct ARBoardContainerView: UIViewRepresentable {
             guard let arView else { return }
             let location = recognizer.location(in: arView)
 
+            if boardAnchor == nil {
+                placeBoardIfPossible(at: location, in: arView)
+            } else {
+                handleGameplayTap(at: location, in: arView)
+            }
+        }
+
+        private func placeBoardIfPossible(at location: CGPoint, in arView: ARView) {
             let results = arView.raycast(
                 from: location,
                 allowing: .existingPlaneGeometry,
@@ -157,8 +397,23 @@ private struct ARBoardContainerView: UIViewRepresentable {
                 allowing: .estimatedPlane,
                 alignment: .horizontal
             ).first else { return }
-
             placeBoard(at: result.worldTransform, in: arView)
+        }
+
+        private func handleGameplayTap(at location: CGPoint, in arView: ARView) {
+            let results = arView.raycast(
+                from: location,
+                allowing: .existingPlaneGeometry,
+                alignment: .horizontal
+            )
+            guard let hit = results.first ?? arView.raycast(
+                from: location,
+                allowing: .estimatedPlane,
+                alignment: .horizontal
+            ).first else { return }
+
+            let worldPos = simd_make_float3(hit.worldTransform.columns.3)
+            scene?.handleTap(worldPoint: worldPos)
         }
 
         private func placeBoard(at transform: simd_float4x4, in arView: ARView) {
@@ -176,7 +431,12 @@ private struct ARBoardContainerView: UIViewRepresentable {
                 anchor.orientation = simd_quatf(angle: yaw, axis: SIMD3<Float>(0, 1, 0))
             }
 
-            let scene = ARChessBoardScene(puzzle: puzzle)
+            let scene = ARChessBoardScene(
+                puzzle: puzzle,
+                onWrongMove: onWrongMove,
+                onPromotionRequired: onPromotionRequired,
+                onSolveStateChanged: onSolveStateChanged
+            )
             anchor.addChild(scene.root)
             arView.scene.addAnchor(anchor)
             boardAnchor = anchor
@@ -188,35 +448,89 @@ private struct ARBoardContainerView: UIViewRepresentable {
                 self.scene?.playOpponentFirstMove()
             }
         }
+
+        // MARK: - Bridged actions
+        func resetScene() {
+            scene?.reset()
+        }
+
+        func completePromotion(from: Square, to: Square, kind: Piece.Kind) {
+            scene?.completePromotion(from: from, to: to, kind: kind)
+        }
+
+        func cancelPromotion() {
+            scene?.cancelPromotion()
+        }
     }
 }
 
 // MARK: - AR Chess Board Scene
 
-/// Owns the 3D representation of the puzzle position and can animate moves
-/// on it. Tracks piece entities per square so we can slide the setup move
-/// (opponent's first move) from origin to destination, matching the
-/// animation played by the on-screen 2D board.
+/// Owns the 3D representation of the puzzle position and the interactive
+/// puzzle-solving state. Handles piece selection, legal-move highlighting,
+/// move animation, promotion, sounds and haptics.
 @MainActor
 private final class ARChessBoardScene {
     let root = Entity()
     private let boardContainer = Entity()
     private let puzzle: Puzzle
 
+    // Chess state
+    private var board: Board
+    private var solutionIndex: Int = 0
+    private var opponentMoved: Bool = false
+    private var solveState: PuzzleARView.SolveState = .playing
+    private var awaitingPromotion: Bool = false
+
+    // Board visuals
     private var pieces: [Square: Entity] = [:]
     private var pieceInfo: [Square: (kind: Piece.Kind, color: Piece.Color)] = [:]
     private var squareEntities: [Square: ModelEntity] = [:]
+    private var legalMoveIndicators: [Entity] = []
 
+    // Highlight state
+    private var selectedSquare: Square?
+    private var legalDestinations: [Square] = []
+    private var lastMoveFrom: Square?
+    private var lastMoveTo: Square?
+
+    // Callbacks
+    private let onWrongMove: () -> Void
+    private let onPromotionRequired: (Square, Square) -> Void
+    private let onSolveStateChanged: (PuzzleARView.SolveState) -> Void
+
+    // Geometry
     static let boardSize: Float   = 0.30
     static let squareSize: Float  = boardSize / 8
     static let boardHeight: Float = 0.006
     static let pieceBaseY: Float  = boardHeight + 0.002
+    private static let borderPadding: Float = 0.030
 
-    init(puzzle: Puzzle) {
+    // Palette
+    private static let lightSquareColor   = UIColor(red: 0.94,  green: 0.85,  blue: 0.71,  alpha: 1.0)
+    private static let darkSquareColor    = UIColor(red: 0.71,  green: 0.53,  blue: 0.39,  alpha: 1.0)
+    private static let lightSelectedColor = UIColor(red: 0.965, green: 0.965, blue: 0.412, alpha: 1.0)
+    private static let darkSelectedColor  = UIColor(red: 0.733, green: 0.800, blue: 0.267, alpha: 1.0)
+    private static let lightLastMoveColor = UIColor(red: 0.804, green: 0.820, blue: 0.431, alpha: 1.0)
+    private static let darkLastMoveColor  = UIColor(red: 0.667, green: 0.667, blue: 0.267, alpha: 1.0)
+    private static let indicatorColor     = UIColor(red: 0.87,  green: 0.72,  blue: 0.30,  alpha: 0.9)
+
+    init(puzzle: Puzzle,
+         onWrongMove: @escaping () -> Void,
+         onPromotionRequired: @escaping (Square, Square) -> Void,
+         onSolveStateChanged: @escaping (PuzzleARView.SolveState) -> Void) {
         self.puzzle = puzzle
-        
+        self.onWrongMove = onWrongMove
+        self.onPromotionRequired = onPromotionRequired
+        self.onSolveStateChanged = onSolveStateChanged
+        if let position = Position(fen: puzzle.fen) {
+            self.board = Board(position: position)
+        } else {
+            self.board = Board()
+        }
+
         root.addChild(boardContainer)
-        
+
         buildBase()
         buildSquares()
         buildCoordinateLabels()
@@ -228,7 +542,6 @@ private final class ARChessBoardScene {
     }
 
     // MARK: - Static geometry
-    private static let borderPadding: Float = 0.030
 
     private func buildBase() {
         let baseColor = UIColor(red: 0.08, green: 0.06, blue: 0.05, alpha: 1.0)
@@ -242,11 +555,6 @@ private final class ARChessBoardScene {
     }
 
     private func buildSquares() {
-        let lightColor = UIColor(red: 0.94, green: 0.85, blue: 0.71, alpha: 1.0)
-        let darkColor  = UIColor(red: 0.71, green: 0.53, blue: 0.39, alpha: 1.0)
-        let lightMat = SimpleMaterial(color: lightColor, roughness: 0.5, isMetallic: false)
-        let darkMat  = SimpleMaterial(color: darkColor,  roughness: 0.5, isMetallic: false)
-
         let squareThickness: Float = 0.001
         let squareMesh = MeshResource.generateBox(
             size: SIMD3<Float>(Self.squareSize * 0.98, squareThickness, Self.squareSize * 0.98)
@@ -255,7 +563,8 @@ private final class ARChessBoardScene {
         for rank in 0..<8 {
             for file in 0..<8 {
                 let isLight = (rank + file).isMultiple(of: 2)
-                let material = isLight ? lightMat : darkMat
+                let color = isLight ? Self.lightSquareColor : Self.darkSquareColor
+                let material = SimpleMaterial(color: color, roughness: 0.5, isMetallic: false)
                 let square = ModelEntity(mesh: squareMesh, materials: [material])
                 square.position = Self.squarePosition(
                     file: file,
@@ -301,7 +610,6 @@ private final class ARChessBoardScene {
                 yaw: 0,
                 fontSize: fontSize
             )
-            
             addFlatLabel(
                 text: letter,
                 position: SIMD3<Float>(halfBoard + labelInset, labelY, z),
@@ -337,51 +645,239 @@ private final class ARChessBoardScene {
     // MARK: - Initial pieces
     private func buildInitialPieces() {
         guard let position = Position(fen: puzzle.fen) else { return }
-        
+
         for piece in position.pieces {
             let rawEntity = ChessPieceEntityFactory.loadPiece(kind: piece.kind, color: piece.color)
-            
+
             let pieceEntity = Entity()
             pieceEntity.addChild(rawEntity)
 
             let pitch = simd_quatf(angle: -.pi / 2, axis: SIMD3<Float>(1, 0, 0))
-            
+
             let pieceYaw: Float = (piece.color == .white) ? .pi : 0
             let yaw = simd_quatf(angle: pieceYaw, axis: SIMD3<Float>(0, 1, 0))
-            
+
             rawEntity.orientation = yaw * pitch
-            
+
             pieceEntity.position = Self.squarePosition(
                 file: piece.square.fileIndex,
                 rank: piece.square.rankIndex,
                 y: Self.pieceBaseY
             )
-            
+
             boardContainer.addChild(pieceEntity)
-            
+
             pieces[piece.square] = pieceEntity
             pieceInfo[piece.square] = (piece.kind, piece.color)
         }
     }
 
-    // MARK: - Move animation
+    // MARK: - Public interface
+
     func playOpponentFirstMove(duration: TimeInterval = 0.55) {
         guard let (from, to, promotion) = Self.parseUCI(puzzle.opponentFirstMove) else { return }
-        animateMove(from: from, to: to, promotion: promotion, duration: duration)
-        highlightLastMove(from: from, to: to)
+        applyMove(from: from, to: to, promotion: promotion, duration: duration)
+        setLastMove(from: from, to: to)
+        opponentMoved = true
     }
+
+    func handleTap(worldPoint: SIMD3<Float>) {
+        guard solveState == .playing, !awaitingPromotion, opponentMoved else { return }
+        guard let tapped = squareAt(worldPoint: worldPoint) else { return }
+
+        if let sel = selectedSquare {
+            if legalDestinations.contains(tapped) {
+                tryMove(from: sel, to: tapped)
+            } else if let piece = board.position.piece(at: tapped), isPlayerPiece(piece) {
+                SoundManager.shared.playSelection()
+                select(square: tapped)
+            } else {
+                clearSelection()
+            }
+        } else if let piece = board.position.piece(at: tapped), isPlayerPiece(piece) {
+            SoundManager.shared.playSelection()
+            select(square: tapped)
+        }
+    }
+
+    func completePromotion(from: Square, to: Square, kind: Piece.Kind) {
+        guard awaitingPromotion else { return }
+        awaitingPromotion = false
+        performPlayerMove(from: from, to: to, promotion: kind)
+    }
+
+    func cancelPromotion() {
+        awaitingPromotion = false
+    }
+
+    func reset() {
+        // Clear pieces & indicators
+        for entity in pieces.values { entity.removeFromParent() }
+        pieces.removeAll()
+        pieceInfo.removeAll()
+        clearLegalMoveIndicators()
+
+        // Reset highlighted squares back to base colors
+        let oldSelected = selectedSquare
+        let oldLastFrom = lastMoveFrom
+        let oldLastTo   = lastMoveTo
+        selectedSquare = nil
+        legalDestinations = []
+        lastMoveFrom = nil
+        lastMoveTo = nil
+        if let s = oldSelected { updateSquareColor(s) }
+        if let s = oldLastFrom { updateSquareColor(s) }
+        if let s = oldLastTo   { updateSquareColor(s) }
+
+        // Reset chess state
+        if let position = Position(fen: puzzle.fen) {
+            board = Board(position: position)
+        } else {
+            board = Board()
+        }
+        solutionIndex = 0
+        opponentMoved = false
+        awaitingPromotion = false
+        solveState = .playing
+        onSolveStateChanged(.playing)
+
+        // Rebuild pieces from the puzzle FEN
+        buildInitialPieces()
+
+        // Replay opponent first move after a short delay
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            self.playOpponentFirstMove()
+        }
+    }
+
+    // MARK: - Selection
+
+    private func select(square: Square) {
+        clearLegalMoveIndicators()
+        let oldSelected = selectedSquare
+        selectedSquare = square
+        legalDestinations = board.legalMoves(forPieceAt: square)
+        if let s = oldSelected { updateSquareColor(s) }
+        updateSquareColor(square)
+        showLegalMoveIndicators()
+    }
+
+    private func clearSelection() {
+        clearLegalMoveIndicators()
+        let old = selectedSquare
+        selectedSquare = nil
+        legalDestinations = []
+        if let s = old { updateSquareColor(s) }
+    }
+
+    // MARK: - Move logic
+
+    private func tryMove(from: Square, to: Square) {
+        if isPromotionMove(from: from, to: to)
+            && board.legalMoves(forPieceAt: from).contains(to) {
+            awaitingPromotion = true
+            clearSelection()
+            onPromotionRequired(from, to)
+            return
+        }
+        clearSelection()
+        performPlayerMove(from: from, to: to, promotion: nil)
+    }
+
+    private func performPlayerMove(from: Square, to: Square, promotion: Piece.Kind?) {
+        guard solutionIndex < puzzle.playerMoves.count else { return }
+        let expected = puzzle.playerMoves[solutionIndex]
+        guard let (expFrom, expTo, expPromotion) = Self.parseUCI(expected) else { return }
+
+        let matchesExpected = (from == expFrom && to == expTo && promotion == expPromotion)
+        let isAlternateMate = !matchesExpected
+            && solutionIndex == puzzle.playerMoves.count - 1
+            && puzzle.themes.contains("mate")
+            && moveDeliversCheckmate(from: from, to: to, promotion: promotion)
+
+        if matchesExpected || isAlternateMate {
+            applyMove(from: from, to: to, promotion: promotion, duration: 0.35)
+            setLastMove(from: from, to: to)
+            solutionIndex += 1
+
+            if solutionIndex >= puzzle.playerMoves.count {
+                // Puzzle complete
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    SoundManager.shared.playSuccess()
+                }
+                solveState = .solved
+                onSolveStateChanged(.solved)
+            } else {
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 550_000_000)
+                    self.playOpponentResponse()
+                }
+            }
+        } else {
+            SoundManager.shared.playFailure()
+            onWrongMove()
+            solveState = .failed
+            onSolveStateChanged(.failed)
+        }
+    }
+
+    private func moveDeliversCheckmate(from: Square, to: Square, promotion: Piece.Kind? = nil) -> Bool {
+        var scratch = board
+        guard let move = scratch.move(pieceAt: from, to: to) else { return false }
+        if let promotion, case .promotion = scratch.state {
+            scratch.completePromotion(of: move, to: promotion)
+        }
+        if case .checkmate = scratch.state { return true }
+        return false
+    }
+
+    private func playOpponentResponse() {
+        guard solutionIndex < puzzle.playerMoves.count else { return }
+        let uci = puzzle.playerMoves[solutionIndex]
+        guard let (from, to, promotion) = Self.parseUCI(uci) else { return }
+        applyMove(from: from, to: to, promotion: promotion, duration: 0.55)
+        setLastMove(from: from, to: to)
+        solutionIndex += 1
+    }
+
+    // MARK: - Apply move (chess state + entity animation + sound)
+
+    private func applyMove(from: Square, to: Square, promotion: Piece.Kind?, duration: TimeInterval) {
+        let mover = board.position.piece(at: from)
+
+        let capturedByLanding = board.position.piece(at: to) != nil
+        let isEnPassant = (mover?.kind == .pawn)
+            && (from.fileIndex != to.fileIndex)
+            && !capturedByLanding
+        let isCapture = capturedByLanding || isEnPassant
+        let isCastle = (mover?.kind == .king) && abs(from.fileIndex - to.fileIndex) == 2
+
+        SoundManager.shared.playMove(isCapture: isCapture, isCastle: isCastle)
+
+        // Update ChessKit board so subsequent legality queries stay in sync.
+        if let move = board.move(pieceAt: from, to: to) {
+            if let promotion, case .promotion = board.state {
+                board.completePromotion(of: move, to: promotion)
+            }
+        }
+
+        animateMove(from: from, to: to, promotion: promotion, duration: duration)
+    }
+
+    // MARK: - Entity animation
 
     private func animateMove(from: Square, to: Square, promotion: Piece.Kind?, duration: TimeInterval) {
         guard let piece = pieces[from], let info = pieceInfo[from] else { return }
 
-        // Capture
+        // Capture on the destination
         if let captured = pieces[to] {
             captured.removeFromParent()
             pieces[to] = nil
             pieceInfo[to] = nil
         }
 
-        // Castling
+        // Castling — slide the rook alongside the king
         if info.kind == .king && abs(from.fileIndex - to.fileIndex) == 2 {
             let rank = from.rankIndex
             let kingSide = to.fileIndex > from.fileIndex
@@ -406,6 +902,7 @@ private final class ARChessBoardScene {
             }
         }
 
+        // En passant — remove the pawn on the same rank as the mover, file of destination
         if info.kind == .pawn
             && from.fileIndex != to.fileIndex
             && pieces[to] == nil {
@@ -431,25 +928,25 @@ private final class ARChessBoardScene {
         if let promotion {
             Task { @MainActor in
                 let rawPromoted = ChessPieceEntityFactory.loadPiece(kind: promotion, color: info.color)
-                
+
                 let promotedContainer = Entity()
                 promotedContainer.addChild(rawPromoted)
-                
-                let pitch = simd_quatf(angle: .pi / 2, axis: SIMD3<Float>(1, 0, 0))
+
+                let pitch = simd_quatf(angle: -.pi / 2, axis: SIMD3<Float>(1, 0, 0))
                 let pieceYaw: Float = (info.color == .white) ? .pi : 0
                 let yaw = simd_quatf(angle: pieceYaw, axis: SIMD3<Float>(0, 1, 0))
                 rawPromoted.orientation = yaw * pitch
-                
+
                 promotedContainer.position = destPos
                 promotedContainer.isEnabled = false
                 boardContainer.addChild(promotedContainer)
-                
+
                 let promotionDelay = UInt64(duration * 1_000_000_000)
                 try? await Task.sleep(nanoseconds: promotionDelay)
-                
+
                 piece.removeFromParent()
                 promotedContainer.isEnabled = true
-                
+
                 pieces[to] = promotedContainer
                 pieceInfo[to] = (promotion, info.color)
             }
@@ -459,31 +956,117 @@ private final class ARChessBoardScene {
         }
     }
 
-    // MARK: - Last-move highlight
-    private func highlightLastMove(from: Square, to: Square) {
-        let lightHighlight = SimpleMaterial(
-            color: UIColor(red: 0.804, green: 0.820, blue: 0.431, alpha: 1.0),
-            roughness: 0.5,
-            isMetallic: false
-        )
-        let darkHighlight = SimpleMaterial(
-            color: UIColor(red: 0.667, green: 0.667, blue: 0.267, alpha: 1.0),
-            roughness: 0.5,
+    // MARK: - Highlights
+
+    private func setLastMove(from: Square, to: Square) {
+        let oldFrom = lastMoveFrom
+        let oldTo   = lastMoveTo
+        lastMoveFrom = from
+        lastMoveTo   = to
+        if let s = oldFrom, s != from, s != to { updateSquareColor(s) }
+        if let s = oldTo,   s != from, s != to { updateSquareColor(s) }
+        updateSquareColor(from)
+        updateSquareColor(to)
+    }
+
+    private func updateSquareColor(_ square: Square) {
+        guard let entity = squareEntities[square] else { return }
+        let isLight = (square.rankIndex + square.fileIndex).isMultiple(of: 2)
+        let color: UIColor
+        if square == selectedSquare {
+            color = isLight ? Self.lightSelectedColor : Self.darkSelectedColor
+        } else if square == lastMoveFrom || square == lastMoveTo {
+            color = isLight ? Self.lightLastMoveColor : Self.darkLastMoveColor
+        } else {
+            color = isLight ? Self.lightSquareColor : Self.darkSquareColor
+        }
+        entity.model?.materials = [SimpleMaterial(color: color, roughness: 0.5, isMetallic: false)]
+    }
+
+    // MARK: - Legal move indicators
+
+    private func showLegalMoveIndicators() {
+        clearLegalMoveIndicators()
+        let dotMaterial = SimpleMaterial(color: Self.indicatorColor, roughness: 0.4, isMetallic: false)
+        let ringMaterial = SimpleMaterial(
+            color: Self.indicatorColor.withAlphaComponent(0.35),
+            roughness: 0.4,
             isMetallic: false
         )
 
-        for square in [from, to] {
-            guard let entity = squareEntities[square] else { continue }
-            let isLight = (square.rankIndex + square.fileIndex).isMultiple(of: 2)
-            entity.model?.materials = [isLight ? lightHighlight : darkHighlight]
+        for square in legalDestinations {
+            let isCapture = pieces[square] != nil
+            let indicator: ModelEntity
+            let indicatorY: Float = Self.boardHeight + 0.0015
+
+            if isCapture {
+                let ringSize: Float = Self.squareSize * 0.95
+                let mesh = MeshResource.generateBox(
+                    width: ringSize,
+                    height: 0.001,
+                    depth: ringSize,
+                    cornerRadius: ringSize / 2
+                )
+                indicator = ModelEntity(mesh: mesh, materials: [ringMaterial])
+            } else {
+                let dotSize: Float = Self.squareSize * 0.30
+                let mesh = MeshResource.generateBox(
+                    width: dotSize,
+                    height: 0.001,
+                    depth: dotSize,
+                    cornerRadius: dotSize / 2
+                )
+                indicator = ModelEntity(mesh: mesh, materials: [dotMaterial])
+            }
+
+            indicator.position = Self.squarePosition(
+                file: square.fileIndex,
+                rank: square.rankIndex,
+                y: indicatorY
+            )
+            boardContainer.addChild(indicator)
+            legalMoveIndicators.append(indicator)
         }
     }
 
-    // MARK: - Helpers
+    private func clearLegalMoveIndicators() {
+        for e in legalMoveIndicators { e.removeFromParent() }
+        legalMoveIndicators.removeAll()
+    }
+
+    // MARK: - Utility
+
+    private func isPromotionMove(from: Square, to: Square) -> Bool {
+        guard let piece = board.position.piece(at: from), piece.kind == .pawn else { return false }
+        return (piece.color == .white && to.rankIndex == 7)
+            || (piece.color == .black && to.rankIndex == 0)
+    }
+
+    private func isPlayerPiece(_ piece: Piece) -> Bool {
+        let playerColor: Piece.Color = puzzle.playerIsWhite ? .white : .black
+        return piece.color == playerColor
+    }
+
+    // MARK: - Coordinate helpers
+
     static func squarePosition(file: Int, rank: Int, y: Float) -> SIMD3<Float> {
         let x = (Float(file) - 3.5) * squareSize
         let z = (3.5 - Float(rank)) * squareSize
         return SIMD3<Float>(x, y, z)
+    }
+
+    /// Map a world-space point (on the board's top plane) to the underlying square.
+    private func squareAt(worldPoint: SIMD3<Float>) -> Square? {
+        let local = boardContainer.convert(position: worldPoint, from: nil)
+        let halfBoard = Self.boardSize / 2
+        let tolerance: Float = 0.005
+        guard abs(local.x) <= halfBoard + tolerance,
+              abs(local.z) <= halfBoard + tolerance else { return nil }
+        var fileIdx = Int(floor((local.x + halfBoard) / Self.squareSize))
+        var rankIdx = Int(floor((halfBoard - local.z) / Self.squareSize))
+        fileIdx = max(0, min(7, fileIdx))
+        rankIdx = max(0, min(7, rankIdx))
+        return Square.from(fileIndex: fileIdx, rankIndex: rankIdx)
     }
 
     static func parseUCI(_ uci: String) -> (from: Square, to: Square, promotion: Piece.Kind?)? {
@@ -511,22 +1094,22 @@ private final class ARChessBoardScene {
 // MARK: - Piece Entity Factory
 private enum ChessPieceEntityFactory {
     @MainActor
-        static func loadPiece(kind: Piece.Kind, color: Piece.Color) -> Entity {
-            let name = assetName(for: kind, color: color)
-            
-            do {
-                let entity = try Entity.load(named: name)
-                entity.scale *= SIMD3<Float>(repeating: 0.80)
-                
-                return entity
-            } catch {
-                print("❌ Failed to load 3D model: \(name) — error: \(error)")
-                let fallbackMesh = MeshResource.generateBox(size: 0.02)
-                let fallbackMat = SimpleMaterial(color: color == .white ? .white : .black, roughness: 0.5, isMetallic: false)
-                return ModelEntity(mesh: fallbackMesh, materials: [fallbackMat])
-            }
+    static func loadPiece(kind: Piece.Kind, color: Piece.Color) -> Entity {
+        let name = assetName(for: kind, color: color)
+
+        do {
+            let entity = try Entity.load(named: name)
+            entity.scale *= SIMD3<Float>(repeating: 0.80)
+
+            return entity
+        } catch {
+            print("❌ Failed to load 3D model: \(name) — error: \(error)")
+            let fallbackMesh = MeshResource.generateBox(size: 0.02)
+            let fallbackMat = SimpleMaterial(color: color == .white ? .white : .black, roughness: 0.5, isMetallic: false)
+            return ModelEntity(mesh: fallbackMesh, materials: [fallbackMat])
         }
-    
+    }
+
     private static func assetName(for kind: Piece.Kind, color: Piece.Color) -> String {
         let colorSuffix = color == .white ? "white" : "black"
         let kindName: String
