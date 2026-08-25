@@ -12,14 +12,9 @@ struct PuzzleARView: View {
     @State private var boardPlaced = false
     @State private var surfaceDetected = false
     @State private var wrongFlash = false
-    @State private var pendingPromotion: PendingPromotion? = nil
+    @State private var awaitingPromotion = false
     @State private var solveState: SolveState = .playing
     @State private var controller = ARPuzzleController()
-
-    private struct PendingPromotion: Equatable {
-        let from: Square
-        let to: Square
-    }
 
     enum SolveState {
         case playing
@@ -35,9 +30,14 @@ struct PuzzleARView: View {
                 boardPlaced: $boardPlaced,
                 surfaceDetected: $surfaceDetected,
                 onWrongMove: { flashWrong() },
-                onPromotionRequired: { from, to in
+                onPromotionRequired: { _, _ in
                     withAnimation(.easeInOut(duration: 0.2)) {
-                        pendingPromotion = PendingPromotion(from: from, to: to)
+                        awaitingPromotion = true
+                    }
+                },
+                onPromotionResolved: {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        awaitingPromotion = false
                     }
                 },
                 onSolveStateChanged: { newState in
@@ -59,16 +59,17 @@ struct PuzzleARView: View {
                     .padding(.horizontal, DS.Spacing.lg)
                     .padding(.top, DS.Spacing.md)
                 Spacer()
-                if solveState != .playing {
+                if awaitingPromotion {
+                    promotionBanner
+                        .padding(.horizontal, DS.Spacing.lg)
+                        .padding(.bottom, DS.Spacing.xxl)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else if solveState != .playing {
                     resultBanner
                         .padding(.horizontal, DS.Spacing.lg)
                         .padding(.bottom, DS.Spacing.xxl)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
-            }
-
-            if let pending = pendingPromotion {
-                promotionPickerOverlay(pending: pending)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -99,6 +100,8 @@ struct PuzzleARView: View {
                 return ("viewfinder", "Move your device to detect a horizontal surface")
             } else if !boardPlaced {
                 return ("hand.tap.fill", "Tap on the surface to place the chess board")
+            } else if awaitingPromotion {
+                return ("crown.fill", "Tap one of the floating pieces to promote to it")
             } else if solveState == .playing {
                 return ("hand.tap.fill",
                         puzzle.playerIsWhite
@@ -175,72 +178,28 @@ struct PuzzleARView: View {
         .overlay(RoundedRectangle(cornerRadius: DS.Radius.md).strokeBorder(DS.Colors.border, lineWidth: 1))
     }
 
-    // MARK: - Promotion picker
-
-    private static let promotionKinds: [Piece.Kind] = [.queen, .knight, .rook, .bishop]
+    // MARK: - Promotion banner (during AR 3D promotion picker)
 
     @ViewBuilder
-    private func promotionPickerOverlay(pending: PendingPromotion) -> some View {
-        ZStack {
-            Color.black.opacity(0.55)
-                .ignoresSafeArea()
-                .contentShape(Rectangle())
-                .onTapGesture { cancelPromotion() }
-
-            let playerColor: Piece.Color = puzzle.playerIsWhite ? .white : .black
-            HStack(spacing: DS.Spacing.md) {
-                ForEach(Self.promotionKinds, id: \.self) { kind in
-                    Button {
-                        selectPromotion(kind: kind, pending: pending)
-                    } label: {
-                        ZStack {
-                            Circle()
-                                .fill(Color.white)
-                                .shadow(color: .black.opacity(0.35), radius: 4, x: 0, y: 2)
-                            Image(promotionImageName(kind: kind, color: playerColor))
-                                .resizable()
-                                .scaledToFit()
-                                .padding(10)
-                        }
-                        .frame(width: 68, height: 68)
-                    }
-                    .buttonStyle(.plain)
-                }
+    private var promotionBanner: some View {
+        HStack(spacing: DS.Spacing.sm) {
+            Image(systemName: "crown.fill")
+                .font(.system(size: 18))
+                .foregroundColor(DS.Colors.gold)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Choose promotion")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundColor(DS.Colors.textPrimary)
+                Text("Tap a floating piece — or tap elsewhere to cancel")
+                    .font(.system(size: 12))
+                    .foregroundColor(DS.Colors.textTertiary)
             }
-            .padding(DS.Spacing.lg)
-            .background(.ultraThinMaterial)
-            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.lg))
+            Spacer()
         }
-        .transition(.opacity)
-    }
-
-    private func promotionImageName(kind: Piece.Kind, color: Piece.Color) -> String {
-        let c = color == .white ? "w" : "b"
-        let k: String
-        switch kind {
-        case .queen:  k = "Q"
-        case .rook:   k = "R"
-        case .bishop: k = "B"
-        case .knight: k = "N"
-        case .king:   k = "K"
-        case .pawn:   k = "P"
-        }
-        return "\(c)\(k)"
-    }
-
-    private func selectPromotion(kind: Piece.Kind, pending: PendingPromotion) {
-        SoundManager.shared.playSelection()
-        withAnimation(.easeInOut(duration: 0.15)) {
-            pendingPromotion = nil
-        }
-        controller.completePromotion(from: pending.from, to: pending.to, kind: kind)
-    }
-
-    private func cancelPromotion() {
-        withAnimation(.easeInOut(duration: 0.15)) {
-            pendingPromotion = nil
-        }
-        controller.cancelPromotion()
+        .padding(DS.Spacing.md)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
+        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md).strokeBorder(DS.Colors.gold.opacity(0.4), lineWidth: 1))
     }
 
     // MARK: - Wrong flash / reset
@@ -253,7 +212,7 @@ struct PuzzleARView: View {
     private func resetPuzzle() {
         withAnimation(.easeInOut(duration: 0.3)) {
             solveState = .playing
-            pendingPromotion = nil
+            awaitingPromotion = false
             wrongFlash = false
         }
         controller.reset()
@@ -271,14 +230,6 @@ final class ARPuzzleController {
     func reset() {
         coordinator?.resetScene()
     }
-
-    func completePromotion(from: Square, to: Square, kind: Piece.Kind) {
-        coordinator?.completePromotion(from: from, to: to, kind: kind)
-    }
-
-    func cancelPromotion() {
-        coordinator?.cancelPromotion()
-    }
 }
 
 // MARK: - ARView Container
@@ -291,6 +242,7 @@ struct ARBoardContainerView: UIViewRepresentable {
 
     let onWrongMove: () -> Void
     let onPromotionRequired: (Square, Square) -> Void
+    let onPromotionResolved: () -> Void
     let onSolveStateChanged: (PuzzleARView.SolveState) -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -300,6 +252,7 @@ struct ARBoardContainerView: UIViewRepresentable {
             surfaceDetected: $surfaceDetected,
             onWrongMove: onWrongMove,
             onPromotionRequired: onPromotionRequired,
+            onPromotionResolved: onPromotionResolved,
             onSolveStateChanged: onSolveStateChanged
         )
         controller.coordinator = coord
@@ -349,6 +302,7 @@ struct ARBoardContainerView: UIViewRepresentable {
 
         private let onWrongMove: () -> Void
         private let onPromotionRequired: (Square, Square) -> Void
+        private let onPromotionResolved: () -> Void
         private let onSolveStateChanged: (PuzzleARView.SolveState) -> Void
 
         init(puzzle: Puzzle,
@@ -356,12 +310,14 @@ struct ARBoardContainerView: UIViewRepresentable {
              surfaceDetected: Binding<Bool>,
              onWrongMove: @escaping () -> Void,
              onPromotionRequired: @escaping (Square, Square) -> Void,
+             onPromotionResolved: @escaping () -> Void,
              onSolveStateChanged: @escaping (PuzzleARView.SolveState) -> Void) {
             self.puzzle = puzzle
             self._boardPlaced = boardPlaced
             self._surfaceDetected = surfaceDetected
             self.onWrongMove = onWrongMove
             self.onPromotionRequired = onPromotionRequired
+            self.onPromotionResolved = onPromotionResolved
             self.onSolveStateChanged = onSolveStateChanged
         }
 
@@ -435,6 +391,7 @@ struct ARBoardContainerView: UIViewRepresentable {
                 puzzle: puzzle,
                 onWrongMove: onWrongMove,
                 onPromotionRequired: onPromotionRequired,
+                onPromotionResolved: onPromotionResolved,
                 onSolveStateChanged: onSolveStateChanged
             )
             anchor.addChild(scene.root)
@@ -452,14 +409,6 @@ struct ARBoardContainerView: UIViewRepresentable {
         // MARK: - Bridged actions
         func resetScene() {
             scene?.reset()
-        }
-
-        func completePromotion(from: Square, to: Square, kind: Piece.Kind) {
-            scene?.completePromotion(from: from, to: to, kind: kind)
-        }
-
-        func cancelPromotion() {
-            scene?.cancelPromotion()
         }
     }
 }
@@ -494,9 +443,18 @@ private final class ARChessBoardScene {
     private var lastMoveFrom: Square?
     private var lastMoveTo: Square?
 
+    // 3D promotion picker state
+    private var promotionPickerFrom: Square?
+    private var promotionPickerTo: Square?
+    private var promotionPickerEntities: [Entity] = []
+    private var promotionSlotKinds: [Square: Piece.Kind] = [:]
+    private var promotionHiddenPieces: [Entity] = []
+    private static let promotionPickerKinds: [Piece.Kind] = [.queen, .knight, .rook, .bishop]
+
     // Callbacks
     private let onWrongMove: () -> Void
     private let onPromotionRequired: (Square, Square) -> Void
+    private let onPromotionResolved: () -> Void
     private let onSolveStateChanged: (PuzzleARView.SolveState) -> Void
 
     // Geometry
@@ -518,10 +476,12 @@ private final class ARChessBoardScene {
     init(puzzle: Puzzle,
          onWrongMove: @escaping () -> Void,
          onPromotionRequired: @escaping (Square, Square) -> Void,
+         onPromotionResolved: @escaping () -> Void,
          onSolveStateChanged: @escaping (PuzzleARView.SolveState) -> Void) {
         self.puzzle = puzzle
         self.onWrongMove = onWrongMove
         self.onPromotionRequired = onPromotionRequired
+        self.onPromotionResolved = onPromotionResolved
         self.onSolveStateChanged = onSolveStateChanged
         if let position = Position(fen: puzzle.fen) {
             self.board = Board(position: position)
@@ -682,7 +642,13 @@ private final class ARChessBoardScene {
     }
 
     func handleTap(worldPoint: SIMD3<Float>) {
-        guard solveState == .playing, !awaitingPromotion, opponentMoved else { return }
+        guard solveState == .playing, opponentMoved else { return }
+
+        if awaitingPromotion {
+            handlePromotionTap(worldPoint: worldPoint)
+            return
+        }
+
         guard let tapped = squareAt(worldPoint: worldPoint) else { return }
 
         if let sel = selectedSquare {
@@ -700,17 +666,31 @@ private final class ARChessBoardScene {
         }
     }
 
-    func completePromotion(from: Square, to: Square, kind: Piece.Kind) {
-        guard awaitingPromotion else { return }
-        awaitingPromotion = false
-        performPlayerMove(from: from, to: to, promotion: kind)
-    }
+    private func handlePromotionTap(worldPoint: SIMD3<Float>) {
+        guard let from = promotionPickerFrom, let to = promotionPickerTo else { return }
 
-    func cancelPromotion() {
-        awaitingPromotion = false
+        if let tapped = squareAt(worldPoint: worldPoint),
+           let kind = promotionSlotKinds[tapped] {
+            SoundManager.shared.playSelection()
+            awaitingPromotion = false
+            clearPromotionPicker()
+            onPromotionResolved()
+            performPlayerMove(from: from, to: to, promotion: kind)
+        } else {
+            // Tap outside picker cancels the promotion.
+            awaitingPromotion = false
+            clearPromotionPicker()
+            onPromotionResolved()
+        }
     }
 
     func reset() {
+        // Dismiss any in-flight promotion picker
+        if awaitingPromotion {
+            clearPromotionPicker()
+            onPromotionResolved()
+        }
+
         // Clear pieces & indicators
         for entity in pieces.values { entity.removeFromParent() }
         pieces.removeAll()
@@ -778,6 +758,7 @@ private final class ARChessBoardScene {
             && board.legalMoves(forPieceAt: from).contains(to) {
             awaitingPromotion = true
             clearSelection()
+            showPromotionPicker(from: from, to: to)
             onPromotionRequired(from, to)
             return
         }
@@ -1059,6 +1040,87 @@ private final class ARChessBoardScene {
     private func clearLegalMoveIndicators() {
         for e in legalMoveIndicators { e.removeFromParent() }
         legalMoveIndicators.removeAll()
+    }
+
+    // MARK: - 3D Promotion picker
+
+    /// Displays the 4 promotion candidates as 3D pieces on the destination
+    /// file, extending inward from the promotion edge. Existing pieces on
+    /// those squares are hidden so the picker is unambiguous.
+    private func showPromotionPicker(from: Square, to: Square) {
+        clearPromotionPicker()
+
+        promotionPickerFrom = from
+        promotionPickerTo   = to
+
+        let direction = to.rankIndex == 7 ? -1 : 1
+        let playerColor: Piece.Color = puzzle.playerIsWhite ? .white : .black
+
+        // Slight lift so the picker pieces read as "floating options" rather
+        // than pieces already on the board.
+        let liftY: Float = 0.010
+
+        for (i, kind) in Self.promotionPickerKinds.enumerated() {
+            let rankIdx = to.rankIndex + i * direction
+            guard (0...7).contains(rankIdx) else { continue }
+            let slot = Square.from(fileIndex: to.fileIndex, rankIndex: rankIdx)
+            promotionSlotKinds[slot] = kind
+
+            // Hide any existing board piece on this picker slot.
+            if let existing = pieces[slot] {
+                existing.isEnabled = false
+                promotionHiddenPieces.append(existing)
+            }
+
+            // Highlight the picker slot square with a bright gold color so it
+            // stands out as an interactive target.
+            if let sqEntity = squareEntities[slot] {
+                let highlight = SimpleMaterial(
+                    color: UIColor(red: 0.98, green: 0.86, blue: 0.44, alpha: 1.0),
+                    roughness: 0.5,
+                    isMetallic: false
+                )
+                sqEntity.model?.materials = [highlight]
+            }
+
+            // Load and place the picker piece slightly above the board so it
+            // clearly looks like a floating option.
+            let rawEntity = ChessPieceEntityFactory.loadPiece(kind: kind, color: playerColor)
+            let pieceEntity = Entity()
+            pieceEntity.addChild(rawEntity)
+
+            let pitch = simd_quatf(angle: -.pi / 2, axis: SIMD3<Float>(1, 0, 0))
+            let pieceYaw: Float = (playerColor == .white) ? .pi : 0
+            let yaw = simd_quatf(angle: pieceYaw, axis: SIMD3<Float>(0, 1, 0))
+            rawEntity.orientation = yaw * pitch
+
+            pieceEntity.position = Self.squarePosition(
+                file: to.fileIndex,
+                rank: rankIdx,
+                y: Self.pieceBaseY + liftY
+            )
+
+            boardContainer.addChild(pieceEntity)
+            promotionPickerEntities.append(pieceEntity)
+        }
+    }
+
+    private func clearPromotionPicker() {
+        // Restore any pieces we hid under the picker.
+        for entity in promotionHiddenPieces { entity.isEnabled = true }
+        promotionHiddenPieces.removeAll()
+
+        // Remove picker piece entities.
+        for entity in promotionPickerEntities { entity.removeFromParent() }
+        promotionPickerEntities.removeAll()
+
+        // Restore highlighted slot square colors.
+        let slots = Array(promotionSlotKinds.keys)
+        promotionSlotKinds.removeAll()
+        for slot in slots { updateSquareColor(slot) }
+
+        promotionPickerFrom = nil
+        promotionPickerTo   = nil
     }
 
     // MARK: - Utility
