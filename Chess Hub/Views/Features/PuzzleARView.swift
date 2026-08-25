@@ -987,34 +987,26 @@ private final class ARChessBoardScene {
 
     private func showLegalMoveIndicators() {
         clearLegalMoveIndicators()
+        let indicatorY: Float = Self.boardHeight + 0.002
         let dotMaterial = SimpleMaterial(color: Self.indicatorColor, roughness: 0.4, isMetallic: false)
-        let ringMaterial = SimpleMaterial(
-            color: Self.indicatorColor.withAlphaComponent(0.35),
-            roughness: 0.4,
-            isMetallic: false
-        )
+        let ringMaterial = SimpleMaterial(color: Self.indicatorColor, roughness: 0.4, isMetallic: false)
 
         for square in legalDestinations {
             let isCapture = pieces[square] != nil
-            let indicator: ModelEntity
-            let indicatorY: Float = Self.boardHeight + 0.0015
+            let indicator: Entity
 
             if isCapture {
-                let ringSize: Float = Self.squareSize * 0.95
-                let mesh = MeshResource.generateBox(
-                    width: ringSize,
-                    height: 0.001,
-                    depth: ringSize,
-                    cornerRadius: ringSize / 2
+                // Hollow ring around a capture square, matching LiveChessBoardView.
+                indicator = Self.makeRingEntity(
+                    outerRadius: Self.squareSize * 0.46,
+                    innerRadius: Self.squareSize * 0.37,
+                    material: ringMaterial
                 )
-                indicator = ModelEntity(mesh: mesh, materials: [ringMaterial])
             } else {
-                let dotSize: Float = Self.squareSize * 0.30
-                let mesh = MeshResource.generateBox(
-                    width: dotSize,
+                // Small filled disc on empty squares.
+                let mesh = MeshResource.generateCylinder(
                     height: 0.001,
-                    depth: dotSize,
-                    cornerRadius: dotSize / 2
+                    radius: Self.squareSize * 0.15
                 )
                 indicator = ModelEntity(mesh: mesh, materials: [dotMaterial])
             }
@@ -1026,6 +1018,41 @@ private final class ARChessBoardScene {
             )
             boardContainer.addChild(indicator)
             legalMoveIndicators.append(indicator)
+        }
+    }
+
+    /// Builds a flat ring by extruding a path made of two concentric ellipses
+    /// (the even-odd winding rule leaves the interior hollow).
+    private static func makeRingEntity(outerRadius: Float, innerRadius: Float, material: RealityKit.Material) -> Entity {
+        var path = Path()
+        let outerRect = CGRect(
+            x: -CGFloat(outerRadius),
+            y: -CGFloat(outerRadius),
+            width: CGFloat(outerRadius) * 2,
+            height: CGFloat(outerRadius) * 2
+        )
+        let innerRect = CGRect(
+            x: -CGFloat(innerRadius),
+            y: -CGFloat(innerRadius),
+            width: CGFloat(innerRadius) * 2,
+            height: CGFloat(innerRadius) * 2
+        )
+        path.addEllipse(in: outerRect)
+        path.addEllipse(in: innerRect)
+
+        var options = MeshResource.ShapeExtrusionOptions()
+        options.extrusionMethod = .linear(depth: 0.001)
+
+        do {
+            let mesh = try MeshResource(extruding: path, extrusionOptions: options)
+            let entity = ModelEntity(mesh: mesh, materials: [material])
+            // Rotate so the ring lies flat on the board's XZ plane.
+            entity.orientation = simd_quatf(angle: -.pi / 2, axis: SIMD3<Float>(1, 0, 0))
+            return entity
+        } catch {
+            // Fallback: a solid disc if extrusion fails on this OS version.
+            let mesh = MeshResource.generateCylinder(height: 0.001, radius: outerRadius)
+            return ModelEntity(mesh: mesh, materials: [material])
         }
     }
 
