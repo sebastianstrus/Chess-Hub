@@ -314,8 +314,6 @@ struct PuzzleRushView: View {
                                 manager.handlePuzzleSolved(correct: correct)
                             }
                             .id(puzzle.id)
-                            .padding(.horizontal, DS.Spacing.lg)
-                            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.lg))
                             .shadow(color: .black.opacity(0.4), radius: 20, x: 0, y: 8)
                             
                             // Puzzle info
