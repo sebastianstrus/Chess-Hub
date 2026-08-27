@@ -145,13 +145,8 @@ class AppState: ObservableObject {
             self.boardTheme = .wood
         }
 
-        // Auto-advance is enabled by default
-        if UserDefaults.standard.object(forKey: "autoAdvanceEnabled") == nil {
-            self.autoAdvanceEnabled = true
-            UserDefaults.standard.set(true, forKey: "autoAdvanceEnabled")
-        } else {
-            self.autoAdvanceEnabled = UserDefaults.standard.bool(forKey: "autoAdvanceEnabled")
-        }
+        // Auto-advance is disabled by default (user must opt-in)
+        self.autoAdvanceEnabled = UserDefaults.standard.bool(forKey: "autoAdvanceEnabled")
         
         // Sync with SoundManager
         SoundManager.shared.soundEnabled = soundEnabled
