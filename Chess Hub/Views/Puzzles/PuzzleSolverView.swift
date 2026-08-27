@@ -5,6 +5,7 @@ import ChessKit
 
 struct PuzzleSolverView: View {
     @Environment(PuzzleStore.self) private var store
+    @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
     let initialPuzzle: Puzzle
     let theme: PuzzleTheme?
@@ -161,26 +162,31 @@ struct PuzzleSolverView: View {
                         .foregroundColor(DS.Colors.textTertiary)
                 }
                 Spacer()
-                
-HStack(spacing: DS.Spacing.sm) {
-                    Button { resetPuzzle() } label: {
-                        Image(systemName: "arrow.counterclockwise")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(DS.Colors.textSecondary)
-                            .frame(width: 36, height: 36)
-                            .background(DS.Colors.surfaceElevated)
-                            .clipShape(Circle())
-                            .overlay(Circle().strokeBorder(DS.Colors.border, lineWidth: 1))
-                    }
-                    
-                    if let nextPuzzle = store.nextPuzzle(after: puzzle, in: theme) {
-                        Button { loadNextPuzzle(nextPuzzle) } label: {
-                            Image(systemName: "arrow.right")
+
+                let nextPuzzle = store.nextPuzzle(after: puzzle, in: theme)
+                let autoAdvancing = appState.autoAdvanceEnabled && nextPuzzle != nil
+
+                if !autoAdvancing {
+                    HStack(spacing: DS.Spacing.sm) {
+                        Button { resetPuzzle() } label: {
+                            Image(systemName: "arrow.counterclockwise")
                                 .font(.system(size: 16, weight: .semibold))
-                                .foregroundColor(.white)
+                                .foregroundColor(DS.Colors.textSecondary)
                                 .frame(width: 36, height: 36)
-                                .background(DS.Colors.success)
+                                .background(DS.Colors.surfaceElevated)
                                 .clipShape(Circle())
+                                .overlay(Circle().strokeBorder(DS.Colors.border, lineWidth: 1))
+                        }
+
+                        if let nextPuzzle {
+                            Button { loadNextPuzzle(nextPuzzle) } label: {
+                                Image(systemName: "arrow.right")
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundColor(.white)
+                                    .frame(width: 36, height: 36)
+                                    .background(DS.Colors.success)
+                                    .clipShape(Circle())
+                            }
                         }
                     }
                 }
@@ -354,6 +360,14 @@ HStack(spacing: DS.Spacing.sm) {
                     solveState = .solved
                 }
                 store.markSolved(puzzle.id)
+
+                if appState.autoAdvanceEnabled,
+                   let nextPuzzle = store.nextPuzzle(after: puzzle, in: theme) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                        guard solveState == .solved, currentPuzzle.id == puzzle.id else { return }
+                        loadNextPuzzle(nextPuzzle)
+                    }
+                }
             }
         } else {
             withAnimation(.spring(response: 0.3)) {

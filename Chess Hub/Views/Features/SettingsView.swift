@@ -127,6 +127,21 @@ struct SettingsView: View {
                             }
                         }
                         
+                        // Auto-advance Section
+                        SettingsSection(title: String(localized: "settings.autoAdvance")) {
+                            Toggle(isOn: $appState.autoAdvanceEnabled) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(String(localized: "settings.autoAdvance"))
+                                        .font(.body)
+                                        .foregroundColor(DS.Colors.textPrimary)
+                                    Text(String(localized: "settings.autoAdvance.description"))
+                                        .font(.caption)
+                                        .foregroundColor(DS.Colors.textSecondary)
+                                }
+                            }
+                            .tint(DS.Colors.gold)
+                        }
+
                         // Board Theme Section
                         SettingsSection(title: String(localized: "settings.boardTheme")) {
                             VStack(alignment: .leading, spacing: 12) {

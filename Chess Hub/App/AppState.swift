@@ -38,6 +38,10 @@ class AppState: ObservableObject {
         didSet { UserDefaults.standard.set(boardTheme.rawValue, forKey: "boardTheme") }
     }
 
+    @Published var autoAdvanceEnabled: Bool {
+        didSet { UserDefaults.standard.set(autoAdvanceEnabled, forKey: "autoAdvanceEnabled") }
+    }
+
     /// Set from `.onOpenURL` when the user taps the widget or the daily
     /// puzzle notification. `RootView` observes this and presents the
     /// daily puzzle over whatever is currently on screen.
@@ -139,6 +143,14 @@ class AppState: ObservableObject {
             self.boardTheme = theme
         } else {
             self.boardTheme = .wood
+        }
+
+        // Auto-advance is enabled by default
+        if UserDefaults.standard.object(forKey: "autoAdvanceEnabled") == nil {
+            self.autoAdvanceEnabled = true
+            UserDefaults.standard.set(true, forKey: "autoAdvanceEnabled")
+        } else {
+            self.autoAdvanceEnabled = UserDefaults.standard.bool(forKey: "autoAdvanceEnabled")
         }
         
         // Sync with SoundManager
