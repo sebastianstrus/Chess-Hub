@@ -27,6 +27,46 @@ enum SolvedFilter: String, CaseIterable, Identifiable {
     }
 }
 
+// MARK: - Accuracy Time Range
+
+enum AccuracyTimeRange: String, CaseIterable, Identifiable {
+    case hour
+    case day
+    case week
+    case month
+    case all
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .hour:  return String(localized: "statistics.accuracy.hour")
+        case .day:   return String(localized: "statistics.accuracy.day")
+        case .week:  return String(localized: "statistics.accuracy.week")
+        case .month: return String(localized: "statistics.accuracy.month")
+        case .all:   return String(localized: "statistics.accuracy.all")
+        }
+    }
+
+    /// Lookback interval in seconds. `nil` means all-time.
+    var interval: TimeInterval? {
+        switch self {
+        case .hour:  return 3_600
+        case .day:   return 86_400
+        case .week:  return 86_400 * 7
+        case .month: return 86_400 * 30
+        case .all:   return nil
+        }
+    }
+}
+
+// MARK: - Move Attempt
+
+struct MoveAttempt: Codable {
+    let date: Date
+    let correct: Bool
+}
+
 // MARK: - Rating Range
 
 enum RatingRange: String, CaseIterable, Identifiable {
@@ -79,6 +119,15 @@ class PuzzleStore {
     private(set) var solvedIDs: Set<String> = []
     private(set) var favoriteIDs: Set<String> = []
     private(set) var recentlySolvedIDs: [String] = []
+
+    /// Rolling window of individual move attempts (kept for ~last 31 days) used
+    /// to compute accuracy across recent time windows.
+    private(set) var moveAttempts: [MoveAttempt] = []
+
+    /// All-time counters kept independently so the "all time" accuracy stays
+    /// accurate even after old attempts are pruned from the rolling window.
+    private(set) var allTimeCorrectMoves: Int = 0
+    private(set) var allTimeTotalMoves: Int = 0
 
     /// The puzzle chosen as today's daily. Cached in memory so views observe
     /// changes; persisted via App Group storage so the widget stays in sync.
@@ -220,6 +269,37 @@ class PuzzleStore {
         }
     }
 
+    func recordMoveAttempt(correct: Bool) {
+        let attempt = MoveAttempt(date: Date(), correct: correct)
+        moveAttempts.append(attempt)
+        allTimeTotalMoves += 1
+        if correct { allTimeCorrectMoves += 1 }
+
+        // Keep the rolling window bounded: prune anything older than 31 days.
+        let cutoff = Date().addingTimeInterval(-86_400 * 31)
+        if let firstFresh = moveAttempts.firstIndex(where: { $0.date >= cutoff }),
+           firstFresh > 0 {
+            moveAttempts.removeFirst(firstFresh)
+        }
+
+        saveMoveAttempts()
+    }
+
+    /// Returns (correctMoves, totalMoves) within the given time range.
+    func accuracy(in range: AccuracyTimeRange) -> (correct: Int, total: Int) {
+        guard let interval = range.interval else {
+            return (allTimeCorrectMoves, allTimeTotalMoves)
+        }
+        let cutoff = Date().addingTimeInterval(-interval)
+        var correct = 0
+        var total = 0
+        for attempt in moveAttempts where attempt.date >= cutoff {
+            total += 1
+            if attempt.correct { correct += 1 }
+        }
+        return (correct, total)
+    }
+
     func toggleFavorite(_ id: String) {
         if favoriteIDs.contains(id) {
             favoriteIDs.remove(id)
@@ -232,10 +312,14 @@ class PuzzleStore {
     func resetProgress() {
         solvedIDs.removeAll()
         recentlySolvedIDs.removeAll()
+        moveAttempts.removeAll()
+        allTimeCorrectMoves = 0
+        allTimeTotalMoves = 0
         dailyPuzzleSolvedDate = nil
         UserDefaults.standard.removeObject(forKey: dailySolvedDateKey)
         SharedStorage.writeDailySolvedDate(nil)
         saveProgress()
+        saveMoveAttempts()
         SharedStorage.reloadWidgetTimelines()
     }
 
@@ -334,6 +418,9 @@ class PuzzleStore {
     private let favoritesKey = "favoritePuzzleIDs"
     private let recentlySolvedKey = "recentlySolvedPuzzleIDs"
     private let dailySolvedDateKey = "dailyPuzzleSolvedDate"
+    private let moveAttemptsKey = "moveAttempts"
+    private let allTimeCorrectKey = "allTimeCorrectMoves"
+    private let allTimeTotalKey = "allTimeTotalMoves"
 
     private func saveProgress() {
         UserDefaults.standard.set(Array(solvedIDs), forKey: solvedKey)
@@ -342,11 +429,27 @@ class PuzzleStore {
         SharedStorage.writeSolvedIDs(solvedIDs)
     }
 
+    private func saveMoveAttempts() {
+        if let data = try? JSONEncoder().encode(moveAttempts) {
+            UserDefaults.standard.set(data, forKey: moveAttemptsKey)
+        }
+        UserDefaults.standard.set(allTimeCorrectMoves, forKey: allTimeCorrectKey)
+        UserDefaults.standard.set(allTimeTotalMoves, forKey: allTimeTotalKey)
+    }
+
     private func loadProgress() {
         solvedIDs   = Set(UserDefaults.standard.stringArray(forKey: solvedKey) ?? [])
         favoriteIDs = Set(UserDefaults.standard.stringArray(forKey: favoritesKey) ?? [])
         recentlySolvedIDs = UserDefaults.standard.stringArray(forKey: recentlySolvedKey) ?? []
         dailyPuzzleSolvedDate = UserDefaults.standard.object(forKey: dailySolvedDateKey) as? Date
+
+        if let data = UserDefaults.standard.data(forKey: moveAttemptsKey),
+           let decoded = try? JSONDecoder().decode([MoveAttempt].self, from: data) {
+            moveAttempts = decoded
+        }
+        allTimeCorrectMoves = UserDefaults.standard.integer(forKey: allTimeCorrectKey)
+        allTimeTotalMoves = UserDefaults.standard.integer(forKey: allTimeTotalKey)
+
         // Keep the App Group copies in sync on launch so the widget reflects
         // the current solved state even before the user solves anything new.
         SharedStorage.writeSolvedIDs(solvedIDs)

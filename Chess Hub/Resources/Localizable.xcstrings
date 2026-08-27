@@ -13078,6 +13078,125 @@
         }
       }
     },
+    "statistics.accuracy" : {
+      "comment" : "Title of the accuracy section on the Statistics screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Genauigkeit" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Accuracy" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Precisión" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Précision" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Precisione" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "正確性" } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "Nøyaktighet" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "Dokładność" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Precisão" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "Noggrannhet" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Точність" } }
+      }
+    },
+    "statistics.accuracy.all" : {
+      "comment" : "Segmented picker option: all-time accuracy.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Alle" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "All" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Todo" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Tout" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Tutti" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "全て" } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "Alle" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "Zawsze" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Tudo" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "Alla" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Усі" } }
+      }
+    },
+    "statistics.accuracy.correctMoves" : {
+      "comment" : "Caption under the accuracy percentage, describing the ratio.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Richtige Züge" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Correct moves" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Movimientos correctos" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Coups corrects" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Mosse corrette" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "正しい手" } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "Riktige trekk" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "Poprawne ruchy" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Movimentos corretos" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "Korrekta drag" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Правильні ходи" } }
+      }
+    },
+    "statistics.accuracy.day" : {
+      "comment" : "Segmented picker option: accuracy over the last day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Tag" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Day" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Día" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Jour" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Giorno" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "日" } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "Dag" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "Dzień" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Dia" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "Dag" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "День" } }
+      }
+    },
+    "statistics.accuracy.hour" : {
+      "comment" : "Segmented picker option: accuracy over the last hour.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Stunde" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Hour" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Hora" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Heure" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Ora" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "時間" } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "Time" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "Godzina" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Hora" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "Timme" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Година" } }
+      }
+    },
+    "statistics.accuracy.month" : {
+      "comment" : "Segmented picker option: accuracy over the last month.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Monat" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Month" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mes" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Mois" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Mese" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "月" } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "Måned" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "Miesiąc" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Mês" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "Månad" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Місяць" } }
+      }
+    },
+    "statistics.accuracy.week" : {
+      "comment" : "Segmented picker option: accuracy over the last week.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Woche" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Week" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Semana" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Semaine" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Settimana" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "週" } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "Uke" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "Tydzień" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Semana" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "Vecka" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Тиждень" } }
+      }
+    },
     "statistics.byCategory" : {
       "comment" : "A label displayed above a list of statistics by category.",
       "extractionState" : "manual",

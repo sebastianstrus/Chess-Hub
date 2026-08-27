@@ -3,6 +3,7 @@ import SwiftUI
 struct StatisticsView: View {
     @Environment(PuzzleStore.self) private var store
     @State private var showResetConfirmation = false
+    @State private var accuracyRange: AccuracyTimeRange = .day
 
     var body: some View {
         ZStack {
@@ -14,6 +15,11 @@ struct StatisticsView: View {
                         solved: store.totalSolved,
                         total: store.totalPuzzles,
                         favorites: store.totalFavorites
+                    )
+
+                    AccuracyCard(
+                        range: $accuracyRange,
+                        stats: store.accuracy(in: accuracyRange)
                     )
 
                     VStack(alignment: .leading, spacing: DS.Spacing.md) {
@@ -179,6 +185,90 @@ private struct OverallProgressCard: View {
             RoundedRectangle(cornerRadius: DS.Radius.lg)
                 .strokeBorder(DS.Colors.border, lineWidth: 1)
         )
+    }
+}
+
+// MARK: - Accuracy Card
+
+private struct AccuracyCard: View {
+    @Binding var range: AccuracyTimeRange
+    let stats: (correct: Int, total: Int)
+
+    private var accuracy: Double {
+        guard stats.total > 0 else { return 0 }
+        return Double(stats.correct) / Double(stats.total)
+    }
+
+    private var percentText: String {
+        guard stats.total > 0 else { return "—" }
+        let value = (accuracy * 1000).rounded() / 10
+        return String(format: "%.1f%%", value)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.md) {
+            HStack {
+                Text(String(localized: "statistics.accuracy"))
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(DS.Colors.textSecondary)
+                Spacer()
+            }
+            .padding(.horizontal, DS.Spacing.xs)
+
+            VStack(spacing: DS.Spacing.md) {
+                HStack(alignment: .center, spacing: DS.Spacing.lg) {
+                    ZStack {
+                        Circle()
+                            .stroke(DS.Colors.border, lineWidth: 8)
+                            .frame(width: 92, height: 92)
+                        Circle()
+                            .trim(from: 0, to: max(0.001, accuracy))
+                            .stroke(
+                                LinearGradient(
+                                    colors: [DS.Colors.success, DS.Colors.goldLight],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                style: StrokeStyle(lineWidth: 8, lineCap: .round)
+                            )
+                            .rotationEffect(.degrees(-90))
+                            .frame(width: 92, height: 92)
+                            .animation(.easeInOut(duration: 0.4), value: accuracy)
+                        Text(percentText)
+                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                            .foregroundColor(DS.Colors.textPrimary)
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(range.displayName)
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundColor(DS.Colors.textSecondary)
+                        Text("\(stats.correct) / \(stats.total)")
+                            .font(.system(size: 24, weight: .bold, design: .rounded))
+                            .foregroundColor(DS.Colors.textPrimary)
+                        Text(String(localized: "statistics.accuracy.correctMoves"))
+                            .font(.system(size: 12))
+                            .foregroundColor(DS.Colors.textTertiary)
+                    }
+
+                    Spacer()
+                }
+
+                Picker("", selection: $range) {
+                    ForEach(AccuracyTimeRange.allCases) { option in
+                        Text(option.displayName).tag(option)
+                    }
+                }
+                .pickerStyle(.segmented)
+            }
+            .padding(DS.Spacing.md)
+            .background(DS.Colors.surfaceElevated)
+            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.lg))
+            .overlay(
+                RoundedRectangle(cornerRadius: DS.Radius.lg)
+                    .strokeBorder(DS.Colors.border, lineWidth: 1)
+            )
+        }
     }
 }
 

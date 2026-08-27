@@ -351,6 +351,8 @@ struct PuzzleSolverView: View {
             moveHistory.append(MoveResult(moveIndex: idx, correct: correct))
         }
 
+        store.recordMoveAttempt(correct: correct)
+
         if correct {
             // Count how many player moves we need (every other move starting from index 0 of playerMoves)
             let totalPlayerMoves = (puzzle.playerMoves.count + 1) / 2

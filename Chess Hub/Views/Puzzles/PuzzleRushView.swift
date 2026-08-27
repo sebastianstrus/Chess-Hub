@@ -73,6 +73,8 @@ class PuzzleRushManager {
     }
     
     func handlePuzzleSolved(correct: Bool) {
+        puzzleStore.recordMoveAttempt(correct: correct)
+
         if correct {
             // Play success sound
             SoundManager.shared.playSuccess()
