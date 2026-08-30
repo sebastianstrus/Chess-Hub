@@ -12,6 +12,7 @@ enum SharedStorage {
     static let dailyPuzzleKey = "sharedDailyPuzzle"
     static let solvedIDsKey = "solvedPuzzleIDs"
     static let dailyPuzzleSolvedDateKey = "dailyPuzzleSolvedDate"
+    static let boardThemeKey = "sharedBoardTheme"
 
     static let deepLinkScheme = "chesshub"
     static let dailyPuzzleDeepLink = URL(string: "chesshub://daily-puzzle")!
@@ -34,6 +35,10 @@ enum SharedStorage {
             return false
         }
         return Calendar.current.isDate(solved, inSameDayAs: Date())
+    }
+
+    static func readBoardTheme() -> String? {
+        defaults.string(forKey: boardThemeKey)
     }
 }
 

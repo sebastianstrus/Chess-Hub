@@ -35,7 +35,11 @@ class AppState: ObservableObject {
     @Published var dailyReminderTime: Date = Date()
 
     @Published var boardTheme: DS.BoardTheme {
-        didSet { UserDefaults.standard.set(boardTheme.rawValue, forKey: "boardTheme") }
+        didSet {
+            UserDefaults.standard.set(boardTheme.rawValue, forKey: "boardTheme")
+            SharedStorage.writeBoardTheme(boardTheme.rawValue)
+            SharedStorage.reloadWidgetTimelines()
+        }
     }
 
     @Published var autoAdvanceEnabled: Bool {
@@ -147,7 +151,10 @@ class AppState: ObservableObject {
 
         // Auto-advance is disabled by default (user must opt-in)
         self.autoAdvanceEnabled = UserDefaults.standard.bool(forKey: "autoAdvanceEnabled")
-        
+
+        // Seed shared storage so the widget reflects the current theme.
+        SharedStorage.writeBoardTheme(self.boardTheme.rawValue)
+
         // Sync with SoundManager
         SoundManager.shared.soundEnabled = soundEnabled
         SoundManager.shared.failureSoundEnabled = failureSoundEnabled

@@ -12,7 +12,7 @@ import SwiftUI
 
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> DailyPuzzleEntry {
-        DailyPuzzleEntry(date: Date(), snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false)
+        DailyPuzzleEntry(date: Date(), snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: currentTheme())
     }
 
     func getSnapshot(in context: Context, completion: @escaping (DailyPuzzleEntry) -> Void) {
@@ -36,7 +36,11 @@ struct Provider: TimelineProvider {
         // Only mark solved when today's daily flow was completed today, not
         // when the underlying puzzle happens to be in the global solved set.
         let solved = snapshot != nil && SharedStorage.isDailySolvedToday()
-        return DailyPuzzleEntry(date: Date(), snapshot: snapshot, isSolved: solved)
+        return DailyPuzzleEntry(date: Date(), snapshot: snapshot, isSolved: solved, theme: currentTheme())
+    }
+
+    private func currentTheme() -> WidgetBoardTheme {
+        WidgetBoardTheme(rawValue: SharedStorage.readBoardTheme() ?? "") ?? .wood
     }
 }
 
@@ -46,6 +50,7 @@ struct DailyPuzzleEntry: TimelineEntry {
     let date: Date
     let snapshot: DailyPuzzleSnapshot?
     let isSolved: Bool
+    let theme: WidgetBoardTheme
 
     static let samplePuzzle = DailyPuzzleSnapshot(
         id: "sample",
@@ -54,6 +59,34 @@ struct DailyPuzzleEntry: TimelineEntry {
         playerIsWhite: true,
         date: Date()
     )
+}
+
+// MARK: - Board Theme (mirrors DS.BoardTheme in the main app)
+
+enum WidgetBoardTheme: String {
+    case classic, wood, walnut, blue, tournament, midnight
+
+    var lightSquare: Color {
+        switch self {
+        case .classic:    return Color(red: 0.933, green: 0.933, blue: 0.824) // #EEEED2
+        case .wood:       return Color(red: 0.941, green: 0.851, blue: 0.710) // #F0D9B5
+        case .walnut:     return Color(red: 0.863, green: 0.780, blue: 0.631) // #DCC7A1
+        case .blue:       return Color(red: 0.851, green: 0.886, blue: 0.918) // #D9E2EA
+        case .tournament: return Color(red: 0.910, green: 0.898, blue: 0.816) // #E8E5D0
+        case .midnight:   return Color(red: 0.796, green: 0.835, blue: 0.882) // #CBD5E1
+        }
+    }
+
+    var darkSquare: Color {
+        switch self {
+        case .classic:    return Color(red: 0.463, green: 0.588, blue: 0.337) // #769656
+        case .wood:       return Color(red: 0.710, green: 0.533, blue: 0.388) // #B58863
+        case .walnut:     return Color(red: 0.545, green: 0.420, blue: 0.290) // #8B6B4A
+        case .blue:       return Color(red: 0.420, green: 0.557, blue: 0.678) // #6B8EAD
+        case .tournament: return Color(red: 0.357, green: 0.463, blue: 0.325) // #5B7653
+        case .midnight:   return Color(red: 0.290, green: 0.333, blue: 0.408) // #4A5568
+        }
+    }
 }
 
 // MARK: - Entry View
@@ -79,7 +112,7 @@ struct DailyPuzzleWidgetEntryView: View {
     private var smallLayout: some View {
         Group {
             if let snapshot = entry.snapshot {
-                WidgetChessBoard(fen: snapshot.fen, flipped: !snapshot.playerIsWhite)
+                WidgetChessBoard(fen: snapshot.fen, flipped: !snapshot.playerIsWhite, theme: entry.theme)
                     .aspectRatio(1, contentMode: .fit)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(entry.isSolved ? 3 : 0)
@@ -106,7 +139,7 @@ struct DailyPuzzleWidgetEntryView: View {
     private var mediumLayout: some View {
         HStack(spacing: 12) {
             if let snapshot = entry.snapshot {
-                WidgetChessBoard(fen: snapshot.fen, flipped: !snapshot.playerIsWhite)
+                WidgetChessBoard(fen: snapshot.fen, flipped: !snapshot.playerIsWhite, theme: entry.theme)
                     .aspectRatio(1, contentMode: .fit)
                     .frame(maxHeight: .infinity)
                     .padding(entry.isSolved ? 3 : 0)
@@ -191,9 +224,7 @@ struct DailyPuzzleWidgetEntryView: View {
 struct WidgetChessBoard: View {
     let fen: String
     let flipped: Bool
-
-    private let lightSquare = Color(red: 0.93, green: 0.87, blue: 0.75)
-    private let darkSquare  = Color(red: 0.55, green: 0.40, blue: 0.28)
+    let theme: WidgetBoardTheme
 
     var body: some View {
         GeometryReader { geo in
@@ -204,7 +235,7 @@ struct WidgetChessBoard: View {
                     let row = idx / 8
                     let col = idx % 8
                     Rectangle()
-                        .fill((row + col).isMultiple(of: 2) ? lightSquare : darkSquare)
+                        .fill((row + col).isMultiple(of: 2) ? theme.lightSquare : theme.darkSquare)
                         .frame(width: sq, height: sq)
                         .position(x: CGFloat(col) * sq + sq / 2,
                                   y: CGFloat(row) * sq + sq / 2)
@@ -296,12 +327,12 @@ struct DailyPuzzleWidget: Widget {
 #Preview(as: .systemSmall) {
     DailyPuzzleWidget()
 } timeline: {
-    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false)
-    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: true)
+    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood)
+    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: true, theme: .wood)
 }
 
 #Preview(as: .systemMedium) {
     DailyPuzzleWidget()
 } timeline: {
-    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false)
+    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood)
 }
