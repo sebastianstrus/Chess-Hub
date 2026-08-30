@@ -175,6 +175,7 @@ struct PuzzleRushView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var manager: PuzzleRushManager
     @State private var showLeaderboard = false
+    @State private var tabBarHidden = false
     
     init(store: PuzzleStore) {
         _manager = State(initialValue: PuzzleRushManager(puzzleStore: store))
@@ -196,7 +197,8 @@ struct PuzzleRushView: View {
         .navigationTitle("Puzzle Rush")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
+        .toolbar(tabBarHidden ? .hidden : .visible, for: .tabBar)
+        .animation(.easeInOut(duration: 0.3), value: tabBarHidden)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -210,7 +212,11 @@ struct PuzzleRushView: View {
         .sheet(isPresented: $showLeaderboard) {
             LeaderboardView(manager: manager)
         }
+        .onAppear {
+            tabBarHidden = true
+        }
         .onDisappear {
+            tabBarHidden = false
             // Reset game when navigating away
             if manager.gameState != .idle {
                 manager.resetGame()

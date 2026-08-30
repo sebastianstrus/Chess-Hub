@@ -15,6 +15,7 @@ struct PuzzleSolverView: View {
     @State private var moveHistory: [MoveResult] = []
     @State private var boardID = UUID()   // force board reset on retry
     @State private var appeared = false
+    @State private var tabBarHidden = false
     
     init(puzzle: Puzzle, theme: PuzzleTheme? = nil) {
         self.initialPuzzle = puzzle
@@ -87,7 +88,14 @@ struct PuzzleSolverView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
+        .toolbar(tabBarHidden ? .hidden : .visible, for: .tabBar)
+        .animation(.easeInOut(duration: 0.3), value: tabBarHidden)
+        .onAppear {
+            tabBarHidden = true
+        }
+        .onDisappear {
+            tabBarHidden = false
+        }
         .toolbar {
             ToolbarItem(placement: .principal) {
                 VStack(spacing: 1) {
