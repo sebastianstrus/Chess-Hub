@@ -196,6 +196,7 @@ struct PuzzleRushView: View {
         .navigationTitle("Puzzle Rush")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -221,8 +222,8 @@ struct PuzzleRushView: View {
     
     private var idleView: some View {
         ScrollView {
-            VStack(spacing: DS.Spacing.xl) {
-                Spacer().frame(height: DS.Spacing.xl)
+            VStack(spacing: DS.Spacing.lg) {
+                Spacer().frame(height: DS.Spacing.md)
                 
                 // Icon
                 ZStack {
@@ -290,7 +291,7 @@ struct PuzzleRushView: View {
                     .clipShape(RoundedRectangle(cornerRadius: DS.Radius.lg))
                 }
                 .padding(.horizontal, DS.Spacing.lg)
-                .padding(.top, DS.Spacing.lg)
+                .padding(.top, DS.Spacing.sm)
                 
                 Spacer()
             }
