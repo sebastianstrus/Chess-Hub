@@ -316,7 +316,6 @@ struct PuzzleRushView: View {
                                 manager.handlePuzzleSolved(correct: correct)
                             }
                             .id(puzzle.id)
-                            .shadow(color: .black.opacity(0.4), radius: 20, x: 0, y: 8)
                             
                             // Puzzle info
                             HStack {
