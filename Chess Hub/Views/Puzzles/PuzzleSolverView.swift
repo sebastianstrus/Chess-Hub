@@ -118,6 +118,7 @@ struct PuzzleSolverView: View {
         .onAppear {
             withAnimation(.easeOut(duration: 0.4).delay(0.1)) { appeared = true }
         }
+        .background(SwipeBackDisabler())
     }
 
     // MARK: - Status Banner
@@ -396,6 +397,26 @@ struct PuzzleSolverView: View {
         withAnimation(.easeInOut(duration: 0.3)) {
             solveState = .playing
         }
+    }
+}
+
+// MARK: - Swipe Back Disabler
+
+private struct SwipeBackDisabler: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController {
+        SwipeBackDisablerController()
+    }
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+}
+
+private final class SwipeBackDisablerController: UIViewController {
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        navigationController?.interactivePopGestureRecognizer?.isEnabled = false
+    }
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        navigationController?.interactivePopGestureRecognizer?.isEnabled = true
     }
 }
 
