@@ -144,7 +144,7 @@ struct PuzzleARView: View {
                         .foregroundColor(DS.Colors.success)
                     Text("Excellent calculation")
                         .font(.system(size: 12))
-                        .foregroundColor(DS.Colors.textTertiary)
+                        .foregroundColor(DS.Colors.textPrimary)
                 }
             case .failed:
                 Image(systemName: "xmark.circle.fill")
