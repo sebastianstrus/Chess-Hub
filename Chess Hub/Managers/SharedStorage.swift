@@ -83,6 +83,25 @@ enum SharedStorage {
         defaults.string(forKey: boardThemeKey)
     }
 
+    // MARK: Widget interactive progress
+
+    static let widgetPuzzleProgressKey = "widgetPuzzleProgress"
+
+    static func writeWidgetPuzzleProgress(_ progress: WidgetPuzzleProgress?) {
+        if let progress {
+            if let data = try? JSONEncoder().encode(progress) {
+                defaults.set(data, forKey: widgetPuzzleProgressKey)
+            }
+        } else {
+            defaults.removeObject(forKey: widgetPuzzleProgressKey)
+        }
+    }
+
+    static func readWidgetPuzzleProgress() -> WidgetPuzzleProgress? {
+        guard let data = defaults.data(forKey: widgetPuzzleProgressKey) else { return nil }
+        return try? JSONDecoder().decode(WidgetPuzzleProgress.self, from: data)
+    }
+
     // MARK: Widget refresh
 
     static func reloadWidgetTimelines() {
@@ -90,6 +109,24 @@ enum SharedStorage {
         WidgetCenter.shared.reloadAllTimelines()
         #endif
     }
+}
+
+// MARK: - Widget Puzzle Progress
+
+/// Mutable state written by the interactive daily-puzzle widget as the user
+/// taps to solve. Persisted in the App Group so the widget can survive
+/// timeline refreshes and the app can observe completion.
+struct WidgetPuzzleProgress: Codable, Equatable {
+    let puzzleId: String
+    var currentFEN: String
+    /// Index into `playerMoves` (i.e. moves with the opponent's setup move
+    /// dropped) for the NEXT move to be played. Even values expect a player
+    /// move, odd values expect an opponent response.
+    var solutionIndex: Int
+    var selectedSquare: String?
+    var lastMoveFrom: String?
+    var lastMoveTo: String?
+    var solved: Bool
 }
 
 // MARK: - Daily Puzzle Snapshot
@@ -103,4 +140,7 @@ struct DailyPuzzleSnapshot: Codable, Equatable {
     let playerIsWhite: Bool
     /// The date (start of day) this snapshot represents.
     let date: Date
+    /// Full UCI move list including the opponent's setup move at index 0.
+    /// Optional so older snapshots decoded from App Group storage still work.
+    var moves: [String]?
 }

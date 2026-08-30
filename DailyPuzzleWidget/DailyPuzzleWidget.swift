@@ -7,12 +7,13 @@
 
 import WidgetKit
 import SwiftUI
+import AppIntents
 
 // MARK: - Timeline Provider
 
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> DailyPuzzleEntry {
-        DailyPuzzleEntry(date: Date(), snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: currentTheme())
+        DailyPuzzleEntry(date: Date(), snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: currentTheme(), progress: nil)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (DailyPuzzleEntry) -> Void) {
@@ -36,7 +37,13 @@ struct Provider: TimelineProvider {
         // Only mark solved when today's daily flow was completed today, not
         // when the underlying puzzle happens to be in the global solved set.
         let solved = snapshot != nil && SharedStorage.isDailySolvedToday()
-        return DailyPuzzleEntry(date: Date(), snapshot: snapshot, isSolved: solved, theme: currentTheme())
+        // Only surface progress for the current daily puzzle so a stale
+        // entry from yesterday's puzzle doesn't render onto today's board.
+        var progress = SharedStorage.readWidgetPuzzleProgress()
+        if let snap = snapshot, let existing = progress, existing.puzzleId != snap.id {
+            progress = nil
+        }
+        return DailyPuzzleEntry(date: Date(), snapshot: snapshot, isSolved: solved, theme: currentTheme(), progress: progress)
     }
 
     private func currentTheme() -> WidgetBoardTheme {
@@ -51,13 +58,15 @@ struct DailyPuzzleEntry: TimelineEntry {
     let snapshot: DailyPuzzleSnapshot?
     let isSolved: Bool
     let theme: WidgetBoardTheme
+    let progress: WidgetPuzzleProgress?
 
     static let samplePuzzle = DailyPuzzleSnapshot(
         id: "sample",
         fen: "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1",
         rating: 1500,
         playerIsWhite: true,
-        date: Date()
+        date: Date(),
+        moves: nil
     )
 }
 
@@ -100,11 +109,17 @@ struct DailyPuzzleWidgetEntryView: View {
             switch family {
             case .systemSmall:
                 smallLayout
+                    .widgetURL(SharedStorage.dailyPuzzleDeepLink)
+            case .systemLarge:
+                // The large widget is fully interactive — no widgetURL so
+                // that taps hit the per-square Buttons instead of opening
+                // the app.
+                largeLayout
             default:
                 mediumLayout
+                    .widgetURL(SharedStorage.dailyPuzzleDeepLink)
             }
         }
-        .widgetURL(SharedStorage.dailyPuzzleDeepLink)
     }
 
     // MARK: Small
@@ -131,6 +146,44 @@ struct DailyPuzzleWidgetEntryView: View {
                     }
             } else {
                 emptyState
+            }
+        }
+    }
+
+    // MARK: Large (interactive)
+    //
+    // Same shape as the small layout — a full-bleed board — but each square
+    // is a tappable `Button` wired to `TapSquareIntent`, so the user can
+    // solve the daily puzzle without opening the app.
+    private var largeLayout: some View {
+        Group {
+            if let snapshot = entry.snapshot, snapshot.moves != nil {
+                InteractiveWidgetChessBoard(
+                    snapshot: snapshot,
+                    progress: entry.progress,
+                    theme: entry.theme,
+                    isSolved: entry.isSolved
+                )
+                .aspectRatio(1, contentMode: .fit)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(entry.isSolved ? 3 : 0)
+                .overlay {
+                    if entry.isSolved {
+                        RoundedRectangle(cornerRadius: 4)
+                            .strokeBorder(
+                                LinearGradient(
+                                    colors: [Color.green, Color.green.opacity(0.55)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 2
+                            )
+                    }
+                }
+            } else {
+                // Fall back to a plain deep-link if no interactive data yet.
+                emptyState
+                    .widgetURL(SharedStorage.dailyPuzzleDeepLink)
             }
         }
     }
@@ -216,6 +269,117 @@ struct DailyPuzzleWidgetEntryView: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+// MARK: - Interactive Widget Chess Board
+//
+// Renders the current puzzle position and wires each square to a
+// `TapSquareIntent`. Board is flipped when the player is black so the
+// user's pieces sit at the bottom, matching `LiveChessBoardView`.
+
+struct InteractiveWidgetChessBoard: View {
+    let snapshot: DailyPuzzleSnapshot
+    let progress: WidgetPuzzleProgress?
+    let theme: WidgetBoardTheme
+    let isSolved: Bool
+
+    private var flipped: Bool { !snapshot.playerIsWhite }
+
+    private var displayFEN: String {
+        // If we have live progress state, render that. Otherwise show the
+        // opponent's setup position by pre-applying the first move so the
+        // widget never starts stuck on a "wrong side to move" position.
+        if let progress { return progress.currentFEN }
+        if let moves = snapshot.moves, !moves.isEmpty {
+            return WidgetPuzzleEngine.apply(uci: moves[0], to: snapshot.fen)
+        }
+        return snapshot.fen
+    }
+
+    private let files: [Character] = ["a","b","c","d","e","f","g","h"]
+
+    private func algebraic(row: Int, col: Int) -> String {
+        // row 0 is top of the screen.
+        let fileIdx = flipped ? (7 - col) : col
+        let rank = flipped ? (row + 1) : (8 - row)
+        return "\(files[fileIdx])\(rank)"
+    }
+
+    var body: some View {
+        let pieces = WidgetPuzzleEngine.parsePlacement(displayFEN)
+        let selected = progress?.selectedSquare
+        let lastFrom = progress?.lastMoveFrom
+        let lastTo = progress?.lastMoveTo
+
+        VStack(spacing: 0) {
+            ForEach(0..<8, id: \.self) { row in
+                HStack(spacing: 0) {
+                    ForEach(0..<8, id: \.self) { col in
+                        let sq = algebraic(row: row, col: col)
+                        let isLight = (row + col).isMultiple(of: 2)
+                        let base = isLight ? theme.lightSquare : theme.darkSquare
+                        let color = squareColor(
+                            base: base,
+                            isLight: isLight,
+                            square: sq,
+                            selected: selected,
+                            lastFrom: lastFrom,
+                            lastTo: lastTo
+                        )
+                        Button(intent: TapSquareIntent(square: sq)) {
+                            ZStack {
+                                Rectangle().fill(color)
+                                if let piece = pieces[sq],
+                                   let name = assetName(for: piece) {
+                                    Image(name)
+                                        .resizable()
+                                        .scaledToFit()
+                                        .padding(1)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(isSolved)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+    }
+
+    private func squareColor(
+        base: Color,
+        isLight: Bool,
+        square: String,
+        selected: String?,
+        lastFrom: String?,
+        lastTo: String?
+    ) -> Color {
+        if square == selected {
+            return isLight ? Color(red: 0.965, green: 0.965, blue: 0.412) : Color(red: 0.733, green: 0.800, blue: 0.267)
+        }
+        if square == lastFrom || square == lastTo {
+            return isLight ? Color(red: 0.804, green: 0.820, blue: 0.431) : Color(red: 0.667, green: 0.667, blue: 0.267)
+        }
+        return base
+    }
+
+    private func assetName(for ch: Character) -> String? {
+        let color: String = ch.isUppercase ? "w" : "b"
+        let kind: String
+        switch Character(ch.lowercased()) {
+        case "k": kind = "K"
+        case "q": kind = "Q"
+        case "r": kind = "R"
+        case "b": kind = "B"
+        case "n": kind = "N"
+        case "p": kind = "P"
+        default: return nil
+        }
+        return color + kind
     }
 }
 
@@ -318,7 +482,7 @@ struct DailyPuzzleWidget: Widget {
         }
         .configurationDisplayName(Text("Daily Puzzle"))
         .description(Text("Solve today's chess puzzle. Tap to open."))
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
@@ -327,12 +491,18 @@ struct DailyPuzzleWidget: Widget {
 #Preview(as: .systemSmall) {
     DailyPuzzleWidget()
 } timeline: {
-    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood)
-    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: true, theme: .wood)
+    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood, progress: nil)
+    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: true, theme: .wood, progress: nil)
 }
 
 #Preview(as: .systemMedium) {
     DailyPuzzleWidget()
 } timeline: {
-    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood)
+    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood, progress: nil)
+}
+
+#Preview(as: .systemLarge) {
+    DailyPuzzleWidget()
+} timeline: {
+    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood, progress: nil)
 }

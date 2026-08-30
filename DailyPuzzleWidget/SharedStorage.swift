@@ -13,6 +13,7 @@ enum SharedStorage {
     static let solvedIDsKey = "solvedPuzzleIDs"
     static let dailyPuzzleSolvedDateKey = "dailyPuzzleSolvedDate"
     static let boardThemeKey = "sharedBoardTheme"
+    static let widgetPuzzleProgressKey = "widgetPuzzleProgress"
 
     static let deepLinkScheme = "chesshub"
     static let dailyPuzzleDeepLink = URL(string: "chesshub://daily-puzzle")!
@@ -37,8 +38,33 @@ enum SharedStorage {
         return Calendar.current.isDate(solved, inSameDayAs: Date())
     }
 
+    static func writeDailySolvedDate(_ date: Date?) {
+        if let date {
+            defaults.set(date, forKey: dailyPuzzleSolvedDateKey)
+        } else {
+            defaults.removeObject(forKey: dailyPuzzleSolvedDateKey)
+        }
+    }
+
     static func readBoardTheme() -> String? {
         defaults.string(forKey: boardThemeKey)
+    }
+
+    // MARK: Interactive puzzle progress
+
+    static func writeWidgetPuzzleProgress(_ progress: WidgetPuzzleProgress?) {
+        if let progress {
+            if let data = try? JSONEncoder().encode(progress) {
+                defaults.set(data, forKey: widgetPuzzleProgressKey)
+            }
+        } else {
+            defaults.removeObject(forKey: widgetPuzzleProgressKey)
+        }
+    }
+
+    static func readWidgetPuzzleProgress() -> WidgetPuzzleProgress? {
+        guard let data = defaults.data(forKey: widgetPuzzleProgressKey) else { return nil }
+        return try? JSONDecoder().decode(WidgetPuzzleProgress.self, from: data)
     }
 }
 
@@ -48,4 +74,23 @@ struct DailyPuzzleSnapshot: Codable, Equatable {
     let rating: Int
     let playerIsWhite: Bool
     let date: Date
+    /// Full UCI move list including the opponent's setup move at index 0.
+    /// Optional so older snapshots decoded from App Group storage still work.
+    var moves: [String]?
+}
+
+/// Mutable state written by the interactive daily-puzzle widget as the user
+/// taps to solve. Persisted in the App Group so the widget can survive
+/// timeline refreshes and the app can observe completion.
+struct WidgetPuzzleProgress: Codable, Equatable {
+    let puzzleId: String
+    var currentFEN: String
+    /// Index into `playerMoves` (moves with the opponent's setup move dropped)
+    /// for the NEXT move to be played. Even values expect a player move,
+    /// odd values expect an opponent response (auto-applied by the intent).
+    var solutionIndex: Int
+    var selectedSquare: String?
+    var lastMoveFrom: String?
+    var lastMoveTo: String?
+    var solved: Bool
 }

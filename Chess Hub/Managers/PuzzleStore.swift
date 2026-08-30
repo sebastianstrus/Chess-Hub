@@ -387,11 +387,14 @@ class PuzzleStore {
             fen: selected.fen,
             rating: selected.rating,
             playerIsWhite: selected.playerIsWhite,
-            date: today
+            date: today,
+            moves: selected.moves
         )
         let previous = SharedStorage.readDailyPuzzle()
         SharedStorage.writeDailyPuzzle(snapshot)
         if previous != snapshot {
+            // A new daily puzzle invalidates any prior interactive widget progress.
+            SharedStorage.writeWidgetPuzzleProgress(nil)
             SharedStorage.reloadWidgetTimelines()
         }
     }
