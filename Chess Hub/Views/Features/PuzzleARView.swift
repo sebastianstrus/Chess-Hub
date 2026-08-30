@@ -710,12 +710,7 @@ private final class ARChessBoardScene {
             let pieceEntity = Entity()
             pieceEntity.addChild(rawEntity)
 
-            let pitch = simd_quatf(angle: -.pi / 2, axis: SIMD3<Float>(1, 0, 0))
-
-            let pieceYaw: Float = (piece.color == .white) ? .pi : 0
-            let yaw = simd_quatf(angle: pieceYaw, axis: SIMD3<Float>(0, 1, 0))
-
-            rawEntity.orientation = yaw * pitch
+            rawEntity.orientation = Self.pieceOrientation(kind: piece.kind, color: piece.color)
 
             pieceEntity.position = Self.squarePosition(
                 file: piece.square.fileIndex,
@@ -932,10 +927,7 @@ private final class ARChessBoardScene {
             let pieceEntity = Entity()
             pieceEntity.addChild(rawEntity)
 
-            let pitch = simd_quatf(angle: -.pi / 2, axis: SIMD3<Float>(1, 0, 0))
-            let pieceYaw: Float = (piece.color == .white) ? .pi : 0
-            let yaw = simd_quatf(angle: pieceYaw, axis: SIMD3<Float>(0, 1, 0))
-            rawEntity.orientation = yaw * pitch
+            rawEntity.orientation = Self.pieceOrientation(kind: piece.kind, color: piece.color)
 
             let finalPos = Self.squarePosition(
                 file: piece.square.fileIndex,
@@ -1198,10 +1190,7 @@ private final class ARChessBoardScene {
                 let promotedContainer = Entity()
                 promotedContainer.addChild(rawPromoted)
 
-                let pitch = simd_quatf(angle: -.pi / 2, axis: SIMD3<Float>(1, 0, 0))
-                let pieceYaw: Float = (info.color == .white) ? .pi : 0
-                let yaw = simd_quatf(angle: pieceYaw, axis: SIMD3<Float>(0, 1, 0))
-                rawPromoted.orientation = yaw * pitch
+                rawPromoted.orientation = Self.pieceOrientation(kind: promotion, color: info.color)
 
                 promotedContainer.position = destPos
                 promotedContainer.isEnabled = false
@@ -1371,10 +1360,7 @@ private final class ARChessBoardScene {
             let pieceEntity = Entity()
             pieceEntity.addChild(rawEntity)
 
-            let pitch = simd_quatf(angle: -.pi / 2, axis: SIMD3<Float>(1, 0, 0))
-            let pieceYaw: Float = (playerColor == .white) ? .pi : 0
-            let yaw = simd_quatf(angle: pieceYaw, axis: SIMD3<Float>(0, 1, 0))
-            rawEntity.orientation = yaw * pitch
+            rawEntity.orientation = Self.pieceOrientation(kind: kind, color: playerColor)
 
             // Start collapsed at the promotion square, then bloom into place.
             pieceEntity.position = SIMD3<Float>(baseX, Self.pieceBaseY, baseZ)
@@ -1501,6 +1487,28 @@ private final class ARChessBoardScene {
 
     // MARK: - Utility
 
+    /// Returns the local-space quaternion a piece of the given kind and
+    /// color must have so that it faces its opponent's side of the board.
+    ///
+    /// Color-based orientation means pieces never need to re-orient when
+    /// they move — white always faces rank 8, black always faces rank 1.
+    /// The board container's 180° flip for the black-player perspective
+    /// handles the visual for both sides.
+    ///
+    /// The `black knight` USDZ was modeled facing the opposite direction
+    /// from the other pieces, so it needs an extra 180° yaw to line up
+    /// with the rest. Knights are the only visually asymmetric piece, so
+    /// this discrepancy is only noticeable on them.
+    private static func pieceOrientation(kind: Piece.Kind, color: Piece.Color) -> simd_quatf {
+        let pitch = simd_quatf(angle: -.pi / 2, axis: SIMD3<Float>(1, 0, 0))
+        var yawAngle: Float = color == .white ? .pi : 0
+        if kind == .knight && color == .black {
+            yawAngle += .pi
+        }
+        let yaw = simd_quatf(angle: yawAngle, axis: SIMD3<Float>(0, 1, 0))
+        return yaw * pitch
+    }
+
     private func isPromotionMove(from: Square, to: Square) -> Bool {
         guard let piece = board.position.piece(at: from), piece.kind == .pawn else { return false }
         return (piece.color == .white && to.rankIndex == 7)
@@ -1571,10 +1579,10 @@ private final class ARChessBoardScene {
 
 // MARK: - Piece Entity Factory
 enum ChessPieceEntityFactory {
-    /// Cached USDZ templates keyed by asset name. Templates are kept
-    /// pristine — no scale, orientation, or position ever gets applied
-    /// to them. Each `loadPiece` call returns a fresh clone that the
-    /// caller can freely modify.
+    /// Cached USDZ templates keyed by asset name. Templates stay
+    /// pristine — every `loadPiece` call returns a fresh clone. Any
+    /// baked-in orientation quirk from a specific asset is compensated
+    /// for in `pieceOrientation(kind:color:)`, not here.
     @MainActor private static var templateCache: [String: Entity] = [:]
 
     @MainActor
@@ -1595,23 +1603,13 @@ enum ChessPieceEntityFactory {
         }
 
         let clone = template.clone(recursive: true)
-        // Force the clone's root transform to a known baseline so that
-        // callers setting `.orientation` get a predictable result. Any
-        // baked-in USDZ root rotation would otherwise be preserved by
-        // `clone` and could interfere — this was the source of a bug
-        // where black pieces appeared to face the wrong way.
-        clone.transform = Transform(
-            scale: SIMD3<Float>(repeating: 0.80),
-            rotation: simd_quatf(angle: 0, axis: SIMD3<Float>(0, 1, 0)),
-            translation: .zero
-        )
+        clone.scale *= SIMD3<Float>(repeating: 0.80)
         return clone
     }
 
-    /// Load every piece variant into the cache. Runs on the main actor
-    /// (RealityKit requires this) but yields between loads so it doesn't
-    /// block the UI during app launch or splash. Safe to call multiple
-    /// times — already-cached templates are skipped.
+    /// Load every piece variant into the cache during splash so puzzle
+    /// transitions never stall on USDZ decoding. Yields between loads
+    /// to keep the UI responsive; safe to call more than once.
     @MainActor
     static func preloadAll() async {
         let colors: [Piece.Color] = [.white, .black]
