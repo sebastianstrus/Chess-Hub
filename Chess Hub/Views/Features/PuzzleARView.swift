@@ -6,16 +6,27 @@ import ChessKit
 // MARK: - Puzzle AR View
 
 struct PuzzleARView: View {
-    let puzzle: Puzzle
+    let initialPuzzle: Puzzle
+    let theme: PuzzleTheme?
+
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var appState: AppState
+    @Environment(PuzzleStore.self) private var store
 
+    @State private var currentPuzzle: Puzzle
     @State private var boardPlaced = false
     @State private var surfaceDetected = false
     @State private var wrongFlash = false
     @State private var awaitingPromotion = false
     @State private var solveState: SolveState = .playing
     @State private var controller = ARPuzzleController()
+    @State private var hasRecordedSolve = false
+
+    init(puzzle: Puzzle, theme: PuzzleTheme? = nil) {
+        self.initialPuzzle = puzzle
+        self.theme = theme
+        self._currentPuzzle = State(initialValue: puzzle)
+    }
 
     enum SolveState {
         case playing
@@ -26,7 +37,7 @@ struct PuzzleARView: View {
     var body: some View {
         ZStack {
             ARBoardContainerView(
-                puzzle: puzzle,
+                puzzle: initialPuzzle,
                 boardTheme: appState.boardTheme,
                 controller: controller,
                 boardPlaced: $boardPlaced,
@@ -42,9 +53,15 @@ struct PuzzleARView: View {
                         awaitingPromotion = false
                     }
                 },
+                onMoveResult: { correct in
+                    handleMoveResult(correct: correct)
+                },
                 onSolveStateChanged: { newState in
                     withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
                         solveState = newState
+                    }
+                    if newState == .playing {
+                        hasRecordedSolve = false
                     }
                 }
             )
@@ -106,7 +123,7 @@ struct PuzzleARView: View {
                 return ("crown.fill", "Tap one of the floating pieces to promote to it")
             } else if solveState == .playing {
                 return ("hand.tap.fill",
-                        puzzle.playerIsWhite
+                        currentPuzzle.playerIsWhite
                             ? "Tap a white piece, then tap a highlighted square"
                             : "Tap a black piece, then tap a highlighted square")
             } else {
@@ -132,6 +149,9 @@ struct PuzzleARView: View {
 
     @ViewBuilder
     private var resultBanner: some View {
+        let nextPuzzle = store.nextPuzzle(after: currentPuzzle, in: theme)
+        let autoAdvancing = solveState == .solved && appState.autoAdvanceEnabled && nextPuzzle != nil
+
         HStack(spacing: DS.Spacing.sm) {
             switch solveState {
             case .playing:
@@ -162,16 +182,32 @@ struct PuzzleARView: View {
                 }
             }
             Spacer()
-            Button {
-                resetPuzzle()
-            } label: {
-                Image(systemName: "arrow.counterclockwise")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(DS.Colors.textSecondary)
-                    .frame(width: 36, height: 36)
-                    .background(DS.Colors.surfaceElevated)
-                    .clipShape(Circle())
-                    .overlay(Circle().strokeBorder(DS.Colors.border, lineWidth: 1))
+
+            if !autoAdvancing {
+                HStack(spacing: DS.Spacing.sm) {
+                    Button {
+                        resetPuzzle()
+                    } label: {
+                        Image(systemName: "arrow.counterclockwise")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(DS.Colors.textSecondary)
+                            .frame(width: 36, height: 36)
+                            .background(DS.Colors.surfaceElevated)
+                            .clipShape(Circle())
+                            .overlay(Circle().strokeBorder(DS.Colors.border, lineWidth: 1))
+                    }
+
+                    if solveState == .solved, let nextPuzzle {
+                        Button { loadNextPuzzle(nextPuzzle) } label: {
+                            Image(systemName: "arrow.right")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(.white)
+                                .frame(width: 36, height: 36)
+                                .background(DS.Colors.success)
+                                .clipShape(Circle())
+                        }
+                    }
+                }
             }
         }
         .padding(DS.Spacing.md)
@@ -217,7 +253,44 @@ struct PuzzleARView: View {
             awaitingPromotion = false
             wrongFlash = false
         }
+        hasRecordedSolve = false
         controller.reset()
+    }
+
+    private func handleMoveResult(correct: Bool) {
+        store.recordMoveAttempt(correct: correct)
+
+        if correct {
+            // Only mark solved once per puzzle attempt. The scene fires a
+            // final correct move + a `.solved` state transition together;
+            // this guard prevents double-counting on subsequent state echoes.
+            if !hasRecordedSolve {
+                let puzzleID = currentPuzzle.id
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                    guard !hasRecordedSolve, solveState == .solved, currentPuzzle.id == puzzleID else { return }
+                    hasRecordedSolve = true
+                    store.markSolved(puzzleID)
+
+                    if appState.autoAdvanceEnabled,
+                       let nextPuzzle = store.nextPuzzle(after: currentPuzzle, in: theme) {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                            guard solveState == .solved, currentPuzzle.id == puzzleID else { return }
+                            loadNextPuzzle(nextPuzzle)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func loadNextPuzzle(_ next: Puzzle) {
+        withAnimation(.easeInOut(duration: 0.3)) {
+            currentPuzzle = next
+            solveState = .playing
+            awaitingPromotion = false
+        }
+        hasRecordedSolve = false
+        controller.loadPuzzle(next)
     }
 }
 
@@ -231,6 +304,10 @@ final class ARPuzzleController {
 
     func reset() {
         coordinator?.resetScene()
+    }
+
+    func loadPuzzle(_ puzzle: Puzzle) {
+        coordinator?.loadPuzzle(puzzle)
     }
 }
 
@@ -246,6 +323,7 @@ struct ARBoardContainerView: UIViewRepresentable {
     let onWrongMove: () -> Void
     let onPromotionRequired: (Square, Square) -> Void
     let onPromotionResolved: () -> Void
+    let onMoveResult: (Bool) -> Void
     let onSolveStateChanged: (PuzzleARView.SolveState) -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -257,6 +335,7 @@ struct ARBoardContainerView: UIViewRepresentable {
             onWrongMove: onWrongMove,
             onPromotionRequired: onPromotionRequired,
             onPromotionResolved: onPromotionResolved,
+            onMoveResult: onMoveResult,
             onSolveStateChanged: onSolveStateChanged
         )
         controller.coordinator = coord
@@ -296,7 +375,7 @@ struct ARBoardContainerView: UIViewRepresentable {
 
     // MARK: - Coordinator
     final class Coordinator: NSObject, ARSessionDelegate {
-        private let puzzle: Puzzle
+        private var puzzle: Puzzle
         private let boardTheme: DS.BoardTheme
         @Binding private var boardPlaced: Bool
         @Binding private var surfaceDetected: Bool
@@ -308,6 +387,7 @@ struct ARBoardContainerView: UIViewRepresentable {
         private let onWrongMove: () -> Void
         private let onPromotionRequired: (Square, Square) -> Void
         private let onPromotionResolved: () -> Void
+        private let onMoveResult: (Bool) -> Void
         private let onSolveStateChanged: (PuzzleARView.SolveState) -> Void
 
         init(puzzle: Puzzle,
@@ -317,6 +397,7 @@ struct ARBoardContainerView: UIViewRepresentable {
              onWrongMove: @escaping () -> Void,
              onPromotionRequired: @escaping (Square, Square) -> Void,
              onPromotionResolved: @escaping () -> Void,
+             onMoveResult: @escaping (Bool) -> Void,
              onSolveStateChanged: @escaping (PuzzleARView.SolveState) -> Void) {
             self.puzzle = puzzle
             self.boardTheme = boardTheme
@@ -325,6 +406,7 @@ struct ARBoardContainerView: UIViewRepresentable {
             self.onWrongMove = onWrongMove
             self.onPromotionRequired = onPromotionRequired
             self.onPromotionResolved = onPromotionResolved
+            self.onMoveResult = onMoveResult
             self.onSolveStateChanged = onSolveStateChanged
         }
 
@@ -389,6 +471,7 @@ struct ARBoardContainerView: UIViewRepresentable {
                 onWrongMove: onWrongMove,
                 onPromotionRequired: onPromotionRequired,
                 onPromotionResolved: onPromotionResolved,
+                onMoveResult: onMoveResult,
                 onSolveStateChanged: onSolveStateChanged
             )
             anchor.addChild(scene.root)
@@ -407,6 +490,11 @@ struct ARBoardContainerView: UIViewRepresentable {
         func resetScene() {
             scene?.reset()
         }
+
+        func loadPuzzle(_ puzzle: Puzzle) {
+            self.puzzle = puzzle
+            scene?.loadPuzzle(puzzle)
+        }
     }
 }
 
@@ -419,7 +507,7 @@ struct ARBoardContainerView: UIViewRepresentable {
 private final class ARChessBoardScene {
     let root = Entity()
     private let boardContainer = Entity()
-    private let puzzle: Puzzle
+    private var puzzle: Puzzle
 
     // Chess state
     private var board: Board
@@ -453,6 +541,7 @@ private final class ARChessBoardScene {
     private let onWrongMove: () -> Void
     private let onPromotionRequired: (Square, Square) -> Void
     private let onPromotionResolved: () -> Void
+    private let onMoveResult: (Bool) -> Void
     private let onSolveStateChanged: (PuzzleARView.SolveState) -> Void
 
     // Geometry
@@ -476,6 +565,7 @@ private final class ARChessBoardScene {
          onWrongMove: @escaping () -> Void,
          onPromotionRequired: @escaping (Square, Square) -> Void,
          onPromotionResolved: @escaping () -> Void,
+         onMoveResult: @escaping (Bool) -> Void,
          onSolveStateChanged: @escaping (PuzzleARView.SolveState) -> Void) {
         self.puzzle = puzzle
         self.lightSquareColor = UIColor(boardTheme.lightSquare)
@@ -483,6 +573,7 @@ private final class ARChessBoardScene {
         self.onWrongMove = onWrongMove
         self.onPromotionRequired = onPromotionRequired
         self.onPromotionResolved = onPromotionResolved
+        self.onMoveResult = onMoveResult
         self.onSolveStateChanged = onSolveStateChanged
         if let position = Position(fen: puzzle.fen) {
             self.board = Board(position: position)
@@ -750,6 +841,119 @@ private final class ARChessBoardScene {
         }
     }
 
+    /// Swap the current puzzle for a new one with a premium fade / bloom
+    /// transition. The AR anchor stays put — only the pieces animate out
+    /// and in, then the opponent's first move is played automatically.
+    func loadPuzzle(_ newPuzzle: Puzzle) {
+        // Cancel any in-flight promotion picker.
+        if awaitingPromotion {
+            clearPromotionPicker()
+            onPromotionResolved()
+        }
+
+        let fadeOutDuration: TimeInterval = 0.35
+        let bloomInDuration: TimeInterval = 0.45
+
+        // Capture the outgoing pieces and animate them shrinking into the board.
+        let outgoing = Array(pieces.values)
+        for entity in outgoing {
+            var target = entity.transform
+            target.scale = SIMD3<Float>(repeating: 0.01)
+            entity.move(
+                to: target,
+                relativeTo: boardContainer,
+                duration: fadeOutDuration,
+                timingFunction: .easeIn
+            )
+        }
+        clearLegalMoveIndicators()
+
+        // Detach state from the outgoing entities immediately so no incoming
+        // taps can interact with them while they animate away.
+        pieces.removeAll()
+        pieceInfo.removeAll()
+
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(fadeOutDuration * 1_000_000_000))
+
+            for entity in outgoing { entity.removeFromParent() }
+
+            // Reset highlighted squares back to their base colors.
+            let oldSelected = selectedSquare
+            let oldLastFrom = lastMoveFrom
+            let oldLastTo   = lastMoveTo
+            selectedSquare = nil
+            legalDestinations = []
+            lastMoveFrom = nil
+            lastMoveTo = nil
+            if let s = oldSelected { updateSquareColor(s) }
+            if let s = oldLastFrom { updateSquareColor(s) }
+            if let s = oldLastTo   { updateSquareColor(s) }
+
+            // Swap in the new puzzle.
+            self.puzzle = newPuzzle
+            if let position = Position(fen: newPuzzle.fen) {
+                self.board = Board(position: position)
+            } else {
+                self.board = Board()
+            }
+            self.solutionIndex = 0
+            self.opponentMoved = false
+            self.awaitingPromotion = false
+            self.solveState = .playing
+
+            // Re-orient the board container to match the new player color.
+            let yaw: Float = newPuzzle.playerIsWhite ? 0 : .pi
+            boardContainer.orientation = simd_quatf(angle: yaw, axis: SIMD3<Float>(0, 1, 0))
+
+            self.onSolveStateChanged(.playing)
+
+            // Bloom in the new pieces.
+            self.buildInitialPiecesAnimated(duration: bloomInDuration)
+
+            // Give the bloom a moment to settle, then play the opponent's move.
+            try? await Task.sleep(nanoseconds: UInt64((bloomInDuration + 0.35) * 1_000_000_000))
+            self.playOpponentFirstMove()
+        }
+    }
+
+    private func buildInitialPiecesAnimated(duration: TimeInterval) {
+        guard let position = Position(fen: puzzle.fen) else { return }
+
+        for piece in position.pieces {
+            let rawEntity = ChessPieceEntityFactory.loadPiece(kind: piece.kind, color: piece.color)
+
+            let pieceEntity = Entity()
+            pieceEntity.addChild(rawEntity)
+
+            let pitch = simd_quatf(angle: -.pi / 2, axis: SIMD3<Float>(1, 0, 0))
+            let pieceYaw: Float = (piece.color == .white) ? .pi : 0
+            let yaw = simd_quatf(angle: pieceYaw, axis: SIMD3<Float>(0, 1, 0))
+            rawEntity.orientation = yaw * pitch
+
+            let finalPos = Self.squarePosition(
+                file: piece.square.fileIndex,
+                rank: piece.square.rankIndex,
+                y: Self.pieceBaseY
+            )
+            pieceEntity.position = finalPos
+            pieceEntity.scale = SIMD3<Float>(repeating: 0.01)
+            boardContainer.addChild(pieceEntity)
+
+            var target = pieceEntity.transform
+            target.scale = SIMD3<Float>(repeating: 1.0)
+            pieceEntity.move(
+                to: target,
+                relativeTo: boardContainer,
+                duration: duration,
+                timingFunction: .easeOut
+            )
+
+            pieces[piece.square] = pieceEntity
+            pieceInfo[piece.square] = (piece.kind, piece.color)
+        }
+    }
+
     func reset() {
         // Dismiss any in-flight promotion picker
         if awaitingPromotion {
@@ -847,6 +1051,7 @@ private final class ARChessBoardScene {
             applyMove(from: from, to: to, promotion: promotion, duration: 0.35)
             setLastMove(from: from, to: to)
             solutionIndex += 1
+            onMoveResult(true)
 
             if solutionIndex >= puzzle.playerMoves.count {
                 // Puzzle complete
@@ -864,6 +1069,7 @@ private final class ARChessBoardScene {
         } else {
             SoundManager.shared.playFailure()
             onWrongMove()
+            onMoveResult(false)
             solveState = .failed
             onSolveStateChanged(.failed)
         }
