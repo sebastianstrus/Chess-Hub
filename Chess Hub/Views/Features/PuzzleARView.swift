@@ -178,7 +178,7 @@ struct PuzzleARView: View {
                         .foregroundColor(DS.Colors.danger)
                     Text("Study the position and try again")
                         .font(.system(size: 12))
-                        .foregroundColor(DS.Colors.textTertiary)
+                        .foregroundColor(DS.Colors.textPrimary)
                 }
             }
             Spacer()
@@ -483,6 +483,12 @@ struct ARBoardContainerView: UIViewRepresentable {
                 if !self.boardPlaced { self.boardPlaced = true }
                 try? await Task.sleep(nanoseconds: 800_000_000)
                 self.scene?.playOpponentFirstMove()
+
+                // Warm the template cache in the background so future
+                // puzzle transitions don't stall the main thread on USDZ
+                // decoding when a piece type wasn't in the current position.
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                ChessPieceEntityFactory.preloadAll()
             }
         }
 
@@ -1558,20 +1564,47 @@ private final class ARChessBoardScene {
 
 // MARK: - Piece Entity Factory
 private enum ChessPieceEntityFactory {
+    /// Cached template entities keyed by asset name. USDZ loads are slow
+    /// on the main thread — caching the template and returning cheap
+    /// clones lets subsequent puzzles swap in without stutter.
+    @MainActor private static var templateCache: [String: Entity] = [:]
+
     @MainActor
     static func loadPiece(kind: Piece.Kind, color: Piece.Color) -> Entity {
         let name = assetName(for: kind, color: color)
 
+        if let template = templateCache[name] {
+            return template.clone(recursive: true)
+        }
+
         do {
             let entity = try Entity.load(named: name)
             entity.scale *= SIMD3<Float>(repeating: 0.80)
-
-            return entity
+            templateCache[name] = entity
+            return entity.clone(recursive: true)
         } catch {
             print("❌ Failed to load 3D model: \(name) — error: \(error)")
             let fallbackMesh = MeshResource.generateBox(size: 0.02)
             let fallbackMat = SimpleMaterial(color: color == .white ? .white : .black, roughness: 0.5, isMetallic: false)
             return ModelEntity(mesh: fallbackMesh, materials: [fallbackMat])
+        }
+    }
+
+    /// Warm the cache for every piece variant. Safe to call multiple times
+    /// — subsequent calls are no-ops once each template has been loaded.
+    @MainActor
+    static func preloadAll() {
+        let colors: [Piece.Color] = [.white, .black]
+        let kinds: [Piece.Kind] = [.pawn, .rook, .knight, .bishop, .queen, .king]
+        for color in colors {
+            for kind in kinds {
+                let name = assetName(for: kind, color: color)
+                guard templateCache[name] == nil else { continue }
+                if let entity = try? Entity.load(named: name) {
+                    entity.scale *= SIMD3<Float>(repeating: 0.80)
+                    templateCache[name] = entity
+                }
+            }
         }
     }
 
