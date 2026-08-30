@@ -143,6 +143,7 @@ struct PuzzleSolverView: View {
                         .foregroundColor(DS.Colors.textSecondary)
                 }
             }
+            .frame(minHeight: 36)
             .padding(DS.Spacing.md)
             .background(DS.Colors.surfaceElevated)
             .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
@@ -191,6 +192,7 @@ struct PuzzleSolverView: View {
                     }
                 }
             }
+            .frame(minHeight: 36)
             .padding(DS.Spacing.md)
             .background(DS.Colors.success.opacity(0.1))
             .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
@@ -221,6 +223,7 @@ struct PuzzleSolverView: View {
                         .overlay(Circle().strokeBorder(DS.Colors.border, lineWidth: 1))
                 }
             }
+            .frame(minHeight: 36)
             .padding(DS.Spacing.md)
             .background(DS.Colors.danger.opacity(0.1))
             .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
@@ -379,19 +382,19 @@ struct PuzzleSolverView: View {
     }
 
     private func resetPuzzle() {
+        moveHistory = []
+        boardID = UUID()
         withAnimation(.easeInOut(duration: 0.3)) {
             solveState = .playing
-            moveHistory = []
-            boardID = UUID()
         }
     }
-    
+
     private func loadNextPuzzle(_ nextPuzzle: Puzzle) {
+        currentPuzzle = nextPuzzle
+        moveHistory = []
+        boardID = UUID()
         withAnimation(.easeInOut(duration: 0.3)) {
-            currentPuzzle = nextPuzzle
             solveState = .playing
-            moveHistory = []
-            boardID = UUID()
         }
     }
 }
