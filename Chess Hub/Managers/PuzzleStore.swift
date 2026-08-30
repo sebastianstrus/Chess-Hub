@@ -141,6 +141,11 @@ class PuzzleStore {
 
     /// Cached total counts per lichess theme key — computed once when puzzles load.
     private var themeCounts: [String: Int] = [:]
+
+    /// Cached solved counts per lichess theme key. Rebuilt when puzzles load
+    /// and updated incrementally on markSolved / resetProgress so the
+    /// statistics view doesn't re-scan every puzzle per category row.
+    private var solvedThemeCounts: [String: Int] = [:]
     
     // Rating filter
     var ratingFilter: RatingRange = .all
@@ -198,9 +203,7 @@ class PuzzleStore {
         if theme == .favorites {
             return favoriteIDs.intersection(solvedIDs).count
         }
-        return puzzles.reduce(0) { count, puzzle in
-            count + (puzzle.themes.contains(theme.lichessKey) && solvedIDs.contains(puzzle.id) ? 1 : 0)
-        }
+        return solvedThemeCounts[theme.lichessKey] ?? 0
     }
 
     var totalPuzzles: Int { puzzles.count }
@@ -244,8 +247,13 @@ class PuzzleStore {
     // MARK: - Mutations
 
     func markSolved(_ id: String) {
-        solvedIDs.insert(id)
-        
+        let (inserted, _) = solvedIDs.insert(id)
+        if inserted, let puzzle = puzzles.first(where: { $0.id == id }) {
+            for theme in puzzle.themes {
+                solvedThemeCounts[theme, default: 0] += 1
+            }
+        }
+
         // Remove if already in list (to avoid duplicates)
         recentlySolvedIDs.removeAll { $0 == id }
         // Add to beginning of list
@@ -311,6 +319,7 @@ class PuzzleStore {
 
     func resetProgress() {
         solvedIDs.removeAll()
+        solvedThemeCounts.removeAll()
         recentlySolvedIDs.removeAll()
         moveAttempts.removeAll()
         allTimeCorrectMoves = 0
@@ -395,17 +404,24 @@ class PuzzleStore {
             isLoading = false
             return
         }
+        let solvedSnapshot = solvedIDs
         DispatchQueue.global(qos: .userInitiated).async {
             let decoded = (try? JSONDecoder().decode([Puzzle].self, from: data)) ?? []
             var counts: [String: Int] = [:]
+            var solvedCounts: [String: Int] = [:]
             for puzzle in decoded {
+                let isSolved = solvedSnapshot.contains(puzzle.id)
                 for theme in puzzle.themes {
                     counts[theme, default: 0] += 1
+                    if isSolved {
+                        solvedCounts[theme, default: 0] += 1
+                    }
                 }
             }
             DispatchQueue.main.async {
                 self.puzzles = decoded
                 self.themeCounts = counts
+                self.solvedThemeCounts = solvedCounts
                 self.isLoading = false
                 self.refreshDailyPuzzleIfNeeded()
             }
