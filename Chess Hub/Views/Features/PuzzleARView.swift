@@ -1129,6 +1129,15 @@ private final class ARChessBoardScene {
     private func animateMove(from: Square, to: Square, promotion: Piece.Kind?, duration: TimeInterval) {
         guard let piece = pieces[from], let info = pieceInfo[from] else { return }
 
+        // Detect en passant BEFORE clearing the destination. A pawn moving
+        // diagonally with nothing on the target square is en passant; a
+        // pawn moving diagonally onto a piece is a normal capture. Checking
+        // this after the destination has been cleared would misidentify
+        // every diagonal pawn capture as en passant.
+        let isEnPassant = info.kind == .pawn
+            && from.fileIndex != to.fileIndex
+            && pieces[to] == nil
+
         // Capture on the destination
         if let captured = pieces[to] {
             captured.removeFromParent()
@@ -1162,9 +1171,7 @@ private final class ARChessBoardScene {
         }
 
         // En passant — remove the pawn on the same rank as the mover, file of destination
-        if info.kind == .pawn
-            && from.fileIndex != to.fileIndex
-            && pieces[to] == nil {
+        if isEnPassant {
             let capturedSquare = Square.from(fileIndex: to.fileIndex, rankIndex: from.rankIndex)
             if let captured = pieces[capturedSquare] {
                 captured.removeFromParent()
