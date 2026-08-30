@@ -216,7 +216,7 @@ struct WidgetChessBoard: View {
                         Image(name)
                             .resizable()
                             .scaledToFit()
-                            .frame(width: sq * 0.88, height: sq * 0.88)
+                            .frame(width: sq, height: sq)
                             .position(x: CGFloat(col) * sq + sq / 2,
                                       y: CGFloat(row) * sq + sq / 2)
                     }
