@@ -175,4 +175,25 @@ struct SurfaceModifier: ViewModifier {
 extension View {
     func goldBorder() -> some View { modifier(GoldBorderModifier()) }
     func surfaceStyle(cornerRadius: CGFloat = DS.Radius.lg) -> some View { modifier(SurfaceModifier(cornerRadius: cornerRadius)) }
+    func disableSwipeBack() -> some View { background(SwipeBackDisabler()) }
+}
+
+// MARK: - Swipe Back Disabler
+
+struct SwipeBackDisabler: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController {
+        SwipeBackDisablerController()
+    }
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+}
+
+private final class SwipeBackDisablerController: UIViewController {
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        navigationController?.interactivePopGestureRecognizer?.isEnabled = false
+    }
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        navigationController?.interactivePopGestureRecognizer?.isEnabled = true
+    }
 }

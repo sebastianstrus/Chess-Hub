@@ -365,6 +365,7 @@ struct PuzzleRushView: View {
                     .allowsHitTesting(false)
             }
         }
+        .disableSwipeBack()
     }
     
     private var statsHeader: some View {
