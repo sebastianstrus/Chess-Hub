@@ -465,7 +465,7 @@ struct LiveChessBoardView: View {
         Image(name)
             .resizable()
             .scaledToFit()
-            .frame(width: sqSize * 0.88, height: sqSize * 0.88)
+            .frame(width: sqSize, height: sqSize)
             .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 1)
     }
 
