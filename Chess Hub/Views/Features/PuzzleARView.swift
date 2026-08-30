@@ -8,6 +8,7 @@ import ChessKit
 struct PuzzleARView: View {
     let puzzle: Puzzle
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var appState: AppState
 
     @State private var boardPlaced = false
     @State private var surfaceDetected = false
@@ -26,6 +27,7 @@ struct PuzzleARView: View {
         ZStack {
             ARBoardContainerView(
                 puzzle: puzzle,
+                boardTheme: appState.boardTheme,
                 controller: controller,
                 boardPlaced: $boardPlaced,
                 surfaceDetected: $surfaceDetected,
@@ -236,6 +238,7 @@ final class ARPuzzleController {
 
 struct ARBoardContainerView: UIViewRepresentable {
     let puzzle: Puzzle
+    let boardTheme: DS.BoardTheme
     let controller: ARPuzzleController
     @Binding var boardPlaced: Bool
     @Binding var surfaceDetected: Bool
@@ -248,6 +251,7 @@ struct ARBoardContainerView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator {
         let coord = Coordinator(
             puzzle: puzzle,
+            boardTheme: boardTheme,
             boardPlaced: $boardPlaced,
             surfaceDetected: $surfaceDetected,
             onWrongMove: onWrongMove,
@@ -293,6 +297,7 @@ struct ARBoardContainerView: UIViewRepresentable {
     // MARK: - Coordinator
     final class Coordinator: NSObject, ARSessionDelegate {
         private let puzzle: Puzzle
+        private let boardTheme: DS.BoardTheme
         @Binding private var boardPlaced: Bool
         @Binding private var surfaceDetected: Bool
 
@@ -306,6 +311,7 @@ struct ARBoardContainerView: UIViewRepresentable {
         private let onSolveStateChanged: (PuzzleARView.SolveState) -> Void
 
         init(puzzle: Puzzle,
+             boardTheme: DS.BoardTheme,
              boardPlaced: Binding<Bool>,
              surfaceDetected: Binding<Bool>,
              onWrongMove: @escaping () -> Void,
@@ -313,6 +319,7 @@ struct ARBoardContainerView: UIViewRepresentable {
              onPromotionResolved: @escaping () -> Void,
              onSolveStateChanged: @escaping (PuzzleARView.SolveState) -> Void) {
             self.puzzle = puzzle
+            self.boardTheme = boardTheme
             self._boardPlaced = boardPlaced
             self._surfaceDetected = surfaceDetected
             self.onWrongMove = onWrongMove
@@ -378,6 +385,7 @@ struct ARBoardContainerView: UIViewRepresentable {
 
             let scene = ARChessBoardScene(
                 puzzle: puzzle,
+                boardTheme: boardTheme,
                 onWrongMove: onWrongMove,
                 onPromotionRequired: onPromotionRequired,
                 onPromotionResolved: onPromotionResolved,
@@ -455,8 +463,8 @@ private final class ARChessBoardScene {
     private static let borderPadding: Float = 0.030
 
     // Palette
-    private static let lightSquareColor   = UIColor(red: 0.94,  green: 0.85,  blue: 0.71,  alpha: 1.0)
-    private static let darkSquareColor    = UIColor(red: 0.71,  green: 0.53,  blue: 0.39,  alpha: 1.0)
+    private let lightSquareColor: UIColor
+    private let darkSquareColor: UIColor
     private static let lightSelectedColor = UIColor(red: 0.965, green: 0.965, blue: 0.412, alpha: 1.0)
     private static let darkSelectedColor  = UIColor(red: 0.733, green: 0.800, blue: 0.267, alpha: 1.0)
     private static let lightLastMoveColor = UIColor(red: 0.804, green: 0.820, blue: 0.431, alpha: 1.0)
@@ -464,11 +472,14 @@ private final class ARChessBoardScene {
     private static let indicatorColor     = UIColor(red: 0.87,  green: 0.72,  blue: 0.30,  alpha: 0.9)
 
     init(puzzle: Puzzle,
+         boardTheme: DS.BoardTheme,
          onWrongMove: @escaping () -> Void,
          onPromotionRequired: @escaping (Square, Square) -> Void,
          onPromotionResolved: @escaping () -> Void,
          onSolveStateChanged: @escaping (PuzzleARView.SolveState) -> Void) {
         self.puzzle = puzzle
+        self.lightSquareColor = UIColor(boardTheme.lightSquare)
+        self.darkSquareColor = UIColor(boardTheme.darkSquare)
         self.onWrongMove = onWrongMove
         self.onPromotionRequired = onPromotionRequired
         self.onPromotionResolved = onPromotionResolved
@@ -513,7 +524,7 @@ private final class ARChessBoardScene {
         for rank in 0..<8 {
             for file in 0..<8 {
                 let isLight = (rank + file).isMultiple(of: 2)
-                let color = isLight ? Self.lightSquareColor : Self.darkSquareColor
+                let color = isLight ? lightSquareColor : darkSquareColor
                 let material = SimpleMaterial(color: color, roughness: 0.5, isMetallic: false)
                 let square = ModelEntity(mesh: squareMesh, materials: [material])
                 square.position = Self.squarePosition(
@@ -1014,7 +1025,7 @@ private final class ARChessBoardScene {
         } else if square == lastMoveFrom || square == lastMoveTo {
             color = isLight ? Self.lightLastMoveColor : Self.darkLastMoveColor
         } else {
-            color = isLight ? Self.lightSquareColor : Self.darkSquareColor
+            color = isLight ? lightSquareColor : darkSquareColor
         }
         entity.model?.materials = [SimpleMaterial(color: color, roughness: 0.5, isMetallic: false)]
     }
