@@ -484,11 +484,11 @@ struct ARBoardContainerView: UIViewRepresentable {
                 try? await Task.sleep(nanoseconds: 800_000_000)
                 self.scene?.playOpponentFirstMove()
 
-                // Warm the template cache in the background so future
-                // puzzle transitions don't stall the main thread on USDZ
-                // decoding when a piece type wasn't in the current position.
+                // Warm the template cache for any piece variants that
+                // weren't in the initial position. Runs after placement
+                // so it can't stall the "Tap to place" tap.
                 try? await Task.sleep(nanoseconds: 300_000_000)
-                ChessPieceEntityFactory.preloadAll()
+                await ChessPieceEntityFactory.preloadAll()
             }
         }
 
@@ -1570,47 +1570,60 @@ private final class ARChessBoardScene {
 }
 
 // MARK: - Piece Entity Factory
-private enum ChessPieceEntityFactory {
-    /// Cached template entities keyed by asset name. USDZ loads are slow
-    /// on the main thread — caching the template and returning cheap
-    /// clones lets subsequent puzzles swap in without stutter.
+enum ChessPieceEntityFactory {
+    /// Cached USDZ templates keyed by asset name. Templates are kept
+    /// pristine — no scale, orientation, or position ever gets applied
+    /// to them. Each `loadPiece` call returns a fresh clone that the
+    /// caller can freely modify.
     @MainActor private static var templateCache: [String: Entity] = [:]
 
     @MainActor
     static func loadPiece(kind: Piece.Kind, color: Piece.Color) -> Entity {
         let name = assetName(for: kind, color: color)
 
-        if let template = templateCache[name] {
-            return template.clone(recursive: true)
-        }
-
-        do {
-            let entity = try Entity.load(named: name)
-            entity.scale *= SIMD3<Float>(repeating: 0.80)
-            templateCache[name] = entity
-            return entity.clone(recursive: true)
-        } catch {
-            print("❌ Failed to load 3D model: \(name) — error: \(error)")
+        let template: Entity
+        if let cached = templateCache[name] {
+            template = cached
+        } else if let loaded = try? Entity.load(named: name) {
+            templateCache[name] = loaded
+            template = loaded
+        } else {
+            print("❌ Failed to load 3D model: \(name)")
             let fallbackMesh = MeshResource.generateBox(size: 0.02)
             let fallbackMat = SimpleMaterial(color: color == .white ? .white : .black, roughness: 0.5, isMetallic: false)
             return ModelEntity(mesh: fallbackMesh, materials: [fallbackMat])
         }
+
+        let clone = template.clone(recursive: true)
+        // Force the clone's root transform to a known baseline so that
+        // callers setting `.orientation` get a predictable result. Any
+        // baked-in USDZ root rotation would otherwise be preserved by
+        // `clone` and could interfere — this was the source of a bug
+        // where black pieces appeared to face the wrong way.
+        clone.transform = Transform(
+            scale: SIMD3<Float>(repeating: 0.80),
+            rotation: simd_quatf(angle: 0, axis: SIMD3<Float>(0, 1, 0)),
+            translation: .zero
+        )
+        return clone
     }
 
-    /// Warm the cache for every piece variant. Safe to call multiple times
-    /// — subsequent calls are no-ops once each template has been loaded.
+    /// Load every piece variant into the cache. Runs on the main actor
+    /// (RealityKit requires this) but yields between loads so it doesn't
+    /// block the UI during app launch or splash. Safe to call multiple
+    /// times — already-cached templates are skipped.
     @MainActor
-    static func preloadAll() {
+    static func preloadAll() async {
         let colors: [Piece.Color] = [.white, .black]
         let kinds: [Piece.Kind] = [.pawn, .rook, .knight, .bishop, .queen, .king]
         for color in colors {
             for kind in kinds {
                 let name = assetName(for: kind, color: color)
-                guard templateCache[name] == nil else { continue }
+                if templateCache[name] != nil { continue }
                 if let entity = try? Entity.load(named: name) {
-                    entity.scale *= SIMD3<Float>(repeating: 0.80)
                     templateCache[name] = entity
                 }
+                try? await Task.sleep(nanoseconds: 20_000_000)
             }
         }
     }

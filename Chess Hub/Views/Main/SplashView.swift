@@ -1,4 +1,5 @@
 import SwiftUI
+import RealityKit
 
 struct SplashView: View {
     @EnvironmentObject var appState: AppState
@@ -109,6 +110,11 @@ struct SplashView: View {
         }
         .opacity(bgOpacity)
         .onAppear { runAnimation() }
+        .task {
+            // Warm the AR piece cache during the splash so the first
+            // Puzzle → AR open doesn't stall while decoding USDZ files.
+            await ChessPieceEntityFactory.preloadAll()
+        }
     }
 
     private func runAnimation() {
