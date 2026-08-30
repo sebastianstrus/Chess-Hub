@@ -164,6 +164,16 @@ class AppState: ObservableObject {
         if dailyReminderEnabled {
             NotificationManager.shared.requestPermissionAndSchedule(at: dailyReminderTime) { _, _ in }
         }
+
+        // Route the "Open Daily Puzzle" App Intent (Siri / Shortcuts) through
+        // the same presentation path used by the widget deep link.
+        NotificationCenter.default.addObserver(
+            forName: .openDailyPuzzleIntent,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.showDailyPuzzle = true
+        }
     }
 }
 
