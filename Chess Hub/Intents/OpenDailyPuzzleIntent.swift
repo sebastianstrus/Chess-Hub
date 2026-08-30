@@ -27,23 +27,15 @@ struct OpenDailyPuzzleIntent: AppIntent {
 // MARK: - App Shortcuts
 
 struct ChessHubAppShortcuts: AppShortcutsProvider {
+    /// Source (English) phrases. Translations live in `AppShortcuts.xcstrings`
+    /// so Siri recognizes the shortcut in every language the app supports.
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: OpenDailyPuzzleIntent(),
             phrases: [
-                // English
-                "\(.applicationName) Daily Puzzle",
-                "\(.applicationName) puzzle",
-                "Daily Puzzle in \(.applicationName)",
                 "Open Daily Puzzle in \(.applicationName)",
-                "Open today's puzzle in \(.applicationName)",
-                "Show Daily Puzzle in \(.applicationName)",
-                "Start Daily Puzzle in \(.applicationName)",
-                // Polish
-                "\(.applicationName) zagadka dnia",
-                "Zagadka dnia w \(.applicationName)",
-                "Otwórz zagadkę dnia w \(.applicationName)",
-                "Pokaż zagadkę dnia w \(.applicationName)"
+                "Daily Puzzle in \(.applicationName)",
+                "\(.applicationName) Daily Puzzle"
             ],
             shortTitle: "Open Daily Puzzle",
             systemImageName: "puzzlepiece.fill"
