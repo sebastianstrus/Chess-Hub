@@ -165,7 +165,6 @@ struct DailyPuzzleWidgetEntryView: View {
                     isSolved: entry.isSolved
                 )
                 .aspectRatio(1, contentMode: .fit)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(entry.isSolved ? 3 : 0)
                 .overlay {
                     if entry.isSolved {
@@ -180,6 +179,7 @@ struct DailyPuzzleWidgetEntryView: View {
                             )
                     }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 // Fall back to a plain deep-link if no interactive data yet.
                 emptyState
@@ -327,6 +327,9 @@ struct InteractiveWidgetChessBoard: View {
                             lastFrom: lastFrom,
                             lastTo: lastTo
                         )
+                        let labelColor: Color = isLight ? theme.darkSquare : theme.lightSquare
+                        let fileChar = String(sq.prefix(1))
+                        let rankChar = String(sq.suffix(1))
                         Button(intent: TapSquareIntent(square: sq)) {
                             ZStack {
                                 Rectangle().fill(color)
@@ -337,12 +340,27 @@ struct InteractiveWidgetChessBoard: View {
                                         .scaledToFit()
                                         .padding(1)
                                 }
+                                if col == 0 {
+                                    Text(rankChar)
+                                        .font(.system(size: 8, weight: .bold))
+                                        .foregroundStyle(labelColor)
+                                        .padding(.leading, 2)
+                                        .padding(.top, 1)
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                                }
+                                if row == 7 {
+                                    Text(fileChar)
+                                        .font(.system(size: 8, weight: .bold))
+                                        .foregroundStyle(labelColor)
+                                        .padding(.trailing, 2)
+                                        .padding(.bottom, 1)
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                                }
                             }
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .disabled(isSolved)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
