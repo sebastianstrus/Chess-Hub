@@ -155,8 +155,8 @@ class PuzzleStore {
 
     // MARK: Init
     init() {
-        load()
         loadProgress()
+        load()
     }
 
     // MARK: - Queries
