@@ -102,6 +102,10 @@ enum WidgetBoardTheme: String {
 
 struct DailyPuzzleWidgetEntryView: View {
     @Environment(\.widgetFamily) private var family
+    // Content margins are disabled at the configuration level so the large
+    // interactive board can go edge-to-edge; we reapply the system default
+    // for the small/medium layouts here to keep them visually unchanged.
+    @Environment(\.widgetContentMargins) private var contentMargins
     var entry: Provider.Entry
 
     var body: some View {
@@ -109,6 +113,7 @@ struct DailyPuzzleWidgetEntryView: View {
             switch family {
             case .systemSmall:
                 smallLayout
+                    .padding(contentMargins)
                     .widgetURL(SharedStorage.dailyPuzzleDeepLink)
             case .systemLarge:
                 // The large widget is fully interactive — no widgetURL so
@@ -117,6 +122,7 @@ struct DailyPuzzleWidgetEntryView: View {
                 largeLayout
             default:
                 mediumLayout
+                    .padding(contentMargins)
                     .widgetURL(SharedStorage.dailyPuzzleDeepLink)
             }
         }
@@ -152,38 +158,70 @@ struct DailyPuzzleWidgetEntryView: View {
 
     // MARK: Large (interactive)
     //
-    // Same shape as the small layout — a full-bleed board — but each square
-    // is a tappable `Button` wired to `TapSquareIntent`, so the user can
-    // solve the daily puzzle without opening the app.
+    // Full-bleed board — the widget's default content margins are disabled
+    // so the board can extend to the edges. A header row above shows whose
+    // turn it is and how many moves the user needs to find, mirroring
+    // `PuzzleSolverView`'s status banner.
     private var largeLayout: some View {
         Group {
             if let snapshot = entry.snapshot, snapshot.moves != nil {
-                InteractiveWidgetChessBoard(
-                    snapshot: snapshot,
-                    progress: entry.progress,
-                    theme: entry.theme,
-                    isSolved: entry.isSolved
-                )
-                .aspectRatio(1, contentMode: .fit)
-                .padding(entry.isSolved ? 3 : 0)
-                .overlay {
-                    if entry.isSolved {
-                        RoundedRectangle(cornerRadius: 4)
-                            .strokeBorder(
-                                LinearGradient(
-                                    colors: [Color.green, Color.green.opacity(0.55)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 2
-                            )
+                VStack(spacing: 2) {
+                    largeHeader(for: snapshot)
+                        .padding(.horizontal, contentMargins.leading)
+                        .padding(.top, 4)
+                    InteractiveWidgetChessBoard(
+                        snapshot: snapshot,
+                        progress: entry.progress,
+                        theme: entry.theme,
+                        isSolved: entry.isSolved
+                    )
+                    .aspectRatio(1, contentMode: .fit)
+                    .padding(entry.isSolved ? 3 : 0)
+                    .overlay {
+                        if entry.isSolved {
+                            RoundedRectangle(cornerRadius: 4)
+                                .strokeBorder(
+                                    LinearGradient(
+                                        colors: [Color.green, Color.green.opacity(0.55)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    ),
+                                    lineWidth: 2
+                                )
+                        }
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 12)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 // Fall back to a plain deep-link if no interactive data yet.
                 emptyState
+                    .padding(contentMargins)
                     .widgetURL(SharedStorage.dailyPuzzleDeepLink)
+            }
+        }
+    }
+
+    private func largeHeader(for snapshot: DailyPuzzleSnapshot) -> some View {
+        let playerMovesCount = (snapshot.moves?.count ?? 0) / 2
+        return HStack(spacing: 8) {
+            Image(systemName: snapshot.playerIsWhite ? "circle.fill" : "circle")
+                .font(.system(size: 14))
+                .foregroundStyle(snapshot.playerIsWhite ? Color.white : Color.white.opacity(0.5))
+            Text(snapshot.playerIsWhite
+                 ? String(localized: "White to move")
+                 : String(localized: "Black to move"))
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.white)
+            Spacer()
+            HStack(spacing: 4) {
+                Image(systemName: "arrow.right.circle.fill")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Color.widgetGold)
+                Text("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.7))
             }
         }
     }
@@ -511,6 +549,7 @@ struct DailyPuzzleWidget: Widget {
         .configurationDisplayName(Text("Daily Puzzle"))
         .description(Text("Solve today's chess puzzle. Tap to open."))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .contentMarginsDisabled()
     }
 }
 
