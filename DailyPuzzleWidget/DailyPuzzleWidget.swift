@@ -330,37 +330,47 @@ struct InteractiveWidgetChessBoard: View {
                         let labelColor: Color = isLight ? theme.darkSquare : theme.lightSquare
                         let fileChar = String(sq.prefix(1))
                         let rankChar = String(sq.suffix(1))
-                        Button(intent: TapSquareIntent(square: sq)) {
-                            ZStack {
-                                Rectangle().fill(color)
-                                if let piece = pieces[sq],
-                                   let name = assetName(for: piece) {
-                                    Image(name)
-                                        .resizable()
-                                        .scaledToFit()
-                                        .padding(1)
-                                }
-                                if col == 0 {
-                                    Text(rankChar)
-                                        .font(.system(size: 8, weight: .bold))
-                                        .foregroundStyle(labelColor)
-                                        .padding(.leading, 2)
-                                        .padding(.top, 1)
-                                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                                }
-                                if row == 7 {
-                                    Text(fileChar)
-                                        .font(.system(size: 8, weight: .bold))
-                                        .foregroundStyle(labelColor)
-                                        .padding(.trailing, 2)
-                                        .padding(.bottom, 1)
-                                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                                }
+                        let squareContent = ZStack {
+                            Rectangle().fill(color)
+                            if let piece = pieces[sq],
+                               let name = assetName(for: piece) {
+                                Image(name)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .padding(1)
                             }
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .contentShape(Rectangle())
+                            if col == 0 {
+                                Text(rankChar)
+                                    .font(.system(size: 8, weight: .bold))
+                                    .foregroundStyle(labelColor)
+                                    .padding(.leading, 2)
+                                    .padding(.top, 1)
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                            }
+                            if row == 7 {
+                                Text(fileChar)
+                                    .font(.system(size: 8, weight: .bold))
+                                    .foregroundStyle(labelColor)
+                                    .padding(.trailing, 2)
+                                    .padding(.bottom, 1)
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                            }
                         }
-                        .buttonStyle(.plain)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Rectangle())
+
+                        if isSolved {
+                            // Once solved, any square tap opens the daily puzzle
+                            // in the app, matching the small/medium widgets.
+                            Link(destination: SharedStorage.dailyPuzzleDeepLink) {
+                                squareContent
+                            }
+                        } else {
+                            Button(intent: TapSquareIntent(square: sq)) {
+                                squareContent
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
