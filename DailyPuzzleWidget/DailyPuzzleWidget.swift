@@ -349,6 +349,11 @@ struct InteractiveWidgetChessBoard: View {
         let selected = progress?.selectedSquare
         let lastFrom = progress?.lastMoveFrom
         let lastTo = progress?.lastMoveTo
+        let legalDestinations: Set<String> = {
+            guard let selected, !isSolved else { return [] }
+            return Set(WidgetPuzzleEngine.legalDestinations(from: selected, in: displayFEN))
+        }()
+        let checkSquare = WidgetPuzzleEngine.kingInCheckSquare(in: displayFEN)
 
         VStack(spacing: 0) {
             ForEach(0..<8, id: \.self) { row in
@@ -368,8 +373,30 @@ struct InteractiveWidgetChessBoard: View {
                         let labelColor: Color = isLight ? theme.darkSquare : theme.lightSquare
                         let fileChar = String(sq.prefix(1))
                         let rankChar = String(sq.suffix(1))
+                        let isCheckSquare = (sq == checkSquare)
+                        let isLegalDest = legalDestinations.contains(sq)
+                        let isCapture = isLegalDest && pieces[sq] != nil
                         let squareContent = ZStack {
                             Rectangle().fill(color)
+
+                            // Red radial glow for the king in check. Kept
+                            // inside the square (rather than an absolute
+                            // overlay) so hit-testing on the button below
+                            // is never affected.
+                            if isCheckSquare {
+                                RadialGradient(
+                                    colors: [
+                                        Color.red.opacity(0.85),
+                                        Color.red.opacity(0.55),
+                                        Color.red.opacity(0.0)
+                                    ],
+                                    center: .center,
+                                    startRadius: 0,
+                                    endRadius: 30
+                                )
+                                .blendMode(.multiply)
+                            }
+
                             if let piece = pieces[sq],
                                let name = assetName(for: piece) {
                                 Image(name)
@@ -377,6 +404,31 @@ struct InteractiveWidgetChessBoard: View {
                                     .scaledToFit()
                                     .padding(1)
                             }
+
+                            // Legal-move indicator (dot for empty squares,
+                            // ring for captures) — mirrors the marker style
+                            // used in the main app's `LiveChessBoardView`.
+                            if isLegalDest {
+                                GeometryReader { g in
+                                    let s = min(g.size.width, g.size.height)
+                                    if isCapture {
+                                        Circle()
+                                            .strokeBorder(Color.widgetGold.opacity(0.75),
+                                                          lineWidth: s * 0.10)
+                                            .frame(width: s * 0.92, height: s * 0.92)
+                                            .position(x: g.size.width / 2,
+                                                      y: g.size.height / 2)
+                                    } else {
+                                        Circle()
+                                            .fill(Color.widgetGold.opacity(0.55))
+                                            .frame(width: s * 0.30, height: s * 0.30)
+                                            .position(x: g.size.width / 2,
+                                                      y: g.size.height / 2)
+                                    }
+                                }
+                                .allowsHitTesting(false)
+                            }
+
                             if col == 0 {
                                 Text(rankChar)
                                     .font(.system(size: 8, weight: .bold))

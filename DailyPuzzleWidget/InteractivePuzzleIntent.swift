@@ -1,4 +1,5 @@
 import AppIntents
+import ChessKit
 import Foundation
 import WidgetKit
 
@@ -27,10 +28,9 @@ struct TapSquareIntent: AppIntent {
 
 // MARK: - Puzzle Engine
 //
-// Applies UCI moves to a FEN string and drives the interactive widget's
-// tap state machine. Move validation is done by comparing against the
-// puzzle's expected next move — the engine never generates legal moves,
-// which keeps it small and dependency-free.
+// Drives the interactive widget's tap state machine and defers all chess
+// rules (legal moves, castling, en passant, promotion, check) to ChessKit
+// so the widget matches the app's `LiveChessBoardView` behavior exactly.
 
 enum WidgetPuzzleEngine {
 
@@ -165,85 +165,63 @@ enum WidgetPuzzleEngine {
         return pieces
     }
 
-    /// Applies a UCI move to a FEN string, handling castling, en passant and
-    /// promotion. Assumes the move is legal — callers vet legality upstream.
+    /// Applies a UCI move to a FEN string using ChessKit so castling rights
+    /// and en passant target squares are preserved in the resulting FEN.
     static func apply(uci: String, to fen: String) -> String {
-        guard uci.count >= 4 else { return fen }
-        let from = String(uci.prefix(2))
-        let to = String(uci.dropFirst(2).prefix(2))
+        guard uci.count >= 4,
+              let position = Position(fen: fen) else { return fen }
+
+        let fromStr = String(uci.prefix(2))
+        let toStr = String(uci.dropFirst(2).prefix(2))
         let promoChar: Character? = uci.count >= 5 ? uci.last : nil
 
-        var pieces = parsePlacement(fen)
-        guard let piece = pieces[from] else { return fen }
-        pieces[from] = nil
+        var board = Board(position: position)
+        let from = Square(fromStr)
+        let to = Square(toStr)
+        guard let move = board.move(pieceAt: from, to: to) else { return fen }
 
-        // Castling (king moves 2 files): also move the rook.
-        if piece.lowercased() == "k",
-           let fromFile = from.first, let toFile = to.first {
-            let diff = abs(Int(toFile.asciiValue ?? 0) - Int(fromFile.asciiValue ?? 0))
-            if diff == 2, let rank = from.last {
-                let rookFrom: String
-                let rookTo: String
-                if toFile == "g" {
-                    rookFrom = "h\(rank)"; rookTo = "f\(rank)"
-                } else {
-                    rookFrom = "a\(rank)"; rookTo = "d\(rank)"
-                }
-                if let rook = pieces[rookFrom] {
-                    pieces[rookFrom] = nil
-                    pieces[rookTo] = rook
-                }
-            }
+        if let promoChar, let kind = promotionKind(from: promoChar),
+           case .promotion = board.state {
+            board.completePromotion(of: move, to: kind)
         }
-
-        // En passant capture: pawn moves diagonally into an empty square.
-        if piece.lowercased() == "p",
-           let fromFile = from.first, let toFile = to.first,
-           fromFile != toFile, pieces[to] == nil,
-           let fromRank = from.last {
-            let capturedSquare = "\(toFile)\(fromRank)"
-            pieces[capturedSquare] = nil
-        }
-
-        // Place piece (promoting if needed).
-        if let promoChar {
-            let promoted: Character = piece.isUppercase
-                ? Character(String(promoChar).uppercased())
-                : Character(String(promoChar).lowercased())
-            pieces[to] = promoted
-        } else {
-            pieces[to] = piece
-        }
-
-        return serialize(placement: pieces, fromFEN: fen)
+        return board.position.fen
     }
 
-    private static func serialize(placement: [String: Character], fromFEN fen: String) -> String {
-        let files: [Character] = ["a","b","c","d","e","f","g","h"]
-        var rows: [String] = []
-        for rank in stride(from: 8, through: 1, by: -1) {
-            var row = ""
-            var empty = 0
-            for fileIdx in 0..<8 {
-                let sq = "\(files[fileIdx])\(rank)"
-                if let p = placement[sq] {
-                    if empty > 0 { row += "\(empty)"; empty = 0 }
-                    row.append(p)
-                } else {
-                    empty += 1
-                }
-            }
-            if empty > 0 { row += "\(empty)" }
-            rows.append(row)
-        }
-        let placementStr = rows.joined(separator: "/")
+    // MARK: Legal moves & check detection
 
-        // Toggle side-to-move; leave the remaining fields as sensible defaults
-        // since the widget doesn't rely on castling rights / halfmove counters.
-        let parts = fen.split(separator: " ")
-        let originalSide = parts.count > 1 ? String(parts[1]) : "w"
-        let newSide = originalSide == "w" ? "b" : "w"
-        return "\(placementStr) \(newSide) - - 0 1"
+    /// Legal destination squares (algebraic) for the piece at `square`,
+    /// computed with full chess rules (castling, en passant, pinned pieces).
+    static func legalDestinations(from square: String, in fen: String) -> [String] {
+        guard let position = Position(fen: fen) else { return [] }
+        let board = Board(position: position)
+        let from = Square(square)
+        return board.legalMoves(forPieceAt: from).map(\.notation)
+    }
+
+    /// The square of the king currently in check (or checkmate), or nil
+    /// if no king is in check.
+    static func kingInCheckSquare(in fen: String) -> String? {
+        guard let position = Position(fen: fen) else { return nil }
+        let board = Board(position: position)
+        let color: Piece.Color
+        switch board.state {
+        case .check(let c): color = c
+        case .checkmate(let c): color = c
+        default: return nil
+        }
+        return board.position.pieces
+            .first { $0.kind == .king && $0.color == color }?
+            .square.notation
+    }
+
+    private static func promotionKind(from char: Character) -> Piece.Kind? {
+        switch Character(String(char).lowercased()) {
+        case "q": return .queen
+        case "r": return .rook
+        case "b": return .bishop
+        case "n": return .knight
+        default:  return nil
+        }
     }
 
     private static func pieceColor(_ ch: Character) -> Character {

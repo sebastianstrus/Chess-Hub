@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7D0B9EAC3046FCF10029FE8C /* ChessKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7D0B9EAB3046FCF10029FE8C /* ChessKit */; };
 		7D20B7602F66FD50001FAC4E /* ChessKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7D20B75F2F66FD50001FAC4E /* ChessKit */; };
 		7D9D4B4430234328009452BA /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D9D4B4330234328009452BA /* WidgetKit.framework */; };
 		7D9D4B4630234328009452BA /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D9D4B4530234328009452BA /* SwiftUI.framework */; };
@@ -87,6 +88,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7D9D4B4630234328009452BA /* SwiftUI.framework in Frameworks */,
+				7D0B9EAC3046FCF10029FE8C /* ChessKit in Frameworks */,
 				7D9D4B4430234328009452BA /* WidgetKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -151,6 +153,7 @@
 			);
 			name = DailyPuzzleWidgetExtension;
 			packageProductDependencies = (
+				7D0B9EAB3046FCF10029FE8C /* ChessKit */,
 			);
 			productName = DailyPuzzleWidgetExtension;
 			productReference = 7D9D4B4130234327009452BA /* DailyPuzzleWidgetExtension.appex */;
@@ -565,6 +568,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		7D0B9EAB3046FCF10029FE8C /* ChessKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7D20B75E2F66FD50001FAC4E /* XCRemoteSwiftPackageReference "chesskit-swift" */;
+			productName = ChessKit;
+		};
 		7D20B75F2F66FD50001FAC4E /* ChessKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 7D20B75E2F66FD50001FAC4E /* XCRemoteSwiftPackageReference "chesskit-swift" */;
