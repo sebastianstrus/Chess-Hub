@@ -1,0 +1,26 @@
+[
+  {
+    "id": "6LOOB",
+    "fen": "3r4/pk1P4/8/6r1/2R5/7K/8/3R4 b - - 2 42",
+    "moves": [
+      "g5g7",
+      "d1b1",
+      "b7a8",
+      "c4c8",
+      "d8c8",
+      "d7c8q"
+    ],
+    "rating": 1353,
+    "popularity": 96,
+    "themes": [
+      "advancedPawn",
+      "endgame",
+      "long",
+      "mate",
+      "mateIn3",
+      "promotion",
+      "rookEndgame"
+    ],
+    "gameUrl": "https://lichess.org/zMTTr57o/black#84"
+  }
+]

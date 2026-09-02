@@ -127,6 +127,10 @@ struct WidgetPuzzleProgress: Codable, Equatable {
     var lastMoveFrom: String?
     var lastMoveTo: String?
     var solved: Bool
+    /// When set, the user has attempted a pawn-promotion move and the widget
+    /// is waiting on a `PromoteIntent` to specify which piece to promote to.
+    var pendingPromotionFrom: String? = nil
+    var pendingPromotionTo: String? = nil
 }
 
 // MARK: - Daily Puzzle Snapshot

@@ -26,6 +26,42 @@ struct TapSquareIntent: AppIntent {
     }
 }
 
+// MARK: - Promote Intent
+//
+// Fired when the user picks a piece from the promotion picker overlay. The
+// `kind` parameter is a single-character UCI-style promotion code (q/n/r/b).
+
+struct PromoteIntent: AppIntent {
+    static var title: LocalizedStringResource = "Promote Pawn"
+    static var description = IntentDescription("Completes a pawn promotion with the chosen piece.")
+
+    @Parameter(title: "Kind")
+    var kind: String
+
+    init() {}
+    init(kind: String) { self.kind = kind }
+
+    func perform() async throws -> some IntentResult {
+        WidgetPuzzleEngine.completePromotion(kind: kind)
+        return .result()
+    }
+}
+
+// MARK: - Cancel Promotion Intent
+//
+// Fired when the user taps the dimmed area outside the promotion picker.
+
+struct CancelPromotionIntent: AppIntent {
+    static var title: LocalizedStringResource = "Cancel Promotion"
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        WidgetPuzzleEngine.cancelPromotion()
+        return .result()
+    }
+}
+
 // MARK: - Puzzle Engine
 //
 // Drives the interactive widget's tap state machine and defers all chess
@@ -69,6 +105,17 @@ enum WidgetPuzzleEngine {
         var progress = initial
         if progress.solved { return }
 
+        // If a promotion picker is already up, treat any square tap as a
+        // cancel — mirrors the "tap outside picker cancels" behavior in
+        // `LiveChessBoardView`.
+        if progress.pendingPromotionFrom != nil {
+            progress.pendingPromotionFrom = nil
+            progress.pendingPromotionTo = nil
+            progress.selectedSquare = nil
+            SharedStorage.writeWidgetPuzzleProgress(progress)
+            return
+        }
+
         let playerMoves = Array(allMoves.dropFirst())
         let playerColorChar: Character = snapshot.playerIsWhite ? "w" : "b"
         let board = parsePlacement(progress.currentFEN)
@@ -102,16 +149,18 @@ enum WidgetPuzzleEngine {
         let expected = playerMoves[progress.solutionIndex]
         let expectedFrom = String(expected.prefix(2))
         let expectedTo = String(expected.dropFirst(2).prefix(2))
-        let expectedPromo: Character? = expected.count >= 5 ? expected.last : nil
 
         if selected == expectedFrom && square == expectedTo {
-            let uciToApply: String
-            if let promo = expectedPromo {
-                uciToApply = "\(selected)\(square)\(promo)"
-            } else {
-                uciToApply = "\(selected)\(square)"
+            // Promotion move — show the picker instead of auto-completing.
+            // The actual move is deferred to `completePromotion(kind:)`.
+            if isPromotionMove(from: selected, to: square, in: progress.currentFEN) {
+                progress.pendingPromotionFrom = selected
+                progress.pendingPromotionTo = square
+                SharedStorage.writeWidgetPuzzleProgress(progress)
+                return
             }
-            progress.currentFEN = apply(uci: uciToApply, to: progress.currentFEN)
+
+            progress.currentFEN = apply(uci: "\(selected)\(square)", to: progress.currentFEN)
             progress.lastMoveFrom = selected
             progress.lastMoveTo = square
             progress.selectedSquare = nil
@@ -139,6 +188,78 @@ enum WidgetPuzzleEngine {
         // because they can't animate; a stale flash would just look broken.
         progress.selectedSquare = nil
         SharedStorage.writeWidgetPuzzleProgress(progress)
+    }
+
+    /// Completes a pending pawn promotion with the given piece kind. If the
+    /// chosen piece doesn't match the puzzle's expected promotion, we treat
+    /// it as a wrong move — matching `LiveChessBoardView`'s behavior.
+    static func completePromotion(kind: String) {
+        guard let (initial, snapshot) = loadOrInitProgress(),
+              let allMoves = snapshot.moves else { return }
+        var progress = initial
+        if progress.solved { return }
+
+        guard let from = progress.pendingPromotionFrom,
+              let to = progress.pendingPromotionTo else { return }
+
+        let playerMoves = Array(allMoves.dropFirst())
+        guard progress.solutionIndex < playerMoves.count else { return }
+        let expected = playerMoves[progress.solutionIndex]
+        let expectedFrom = String(expected.prefix(2))
+        let expectedTo = String(expected.dropFirst(2).prefix(2))
+        let expectedPromo: String? = expected.count >= 5
+            ? String(expected.suffix(1)).lowercased()
+            : nil
+
+        let chosen = kind.lowercased()
+
+        // Always clear the pending picker state so the widget can re-render.
+        progress.pendingPromotionFrom = nil
+        progress.pendingPromotionTo = nil
+
+        if from == expectedFrom && to == expectedTo && chosen == expectedPromo {
+            progress.currentFEN = apply(uci: "\(from)\(to)\(chosen)", to: progress.currentFEN)
+            progress.lastMoveFrom = from
+            progress.lastMoveTo = to
+            progress.selectedSquare = nil
+            progress.solutionIndex += 1
+
+            if progress.solutionIndex < playerMoves.count {
+                let oppUCI = playerMoves[progress.solutionIndex]
+                progress.currentFEN = apply(uci: oppUCI, to: progress.currentFEN)
+                progress.lastMoveFrom = String(oppUCI.prefix(2))
+                progress.lastMoveTo = String(oppUCI.dropFirst(2).prefix(2))
+                progress.solutionIndex += 1
+            }
+
+            if progress.solutionIndex >= playerMoves.count {
+                progress.solved = true
+                SharedStorage.writeDailySolvedDate(Date())
+            }
+        } else {
+            progress.selectedSquare = nil
+        }
+
+        SharedStorage.writeWidgetPuzzleProgress(progress)
+    }
+
+    /// Dismisses the promotion picker without making a move.
+    static func cancelPromotion() {
+        guard var progress = SharedStorage.readWidgetPuzzleProgress() else { return }
+        progress.pendingPromotionFrom = nil
+        progress.pendingPromotionTo = nil
+        progress.selectedSquare = nil
+        SharedStorage.writeWidgetPuzzleProgress(progress)
+    }
+
+    /// True when moving the pawn on `from` to `to` in the given FEN would
+    /// land on the last rank for that pawn's color.
+    static func isPromotionMove(from: String, to: String, in fen: String) -> Bool {
+        let board = parsePlacement(fen)
+        guard let piece = board[from],
+              Character(String(piece).lowercased()) == "p",
+              let rank = Int(String(to.suffix(1))) else { return false }
+        return piece.isUppercase ? (rank == 8) : (rank == 1)
     }
 
     // MARK: FEN parsing

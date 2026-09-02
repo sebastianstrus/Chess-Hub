@@ -349,12 +349,15 @@ struct InteractiveWidgetChessBoard: View {
         let selected = progress?.selectedSquare
         let lastFrom = progress?.lastMoveFrom
         let lastTo = progress?.lastMoveTo
+        let pendingFrom = progress?.pendingPromotionFrom
+        let pendingTo = progress?.pendingPromotionTo
         let legalDestinations: Set<String> = {
-            guard let selected, !isSolved else { return [] }
+            guard let selected, !isSolved, pendingTo == nil else { return [] }
             return Set(WidgetPuzzleEngine.legalDestinations(from: selected, in: displayFEN))
         }()
         let checkSquare = WidgetPuzzleEngine.kingInCheckSquare(in: displayFEN)
 
+        ZStack {
         VStack(spacing: 0) {
             ForEach(0..<8, id: \.self) { row in
                 HStack(spacing: 0) {
@@ -466,6 +469,73 @@ struct InteractiveWidgetChessBoard: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+
+            if let pendingFrom, let pendingTo, !isSolved {
+                promotionPickerLayer(from: pendingFrom, to: pendingTo)
+            }
+        }
+    }
+
+    // MARK: - Promotion picker
+    //
+    // Matches `LiveChessBoardView.promotionPickerLayer` — dims the board and
+    // shows Queen / Knight / Rook / Bishop stacked into the board from the
+    // promotion edge. Tapping the dimmed area cancels via `CancelPromotionIntent`;
+    // tapping a piece completes the move via `PromoteIntent`.
+
+    private static let promotionKinds: [(kind: String, code: String)] = [
+        ("Q", "q"), ("N", "n"), ("R", "r"), ("B", "b")
+    ]
+
+    @ViewBuilder
+    private func promotionPickerLayer(from: String, to: String) -> some View {
+        GeometryReader { geo in
+            let sq = min(geo.size.width, geo.size.height) / 8
+            let (destRow, destCol) = displayRowCol(for: to)
+            let dir = destRow == 0 ? 1 : -1
+            let playerColor = snapshot.playerIsWhite ? "w" : "b"
+
+            ZStack(alignment: .topLeading) {
+                Button(intent: CancelPromotionIntent()) {
+                    Color.black.opacity(0.55)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                ForEach(0..<Self.promotionKinds.count, id: \.self) { i in
+                    let entry = Self.promotionKinds[i]
+                    let row = destRow + i * dir
+                    Button(intent: PromoteIntent(kind: entry.code)) {
+                        ZStack {
+                            Circle()
+                                .fill(Color.white)
+                                .shadow(color: .black.opacity(0.35), radius: 4, x: 0, y: 2)
+                            Image("\(playerColor)\(entry.kind)")
+                                .resizable()
+                                .scaledToFit()
+                                .padding(sq * 0.08)
+                        }
+                        .frame(width: sq * 0.94, height: sq * 0.94)
+                    }
+                    .buttonStyle(.plain)
+                    .position(x: CGFloat(destCol) * sq + sq / 2,
+                              y: CGFloat(row) * sq + sq / 2)
+                }
+            }
+        }
+    }
+
+    private func displayRowCol(for square: String) -> (row: Int, col: Int) {
+        guard square.count == 2,
+              let first = square.first,
+              let fileIdx = files.firstIndex(of: first),
+              let rank = Int(String(square.suffix(1))) else {
+            return (0, 0)
+        }
+        let col = flipped ? (7 - fileIdx) : fileIdx
+        let row = flipped ? (rank - 1) : (8 - rank)
+        return (row, col)
     }
 
     private func squareColor(

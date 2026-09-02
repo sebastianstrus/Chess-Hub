@@ -47,6 +47,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		7D23DC6E304822CD00C01ECC /* Exceptions for "Chess Hub" folder in "DailyPuzzleWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Resources/puzzles_test.json,
+			);
+			target = 7D9D4B4030234327009452BA /* DailyPuzzleWidgetExtension */;
+		};
 		7D9D4B523023432A009452BA /* Exceptions for "DailyPuzzleWidget" folder in "DailyPuzzleWidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -76,6 +83,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				7D9D4B6230234AE9009452BA /* Exceptions for "Chess Hub" folder in "Chess Hub" target */,
+				7D23DC6E304822CD00C01ECC /* Exceptions for "Chess Hub" folder in "DailyPuzzleWidgetExtension" target */,
 			);
 			path = "Chess Hub";
 			sourceTree = "<group>";
