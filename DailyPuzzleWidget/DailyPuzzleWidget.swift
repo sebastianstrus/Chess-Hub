@@ -166,9 +166,15 @@ struct DailyPuzzleWidgetEntryView: View {
         Group {
             if let snapshot = entry.snapshot, snapshot.moves != nil {
                 VStack(spacing: 2) {
-                    largeHeader(for: snapshot)
-                        .padding(.horizontal, contentMargins.leading)
-                        .padding(.top, 4)
+                    Group {
+                        if entry.isSolved {
+                            solvedHeader
+                        } else {
+                            largeHeader(for: snapshot)
+                        }
+                    }
+                    .padding(.horizontal, contentMargins.leading)
+                    .padding(.top, 4)
                     InteractiveWidgetChessBoard(
                         snapshot: snapshot,
                         progress: entry.progress,
@@ -223,6 +229,26 @@ struct DailyPuzzleWidgetEntryView: View {
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.white.opacity(0.7))
             }
+        }
+    }
+
+    // Shown in place of `largeHeader` once the daily puzzle has been solved.
+    // Matches the default header's height so the board doesn't shift when
+    // the widget transitions to the solved state.
+    private var solvedHeader: some View {
+        HStack(spacing: 8) {
+            ZStack {
+                Circle()
+                    .fill(Color.green)
+                    .frame(width: 14, height: 14)
+                Image(systemName: "checkmark")
+                    .font(.system(size: 8, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+            Text(String(localized: "Puzzle solved!"))
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.white)
+            Spacer()
         }
     }
 
