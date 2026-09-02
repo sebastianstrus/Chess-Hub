@@ -327,6 +327,9 @@ class PuzzleStore {
         dailyPuzzleSolvedDate = nil
         UserDefaults.standard.removeObject(forKey: dailySolvedDateKey)
         SharedStorage.writeDailySolvedDate(nil)
+        // Wipe the interactive widget's saved position + solved flag so the
+        // daily puzzle returns to its starting position after a reset.
+        SharedStorage.writeWidgetPuzzleProgress(nil)
         saveProgress()
         saveMoveAttempts()
         SharedStorage.reloadWidgetTimelines()
@@ -460,7 +463,14 @@ class PuzzleStore {
         solvedIDs   = Set(UserDefaults.standard.stringArray(forKey: solvedKey) ?? [])
         favoriteIDs = Set(UserDefaults.standard.stringArray(forKey: favoritesKey) ?? [])
         recentlySolvedIDs = UserDefaults.standard.stringArray(forKey: recentlySolvedKey) ?? []
-        dailyPuzzleSolvedDate = UserDefaults.standard.object(forKey: dailySolvedDateKey) as? Date
+
+        // Take the more recent of local vs App Group. The widget only writes
+        // to the App Group, so ignoring it here would drop a widget-side
+        // completion; blindly overwriting the App Group with the local
+        // value below would clobber it.
+        let localDate = UserDefaults.standard.object(forKey: dailySolvedDateKey) as? Date
+        let widgetDate = SharedStorage.readDailySolvedDate()
+        dailyPuzzleSolvedDate = Self.moreRecent(localDate, widgetDate)
 
         if let data = UserDefaults.standard.data(forKey: moveAttemptsKey),
            let decoded = try? JSONDecoder().decode([MoveAttempt].self, from: data) {
@@ -472,7 +482,45 @@ class PuzzleStore {
         // Keep the App Group copies in sync on launch so the widget reflects
         // the current solved state even before the user solves anything new.
         SharedStorage.writeSolvedIDs(solvedIDs)
-        SharedStorage.writeDailySolvedDate(dailyPuzzleSolvedDate)
+        if dailyPuzzleSolvedDate != localDate {
+            UserDefaults.standard.set(dailyPuzzleSolvedDate, forKey: dailySolvedDateKey)
+        }
+        if dailyPuzzleSolvedDate != widgetDate {
+            SharedStorage.writeDailySolvedDate(dailyPuzzleSolvedDate)
+        }
+    }
+
+    private static func moreRecent(_ a: Date?, _ b: Date?) -> Date? {
+        switch (a, b) {
+        case let (a?, b?): return a > b ? a : b
+        case let (a?, nil): return a
+        case let (nil, b?): return b
+        case (nil, nil): return nil
+        }
+    }
+
+    /// Pulls widget-side completion state into the local model. Call when
+    /// the app returns to the foreground so a puzzle solved inside the
+    /// widget reflects immediately on `HomeView` and elsewhere.
+    func syncFromSharedStorage() {
+        guard let widgetDate = SharedStorage.readDailySolvedDate() else { return }
+        let localDate = dailyPuzzleSolvedDate
+        guard localDate == nil || widgetDate > (localDate ?? .distantPast) else { return }
+
+        dailyPuzzleSolvedDate = widgetDate
+        UserDefaults.standard.set(widgetDate, forKey: dailySolvedDateKey)
+
+        // If today's daily is loaded and not yet counted in the local
+        // statistics, funnel through `markSolved` so theme counts and
+        // recently-solved list stay consistent. Also credit the correct
+        // moves the user played inside the widget to the accuracy stats.
+        if let daily = dailyPuzzle, !solvedIDs.contains(daily.id) {
+            let userMoveCount = (daily.playerMoves.count + 1) / 2
+            for _ in 0..<userMoveCount {
+                recordMoveAttempt(correct: true)
+            }
+            markSolved(daily.id)
+        }
     }
 
     private func saveFavorites() {

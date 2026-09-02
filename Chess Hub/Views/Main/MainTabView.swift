@@ -29,6 +29,10 @@ struct MainTabView: View {
             // Clear badge whenever app becomes active (comes from background)
             if newPhase == .active {
                 NotificationManager.shared.resetBadgeCount()
+                // Pick up any widget-side completions (e.g. daily puzzle
+                // solved from the interactive widget while the app was
+                // backgrounded) so the UI reflects them immediately.
+                store.syncFromSharedStorage()
             }
         }
     }
