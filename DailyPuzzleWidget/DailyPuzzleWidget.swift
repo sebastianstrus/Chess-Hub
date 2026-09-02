@@ -402,29 +402,10 @@ struct InteractiveWidgetChessBoard: View {
                         let labelColor: Color = isLight ? theme.darkSquare : theme.lightSquare
                         let fileChar = String(sq.prefix(1))
                         let rankChar = String(sq.suffix(1))
-                        let isCheckSquare = (sq == checkSquare)
                         let isLegalDest = legalDestinations.contains(sq)
                         let isCapture = isLegalDest && pieces[sq] != nil
                         let squareContent = ZStack {
                             Rectangle().fill(color)
-
-                            // Red radial glow for the king in check. Kept
-                            // inside the square (rather than an absolute
-                            // overlay) so hit-testing on the button below
-                            // is never affected.
-                            if isCheckSquare {
-                                RadialGradient(
-                                    colors: [
-                                        Color.red.opacity(0.85),
-                                        Color.red.opacity(0.55),
-                                        Color.red.opacity(0.0)
-                                    ],
-                                    center: .center,
-                                    startRadius: 0,
-                                    endRadius: 30
-                                )
-                                .blendMode(.multiply)
-                            }
 
                             if let piece = pieces[sq],
                                let name = assetName(for: piece) {
@@ -496,10 +477,43 @@ struct InteractiveWidgetChessBoard: View {
             }
         }
 
+            if let checkSquare {
+                checkGlowLayer(square: checkSquare)
+            }
+
             if let pendingFrom, let pendingTo, !isSolved {
                 promotionPickerLayer(from: pendingFrom, to: pendingTo)
             }
         }
+    }
+
+    // MARK: - Check glow
+    //
+    // Board-level overlay so the glow can spill onto neighboring squares
+    // (matches `LiveChessBoardView.checkGlowLayer`). Uses `.allowsHitTesting(false)`
+    // so per-square Buttons underneath still receive taps.
+
+    @ViewBuilder
+    private func checkGlowLayer(square: String) -> some View {
+        GeometryReader { geo in
+            let sq = min(geo.size.width, geo.size.height) / 8
+            let (row, col) = displayRowCol(for: square)
+            RadialGradient(
+                colors: [
+                    Color.red.opacity(0.75),
+                    Color.red.opacity(0.45),
+                    Color.red.opacity(0.0)
+                ],
+                center: .center,
+                startRadius: sq * 0.05,
+                endRadius: sq * 0.72
+            )
+            .frame(width: sq * 1.5, height: sq * 1.5)
+            .blendMode(.multiply)
+            .position(x: CGFloat(col) * sq + sq / 2,
+                      y: CGFloat(row) * sq + sq / 2)
+        }
+        .allowsHitTesting(false)
     }
 
     // MARK: - Promotion picker

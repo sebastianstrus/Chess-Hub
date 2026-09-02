@@ -321,18 +321,37 @@ enum WidgetPuzzleEngine {
 
     /// The square of the king currently in check (or checkmate), or nil
     /// if no king is in check.
+    ///
+    /// `Board.state` is only updated to `.check` after a move is played on
+    /// the board. Since the widget reconstructs a fresh `Board` from a stored
+    /// FEN on every render, `state` is always `.active` and can't be used
+    /// here. Instead we flip the side-to-move in the FEN and ask ChessKit
+    /// whether any opponent piece has a legal move landing on our king.
     static func kingInCheckSquare(in fen: String) -> String? {
         guard let position = Position(fen: fen) else { return nil }
-        let board = Board(position: position)
-        let color: Piece.Color
-        switch board.state {
-        case .check(let c): color = c
-        case .checkmate(let c): color = c
-        default: return nil
+        let stm = position.sideToMove
+        guard let king = position.pieces.first(where: {
+            $0.kind == .king && $0.color == stm
+        }) else { return nil }
+
+        let parts = fen.split(separator: " ").map(String.init)
+        guard parts.count >= 2 else { return nil }
+        var flippedParts = parts
+        flippedParts[1] = (parts[1] == "w") ? "b" : "w"
+        // En passant is only valid on the turn immediately after the pawn's
+        // double-step, so clear it when we synthesize a "phantom" opponent turn.
+        if flippedParts.count >= 4 { flippedParts[3] = "-" }
+        let flippedFEN = flippedParts.joined(separator: " ")
+
+        guard let flippedPosition = Position(fen: flippedFEN) else { return nil }
+        let flippedBoard = Board(position: flippedPosition)
+
+        for piece in flippedPosition.pieces where piece.color != stm {
+            if flippedBoard.legalMoves(forPieceAt: piece.square).contains(king.square) {
+                return king.square.notation
+            }
         }
-        return board.position.pieces
-            .first { $0.kind == .king && $0.color == color }?
-            .square.notation
+        return nil
     }
 
     private static func promotionKind(from char: Character) -> Piece.Kind? {
