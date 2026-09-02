@@ -322,36 +322,34 @@ enum WidgetPuzzleEngine {
     /// The square of the king currently in check (or checkmate), or nil
     /// if no king is in check.
     ///
-    /// `Board.state` is only updated to `.check` after a move is played on
-    /// the board. Since the widget reconstructs a fresh `Board` from a stored
-    /// FEN on every render, `state` is always `.active` and can't be used
-    /// here. Instead we flip the side-to-move in the FEN and ask ChessKit
-    /// whether any opponent piece has a legal move landing on our king.
+    /// When `Board` is initialized from a FEN, ChessKit's `updateState()`
+    /// treats the position as if `sideToMove` had just moved — i.e. it
+    /// checks whether `sideToMove.opposite`'s king is in check, not the
+    /// side actually on move. That's the opposite of what we need. To
+    /// coax ChessKit into checking our king, we swap the side-to-move in
+    /// the FEN and read `state` on the resulting Board.
     static func kingInCheckSquare(in fen: String) -> String? {
-        guard let position = Position(fen: fen) else { return nil }
-        let stm = position.sideToMove
-        guard let king = position.pieces.first(where: {
-            $0.kind == .king && $0.color == stm
-        }) else { return nil }
-
         let parts = fen.split(separator: " ").map(String.init)
         guard parts.count >= 2 else { return nil }
         var flippedParts = parts
         flippedParts[1] = (parts[1] == "w") ? "b" : "w"
-        // En passant is only valid on the turn immediately after the pawn's
-        // double-step, so clear it when we synthesize a "phantom" opponent turn.
+        // En passant only applies on the ply immediately after the pawn's
+        // double-step, so clear it when synthesizing a phantom opponent turn.
         if flippedParts.count >= 4 { flippedParts[3] = "-" }
         let flippedFEN = flippedParts.joined(separator: " ")
 
         guard let flippedPosition = Position(fen: flippedFEN) else { return nil }
         let flippedBoard = Board(position: flippedPosition)
 
-        for piece in flippedPosition.pieces where piece.color != stm {
-            if flippedBoard.legalMoves(forPieceAt: piece.square).contains(king.square) {
-                return king.square.notation
-            }
+        let color: Piece.Color
+        switch flippedBoard.state {
+        case .check(let c): color = c
+        case .checkmate(let c): color = c
+        default: return nil
         }
-        return nil
+        return flippedBoard.position.pieces
+            .first { $0.kind == .king && $0.color == color }?
+            .square.notation
     }
 
     private static func promotionKind(from char: Character) -> Piece.Kind? {
