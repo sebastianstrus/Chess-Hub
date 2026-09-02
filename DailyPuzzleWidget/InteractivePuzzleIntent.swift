@@ -22,6 +22,7 @@ struct TapSquareIntent: AppIntent {
 
     func perform() async throws -> some IntentResult {
         WidgetPuzzleEngine.handleTap(on: square)
+        WidgetPuzzleEngine.applyOpponentResponseIfNeeded()
         return .result()
     }
 }
@@ -43,6 +44,7 @@ struct PromoteIntent: AppIntent {
 
     func perform() async throws -> some IntentResult {
         WidgetPuzzleEngine.completePromotion(kind: kind)
+        WidgetPuzzleEngine.applyOpponentResponseIfNeeded()
         return .result()
     }
 }
@@ -86,6 +88,7 @@ enum WidgetPuzzleEngine {
         // player's turn from the very first frame the widget shows.
         let setup = moves[0]
         let fenAfterSetup = apply(uci: setup, to: snapshot.fen)
+        let (ids, next) = seedPieceIDs(from: fenAfterSetup)
         let progress = WidgetPuzzleProgress(
             puzzleId: snapshot.id,
             currentFEN: fenAfterSetup,
@@ -93,17 +96,46 @@ enum WidgetPuzzleEngine {
             selectedSquare: nil,
             lastMoveFrom: String(setup.prefix(2)),
             lastMoveTo: String(setup.dropFirst(2).prefix(2)),
-            solved: SharedStorage.isDailySolvedToday()
+            solved: SharedStorage.isDailySolvedToday(),
+            pieceIDBySquare: ids,
+            nextPieceID: next
         )
         SharedStorage.writeWidgetPuzzleProgress(progress)
         return (progress, snapshot)
     }
 
-    static func handleTap(on square: String) {
+    /// Applies a move to `progress`, keeping both `currentFEN` and the
+    /// stable piece-identity map in sync so the widget can animate the
+    /// resulting position transition.
+    private static func applyAndTrack(
+        uci: String,
+        into progress: inout WidgetPuzzleProgress
+    ) {
+        let before = progress.currentFEN
+        let after = apply(uci: uci, to: before)
+        progress.currentFEN = after
+        if progress.pieceIDBySquare.isEmpty {
+            // Backfill for older stored progress that predates ID tracking.
+            let (ids, next) = seedPieceIDs(from: before)
+            progress.pieceIDBySquare = ids
+            progress.nextPieceID = next
+        }
+        updatePieceIDs(&progress.pieceIDBySquare,
+                       nextID: &progress.nextPieceID,
+                       from: before,
+                       to: after)
+    }
+
+    /// Handles a square tap. Applies at most the user's move; the caller is
+    /// expected to call `applyOpponentResponseIfNeeded()` after a short
+    /// delay so the two moves animate sequentially. Returns `true` when an
+    /// opponent response is pending.
+    @discardableResult
+    static func handleTap(on square: String) -> Bool {
         guard let (initial, snapshot) = loadOrInitProgress(),
-              let allMoves = snapshot.moves else { return }
+              let allMoves = snapshot.moves else { return false }
         var progress = initial
-        if progress.solved { return }
+        if progress.solved { return false }
 
         // If a promotion picker is already up, treat any square tap as a
         // cancel — mirrors the "tap outside picker cancels" behavior in
@@ -113,7 +145,7 @@ enum WidgetPuzzleEngine {
             progress.pendingPromotionTo = nil
             progress.selectedSquare = nil
             SharedStorage.writeWidgetPuzzleProgress(progress)
-            return
+            return false
         }
 
         let playerMoves = Array(allMoves.dropFirst())
@@ -127,25 +159,25 @@ enum WidgetPuzzleEngine {
                 progress.selectedSquare = square
                 SharedStorage.writeWidgetPuzzleProgress(progress)
             }
-            return
+            return false
         }
 
         // Case 2: tapping the currently-selected square deselects it.
         if selected == square {
             progress.selectedSquare = nil
             SharedStorage.writeWidgetPuzzleProgress(progress)
-            return
+            return false
         }
 
         // Case 3: tapping another own piece changes the selection.
         if let piece = pieceAtSquare, pieceColor(piece) == playerColorChar {
             progress.selectedSquare = square
             SharedStorage.writeWidgetPuzzleProgress(progress)
-            return
+            return false
         }
 
         // Case 4: attempt a move from `selected` to `square`.
-        guard progress.solutionIndex < playerMoves.count else { return }
+        guard progress.solutionIndex < playerMoves.count else { return false }
         let expected = playerMoves[progress.solutionIndex]
         let expectedFrom = String(expected.prefix(2))
         let expectedTo = String(expected.dropFirst(2).prefix(2))
@@ -157,23 +189,20 @@ enum WidgetPuzzleEngine {
                 progress.pendingPromotionFrom = selected
                 progress.pendingPromotionTo = square
                 SharedStorage.writeWidgetPuzzleProgress(progress)
-                return
+                return false
             }
 
-            progress.currentFEN = apply(uci: "\(selected)\(square)", to: progress.currentFEN)
+            applyAndTrack(uci: "\(selected)\(square)", into: &progress)
             progress.lastMoveFrom = selected
             progress.lastMoveTo = square
+            // The user's just-moved piece should animate immediately; clear
+            // the previous opponent-response marker so the view no longer
+            // treats that square as delayed.
+            progress.opponentMoveTo = nil
             progress.selectedSquare = nil
             progress.solutionIndex += 1
 
-            // If the puzzle isn't finished, apply the opponent's response.
-            if progress.solutionIndex < playerMoves.count {
-                let oppUCI = playerMoves[progress.solutionIndex]
-                progress.currentFEN = apply(uci: oppUCI, to: progress.currentFEN)
-                progress.lastMoveFrom = String(oppUCI.prefix(2))
-                progress.lastMoveTo = String(oppUCI.dropFirst(2).prefix(2))
-                progress.solutionIndex += 1
-            }
+            let hasFollowup = progress.solutionIndex < playerMoves.count
 
             if progress.solutionIndex >= playerMoves.count {
                 progress.solved = true
@@ -181,29 +210,61 @@ enum WidgetPuzzleEngine {
             }
 
             SharedStorage.writeWidgetPuzzleProgress(progress)
-            return
+            return hasFollowup
         }
 
         // Wrong destination — just clear selection. No red flash in widgets
         // because they can't animate; a stale flash would just look broken.
         progress.selectedSquare = nil
         SharedStorage.writeWidgetPuzzleProgress(progress)
+        return false
+    }
+
+    /// Applies the opponent's queued response move (the ply immediately
+    /// after the user's last move). No-op if there's nothing queued.
+    static func applyOpponentResponseIfNeeded() {
+        guard let (initial, snapshot) = loadOrInitProgress(),
+              let allMoves = snapshot.moves else { return }
+        var progress = initial
+        if progress.solved { return }
+        let playerMoves = Array(allMoves.dropFirst())
+        // Opponent responses live at odd indices — a normal user move bumps
+        // `solutionIndex` by one, leaving it pointing at the opponent ply.
+        guard progress.solutionIndex < playerMoves.count,
+              progress.solutionIndex.isMultiple(of: 2) == false else { return }
+
+        let oppUCI = playerMoves[progress.solutionIndex]
+        applyAndTrack(uci: oppUCI, into: &progress)
+        let toSq = String(oppUCI.dropFirst(2).prefix(2))
+        progress.lastMoveFrom = String(oppUCI.prefix(2))
+        progress.lastMoveTo = toSq
+        progress.opponentMoveTo = toSq
+        progress.solutionIndex += 1
+
+        if progress.solutionIndex >= playerMoves.count {
+            progress.solved = true
+            SharedStorage.writeDailySolvedDate(Date())
+        }
+
+        SharedStorage.writeWidgetPuzzleProgress(progress)
     }
 
     /// Completes a pending pawn promotion with the given piece kind. If the
     /// chosen piece doesn't match the puzzle's expected promotion, we treat
     /// it as a wrong move — matching `LiveChessBoardView`'s behavior.
-    static func completePromotion(kind: String) {
+    /// Returns `true` when an opponent response is queued (see `handleTap`).
+    @discardableResult
+    static func completePromotion(kind: String) -> Bool {
         guard let (initial, snapshot) = loadOrInitProgress(),
-              let allMoves = snapshot.moves else { return }
+              let allMoves = snapshot.moves else { return false }
         var progress = initial
-        if progress.solved { return }
+        if progress.solved { return false }
 
         guard let from = progress.pendingPromotionFrom,
-              let to = progress.pendingPromotionTo else { return }
+              let to = progress.pendingPromotionTo else { return false }
 
         let playerMoves = Array(allMoves.dropFirst())
-        guard progress.solutionIndex < playerMoves.count else { return }
+        guard progress.solutionIndex < playerMoves.count else { return false }
         let expected = playerMoves[progress.solutionIndex]
         let expectedFrom = String(expected.prefix(2))
         let expectedTo = String(expected.dropFirst(2).prefix(2))
@@ -217,20 +278,16 @@ enum WidgetPuzzleEngine {
         progress.pendingPromotionFrom = nil
         progress.pendingPromotionTo = nil
 
+        var hasFollowup = false
         if from == expectedFrom && to == expectedTo && chosen == expectedPromo {
-            progress.currentFEN = apply(uci: "\(from)\(to)\(chosen)", to: progress.currentFEN)
+            applyAndTrack(uci: "\(from)\(to)\(chosen)", into: &progress)
             progress.lastMoveFrom = from
             progress.lastMoveTo = to
+            progress.opponentMoveTo = nil
             progress.selectedSquare = nil
             progress.solutionIndex += 1
 
-            if progress.solutionIndex < playerMoves.count {
-                let oppUCI = playerMoves[progress.solutionIndex]
-                progress.currentFEN = apply(uci: oppUCI, to: progress.currentFEN)
-                progress.lastMoveFrom = String(oppUCI.prefix(2))
-                progress.lastMoveTo = String(oppUCI.dropFirst(2).prefix(2))
-                progress.solutionIndex += 1
-            }
+            hasFollowup = progress.solutionIndex < playerMoves.count
 
             if progress.solutionIndex >= playerMoves.count {
                 progress.solved = true
@@ -241,6 +298,7 @@ enum WidgetPuzzleEngine {
         }
 
         SharedStorage.writeWidgetPuzzleProgress(progress)
+        return hasFollowup
     }
 
     /// Dismisses the promotion picker without making a move.
@@ -260,6 +318,99 @@ enum WidgetPuzzleEngine {
               Character(String(piece).lowercased()) == "p",
               let rank = Int(String(to.suffix(1))) else { return false }
         return piece.isUppercase ? (rank == 8) : (rank == 1)
+    }
+
+    // MARK: Piece identity tracking
+    //
+    // Assigns a stable numeric ID to each piece so the widget view can drive
+    // `.position()` animations across intent-triggered updates. When a piece
+    // moves, its ID transfers from `from` to `to` — SwiftUI then interpolates
+    // the position change instead of removing the old view and inserting a
+    // new one.
+
+    /// Assigns fresh IDs (0, 1, 2, …) to every piece on the board.
+    /// Keys are sorted so the widget view's on-the-fly fallback map (used
+    /// before any intent runs) matches this exactly — avoiding a flicker
+    /// on the first tap where every piece would otherwise be treated as
+    /// removed-and-reinserted.
+    static func seedPieceIDs(from fen: String) -> (ids: [String: Int], next: Int) {
+        var ids: [String: Int] = [:]
+        var next = 0
+        for sq in parsePlacement(fen).keys.sorted() {
+            ids[sq] = next
+            next += 1
+        }
+        return (ids, next)
+    }
+
+    /// Diffs `beforeFEN` against `afterFEN` and transfers piece IDs from
+    /// vacated squares to newly-occupied ones. Handles normal moves,
+    /// captures, en passant, castling (two piece transfers), and promotion
+    /// (matches pawn → new piece by color).
+    static func updatePieceIDs(
+        _ ids: inout [String: Int],
+        nextID: inout Int,
+        from beforeFEN: String,
+        to afterFEN: String
+    ) {
+        let before = parsePlacement(beforeFEN)
+        let after = parsePlacement(afterFEN)
+
+        var vanished: [(String, Character)] = []
+        var appeared: [(String, Character)] = []
+        for (sq, piece) in before where after[sq] != piece {
+            vanished.append((sq, piece))
+        }
+        for (sq, piece) in after where before[sq] != piece {
+            appeared.append((sq, piece))
+        }
+
+        // Build the new map from scratch so IDs assigned during transfer
+        // aren't accidentally clobbered by later removals of "vanished"
+        // squares (which may have been reassigned by a capture).
+        var newIDs = ids
+        for (sq, _) in vanished {
+            newIDs.removeValue(forKey: sq)
+        }
+
+        func transfer(_ fromSq: String, _ toSq: String) {
+            let id = ids[fromSq] ?? {
+                let fresh = nextID
+                nextID += 1
+                return fresh
+            }()
+            newIDs[toSq] = id
+        }
+
+        // Pass 1: exact piece-char match (same color + kind).
+        var vLeft: [(String, Character)] = []
+        for (fromSq, piece) in vanished {
+            if let idx = appeared.firstIndex(where: { $0.1 == piece }) {
+                transfer(fromSq, appeared[idx].0)
+                appeared.remove(at: idx)
+            } else {
+                vLeft.append((fromSq, piece))
+            }
+        }
+
+        // Pass 2: color-only match (promotions: pawn → queen/knight/etc.).
+        for (fromSq, piece) in vLeft {
+            let isWhite = piece.isUppercase
+            if let idx = appeared.firstIndex(where: { $0.1.isUppercase == isWhite }) {
+                transfer(fromSq, appeared[idx].0)
+                appeared.remove(at: idx)
+            }
+            // No match → captured piece with no successor; ID stays dropped.
+        }
+
+        // Anything still `appeared` had no source (rare — e.g. rebuild from
+        // stale state). Assign fresh IDs so the piece still renders.
+        for (toSq, _) in appeared where newIDs[toSq] == nil {
+            newIDs[toSq] = nextID
+            nextID += 1
+        }
+
+        ids = newIDs
     }
 
     // MARK: FEN parsing

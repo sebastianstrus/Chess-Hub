@@ -131,6 +131,16 @@ struct WidgetPuzzleProgress: Codable, Equatable {
     /// is waiting on a `PromoteIntent` to specify which piece to promote to.
     var pendingPromotionFrom: String? = nil
     var pendingPromotionTo: String? = nil
+    /// Maps each occupied square to a stable numeric identity for its piece.
+    /// Persisted so SwiftUI can animate `.position()` changes across intent
+    /// updates in the widget (piece slides from `from` to `to` instead of
+    /// disappearing/reappearing).
+    var pieceIDBySquare: [String: Int] = [:]
+    var nextPieceID: Int = 0
+    /// Destination square of the most recent opponent response. Used by
+    /// the widget view to apply a delayed `.animation()` to that piece so
+    /// its move visually follows the user's move instead of coinciding.
+    var opponentMoveTo: String? = nil
 }
 
 // MARK: - Daily Puzzle Snapshot

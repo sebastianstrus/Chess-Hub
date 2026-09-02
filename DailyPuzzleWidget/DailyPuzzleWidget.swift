@@ -407,13 +407,10 @@ struct InteractiveWidgetChessBoard: View {
                         let squareContent = ZStack {
                             Rectangle().fill(color)
 
-                            if let piece = pieces[sq],
-                               let name = assetName(for: piece) {
-                                Image(name)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .padding(1)
-                            }
+                            // Piece images are drawn in a separate overlay
+                            // (see `pieceLayer`) so SwiftUI can animate
+                            // `.position()` when a piece moves between
+                            // squares.
 
                             // Legal-move indicator (dot for empty squares,
                             // ring for captures) — mirrors the marker style
@@ -477,14 +474,76 @@ struct InteractiveWidgetChessBoard: View {
             }
         }
 
+            pieceLayer(pieces: pieces)
+
             if let checkSquare {
                 checkGlowLayer(square: checkSquare)
+                    .id(checkSquare)
+                    .transition(.opacity)
             }
 
             if let pendingFrom, let pendingTo, !isSolved {
                 promotionPickerLayer(from: pendingFrom, to: pendingTo)
             }
         }
+    }
+
+    // MARK: - Piece layer
+    //
+    // Renders every piece as an absolute-positioned view with a stable
+    // identity from `progress.pieceIDBySquare`. When an intent updates the
+    // position, the same piece view keeps its ID but its `.position(x:y:)`
+    // changes — SwiftUI interpolates the transition, producing a slide
+    // animation between the source and destination squares.
+
+    @ViewBuilder
+    private func pieceLayer(pieces: [String: Character]) -> some View {
+        GeometryReader { geo in
+            let sq = min(geo.size.width, geo.size.height) / 8
+            let idMap = resolvedIDMap(for: pieces)
+            let opponentSquare = progress?.opponentMoveTo
+            let entries: [(id: Int, square: String, piece: Character)] = pieces.compactMap { sq, piece in
+                guard let id = idMap[sq] else { return nil }
+                return (id, sq, piece)
+            }
+            ForEach(entries, id: \.id) { entry in
+                if let name = assetName(for: entry.piece) {
+                    let (row, col) = displayRowCol(for: entry.square)
+                    let isOpponentPiece = (entry.square == opponentSquare)
+                    Image(name)
+                        .resizable()
+                        .scaledToFit()
+                        .padding(1)
+                        .frame(width: sq, height: sq)
+                        .position(x: CGFloat(col) * sq + sq / 2,
+                                  y: CGFloat(row) * sq + sq / 2)
+                        .animation(
+                            isOpponentPiece
+                                ? .easeInOut(duration: 0.28).delay(0.32)
+                                : .easeInOut(duration: 0.28),
+                            value: entry.square
+                        )
+                }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    /// Returns the persisted piece-ID map when one exists, otherwise
+    /// synthesizes a stable map by hashing each occupied square. This
+    /// covers the very first render (before any intent has run and seeded
+    /// `pieceIDBySquare`) so the board isn't blank on install.
+    private func resolvedIDMap(for pieces: [String: Character]) -> [String: Int] {
+        if let existing = progress?.pieceIDBySquare, !existing.isEmpty {
+            return existing
+        }
+        var m: [String: Int] = [:]
+        var i = 0
+        for sq in pieces.keys.sorted() {
+            m[sq] = i
+            i += 1
+        }
+        return m
     }
 
     // MARK: - Check glow
