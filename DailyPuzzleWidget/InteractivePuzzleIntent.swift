@@ -104,6 +104,17 @@ enum WidgetPuzzleEngine {
         return (progress, snapshot)
     }
 
+    /// Clears the intermediate-animation snapshot. Called before applying
+    /// any new user move so a stale snapshot from a previous move doesn't
+    /// cause the provider to emit an unrelated two-entry sequence.
+    private static func clearIntermediate(_ progress: inout WidgetPuzzleProgress) {
+        progress.intermediateFEN = nil
+        progress.intermediatePieceIDBySquare = nil
+        progress.intermediateLastMoveFrom = nil
+        progress.intermediateLastMoveTo = nil
+        progress.intermediateExpiresAt = nil
+    }
+
     /// Applies a move to `progress`, keeping both `currentFEN` and the
     /// stable piece-identity map in sync so the widget can animate the
     /// resulting position transition.
@@ -192,6 +203,7 @@ enum WidgetPuzzleEngine {
                 return false
             }
 
+            clearIntermediate(&progress)
             applyAndTrack(uci: "\(selected)\(square)", into: &progress)
             progress.lastMoveFrom = selected
             progress.lastMoveTo = square
@@ -232,6 +244,16 @@ enum WidgetPuzzleEngine {
         // `solutionIndex` by one, leaving it pointing at the opponent ply.
         guard progress.solutionIndex < playerMoves.count,
               progress.solutionIndex.isMultiple(of: 2) == false else { return }
+
+        // Snapshot the post-user-move state so the widget can render it as
+        // its own timeline entry. Without this the user's piece gets removed
+        // from the ID map by the opponent's capture in the same intent, so
+        // SwiftUI has no piece to animate along the c4→c8 path.
+        progress.intermediateFEN = progress.currentFEN
+        progress.intermediatePieceIDBySquare = progress.pieceIDBySquare
+        progress.intermediateLastMoveFrom = progress.lastMoveFrom
+        progress.intermediateLastMoveTo = progress.lastMoveTo
+        progress.intermediateExpiresAt = Date().addingTimeInterval(0.6)
 
         let oppUCI = playerMoves[progress.solutionIndex]
         applyAndTrack(uci: oppUCI, into: &progress)
@@ -280,6 +302,7 @@ enum WidgetPuzzleEngine {
 
         var hasFollowup = false
         if from == expectedFrom && to == expectedTo && chosen == expectedPromo {
+            clearIntermediate(&progress)
             applyAndTrack(uci: "\(from)\(to)\(chosen)", into: &progress)
             progress.lastMoveFrom = from
             progress.lastMoveTo = to

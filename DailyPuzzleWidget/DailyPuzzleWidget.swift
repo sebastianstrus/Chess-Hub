@@ -21,7 +21,7 @@ struct Provider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<DailyPuzzleEntry>) -> Void) {
-        let entry = currentEntry()
+        let finalEntry = currentEntry()
         // Refresh at the next midnight so a fresh daily puzzle appears
         // without the user having to open the app.
         let nextMidnight = Calendar.current.nextDate(
@@ -29,7 +29,25 @@ struct Provider: TimelineProvider {
             matching: DateComponents(hour: 0, minute: 0),
             matchingPolicy: .nextTime
         ) ?? Date().addingTimeInterval(60 * 60)
-        completion(Timeline(entries: [entry], policy: .after(nextMidnight)))
+
+        // When the last intent applied both a user move and an opponent
+        // response, emit an extra "user-move-only" entry first so SwiftUI
+        // can animate that move on its own — otherwise a captured piece
+        // gets dropped from the ID map before the widget re-renders and
+        // its animation disappears with it.
+        if let intermediate = intermediateEntry(from: finalEntry) {
+            let sequencedFinal = DailyPuzzleEntry(
+                date: intermediate.date.addingTimeInterval(0.32),
+                snapshot: finalEntry.snapshot,
+                isSolved: finalEntry.isSolved,
+                theme: finalEntry.theme,
+                progress: finalEntry.progress
+            )
+            completion(Timeline(entries: [intermediate, sequencedFinal], policy: .after(nextMidnight)))
+            return
+        }
+
+        completion(Timeline(entries: [finalEntry], policy: .after(nextMidnight)))
     }
 
     private func currentEntry() -> DailyPuzzleEntry {
@@ -44,6 +62,37 @@ struct Provider: TimelineProvider {
             progress = nil
         }
         return DailyPuzzleEntry(date: Date(), snapshot: snapshot, isSolved: solved, theme: currentTheme(), progress: progress)
+    }
+
+    /// Synthesizes an "intermediate" entry showing the board after the
+    /// user's most recent move but before the opponent's response. Returns
+    /// nil when no fresh intermediate snapshot is available.
+    private func intermediateEntry(from final: DailyPuzzleEntry) -> DailyPuzzleEntry? {
+        guard let progress = final.progress,
+              let fen = progress.intermediateFEN,
+              let ids = progress.intermediatePieceIDBySquare,
+              let expiresAt = progress.intermediateExpiresAt,
+              Date() < expiresAt else { return nil }
+
+        var intermediateProgress = progress
+        intermediateProgress.currentFEN = fen
+        intermediateProgress.pieceIDBySquare = ids
+        intermediateProgress.lastMoveFrom = progress.intermediateLastMoveFrom
+        intermediateProgress.lastMoveTo = progress.intermediateLastMoveTo
+        intermediateProgress.opponentMoveTo = nil
+        intermediateProgress.intermediateFEN = nil
+        intermediateProgress.intermediatePieceIDBySquare = nil
+        intermediateProgress.intermediateLastMoveFrom = nil
+        intermediateProgress.intermediateLastMoveTo = nil
+        intermediateProgress.intermediateExpiresAt = nil
+
+        return DailyPuzzleEntry(
+            date: Date(),
+            snapshot: final.snapshot,
+            isSolved: false,
+            theme: final.theme,
+            progress: intermediateProgress
+        )
     }
 
     private func currentTheme() -> WidgetBoardTheme {
@@ -501,7 +550,6 @@ struct InteractiveWidgetChessBoard: View {
         GeometryReader { geo in
             let sq = min(geo.size.width, geo.size.height) / 8
             let idMap = resolvedIDMap(for: pieces)
-            let opponentSquare = progress?.opponentMoveTo
             let entries: [(id: Int, square: String, piece: Character)] = pieces.compactMap { sq, piece in
                 guard let id = idMap[sq] else { return nil }
                 return (id, sq, piece)
@@ -509,7 +557,6 @@ struct InteractiveWidgetChessBoard: View {
             ForEach(entries, id: \.id) { entry in
                 if let name = assetName(for: entry.piece) {
                     let (row, col) = displayRowCol(for: entry.square)
-                    let isOpponentPiece = (entry.square == opponentSquare)
                     Image(name)
                         .resizable()
                         .scaledToFit()
@@ -517,12 +564,8 @@ struct InteractiveWidgetChessBoard: View {
                         .frame(width: sq, height: sq)
                         .position(x: CGFloat(col) * sq + sq / 2,
                                   y: CGFloat(row) * sq + sq / 2)
-                        .animation(
-                            isOpponentPiece
-                                ? .easeInOut(duration: 0.28).delay(0.32)
-                                : .easeInOut(duration: 0.28),
-                            value: entry.square
-                        )
+                        .animation(.easeInOut(duration: 0.28), value: entry.square)
+                        .transition(.opacity.animation(.easeInOut(duration: 0.2)))
                 }
             }
         }

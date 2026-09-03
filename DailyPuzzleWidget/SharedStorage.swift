@@ -107,4 +107,17 @@ struct WidgetPuzzleProgress: Codable, Equatable {
     /// the widget view to apply a delayed `.animation()` to that piece so
     /// its move visually follows the user's move instead of coinciding.
     var opponentMoveTo: String? = nil
+    /// Snapshot of the board **after the user's move but before the opponent
+    /// response** was applied. When present, the timeline provider emits an
+    /// extra entry rendering this state so the user's move can animate as
+    /// its own render step — otherwise a captured piece would disappear
+    /// with no animation because its ID is dropped by the opponent's
+    /// capture in the same intent.
+    var intermediateFEN: String? = nil
+    var intermediatePieceIDBySquare: [String: Int]? = nil
+    var intermediateLastMoveFrom: String? = nil
+    var intermediateLastMoveTo: String? = nil
+    /// Absolute time by which the intermediate entry has finished animating.
+    /// Beyond this the provider stops emitting the two-entry sequence.
+    var intermediateExpiresAt: Date? = nil
 }
