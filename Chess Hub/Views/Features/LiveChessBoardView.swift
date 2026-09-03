@@ -64,9 +64,13 @@ final class ChessBoardState {
     var wrongFlash:   Bool = false
     var solutionIndex: Int = 0
     
-    // Track piece identities: maps stable ID -> piece key (type@square)
-    private var pieceIdentities: [String: String] = [:]
-    private var nextPieceID = 0
+    // Track piece identities: maps stable ID -> piece key (type@square).
+    // Marked `@ObservationIgnored` because `identifiablePieces()` mutates
+    // these from inside the view body — with default observation tracking
+    // that mutation trips AttributeGraph's "setting value during update"
+    // whenever an unrelated store change causes an extra body evaluation.
+    @ObservationIgnored private var pieceIdentities: [String: String] = [:]
+    @ObservationIgnored private var nextPieceID = 0
 
     init(fen: String) {
         if let position = Position(fen: fen) {
