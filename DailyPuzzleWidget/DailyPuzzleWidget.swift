@@ -167,7 +167,8 @@ struct DailyPuzzleWidgetEntryView: View {
             case .systemLarge:
                 // The large widget is fully interactive — no widgetURL so
                 // that taps hit the per-square Buttons instead of opening
-                // the app.
+                // the app. Once solved, a full-area `Link` overlay on top of
+                // the board opens the daily puzzle deep link (see largeLayout).
                 largeLayout
             default:
                 mediumLayout
@@ -231,18 +232,44 @@ struct DailyPuzzleWidgetEntryView: View {
                         isSolved: entry.isSolved
                     )
                     .aspectRatio(1, contentMode: .fit)
-                    .padding(entry.isSolved ? 3 : 0)
+                    // Constant padding keeps the board frame identical
+                    // between solved/unsolved so pieces don't reposition
+                    // on the final move (which caused a visible flicker).
+                    .padding(3)
                     .overlay {
+                        // Always render the border and toggle opacity —
+                        // conditionally adding the overlay would force
+                        // WidgetKit to cross-fade the whole widget.
+                        RoundedRectangle(cornerRadius: 4)
+                            .strokeBorder(
+                                LinearGradient(
+                                    colors: [Color.green, Color.green.opacity(0.55)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 2
+                            )
+                            .opacity(entry.isSolved ? 1 : 0)
+                    }
+                    .overlay {
+                        // Once solved, overlay a full-area `Link` on top of
+                        // the board so a tap opens the daily puzzle deep
+                        // link, matching the small/medium widgets. The Link
+                        // is only inserted in the solved state — WidgetKit
+                        // extracts every Link as an always-active tap target
+                        // regardless of `allowsHitTesting`, so keeping it
+                        // permanently in the hierarchy would intercept taps
+                        // during solving. Because the interior per-square
+                        // Buttons stay identical across states (the ForEach
+                        // never swaps view types), only this single overlay
+                        // toggles — which doesn't cause the whole-board
+                        // teardown that the old Button↔Link swap did.
                         if entry.isSolved {
-                            RoundedRectangle(cornerRadius: 4)
-                                .strokeBorder(
-                                    LinearGradient(
-                                        colors: [Color.green, Color.green.opacity(0.55)],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    ),
-                                    lineWidth: 2
-                                )
+                            Link(destination: SharedStorage.dailyPuzzleDeepLink) {
+                                Rectangle()
+                                    .fill(Color.clear)
+                                    .contentShape(Rectangle())
+                            }
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -505,18 +532,17 @@ struct InteractiveWidgetChessBoard: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .contentShape(Rectangle())
 
-                        if isSolved {
-                            // Once solved, any square tap opens the daily puzzle
-                            // in the app, matching the small/medium widgets.
-                            Link(destination: SharedStorage.dailyPuzzleDeepLink) {
-                                squareContent
-                            }
-                        } else {
-                            Button(intent: TapSquareIntent(square: sq)) {
-                                squareContent
-                            }
-                            .buttonStyle(.plain)
+                        // Always render as `Button(intent:)` — never swap to
+                        // `Link` on the solved state, because tearing down 64
+                        // square subviews to insert Links caused a visible
+                        // whole-board flicker on the final move. `TapSquareIntent`
+                        // is a no-op once solved; opening the app in the
+                        // solved state is handled by the full-area Link
+                        // overlay applied on top of the board (see below).
+                        Button(intent: TapSquareIntent(square: sq)) {
+                            squareContent
                         }
+                        .buttonStyle(.plain)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
