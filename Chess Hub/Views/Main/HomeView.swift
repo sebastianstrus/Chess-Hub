@@ -338,26 +338,8 @@ struct DailyPuzzleCard: View {
                         StaticChessBoard(fen: puzzle.fen, flipped: !puzzle.playerIsWhite)
                             .frame(width: 56, height: 56)
                             .clipShape(RoundedRectangle(cornerRadius: 4))
-                        
-                        // Solved checkmark overlay
-                        if isSolved {
-                            VStack {
-                                HStack {
-                                    Spacer()
-                                    ZStack {
-                                        Circle()
-                                            .fill(DS.Colors.success)
-                                            .frame(width: 20, height: 20)
-                                        Image(systemName: "checkmark")
-                                            .font(.system(size: 10, weight: .bold))
-                                            .foregroundColor(.white)
-                                    }
-                                    .offset(x: 4, y: -4)
-                                }
-                                Spacer()
-                            }
-                        }
                     }
+                    .frame(width: 72, height: 72)
                     VStack(alignment: .leading, spacing: DS.Spacing.xs) {
                         HStack(spacing: 4) {
                             Text(String(localized: "DAILY PUZZLE")).font(.system(size: 10, weight: .bold))
