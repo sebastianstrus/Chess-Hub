@@ -430,6 +430,10 @@ class PuzzleStore {
                 self.solvedThemeCounts = solvedCounts
                 self.isLoading = false
                 self.refreshDailyPuzzleIfNeeded()
+                // `dailyPuzzle` is only available once the JSON has decoded,
+                // so run sync here too — otherwise a cold launch after a
+                // widget-side completion would never credit the stats.
+                self.syncFromSharedStorage()
             }
         }
     }
@@ -500,27 +504,33 @@ class PuzzleStore {
     }
 
     /// Pulls widget-side completion state into the local model. Call when
-    /// the app returns to the foreground so a puzzle solved inside the
-    /// widget reflects immediately on `HomeView` and elsewhere.
+    /// the app returns to the foreground and after puzzles finish loading
+    /// so a puzzle solved inside the widget reflects immediately on
+    /// `HomeView` and in the statistics.
     func syncFromSharedStorage() {
         guard let widgetDate = SharedStorage.readDailySolvedDate() else { return }
+
+        // Update the local date if the widget's is newer.
         let localDate = dailyPuzzleSolvedDate
-        guard localDate == nil || widgetDate > (localDate ?? .distantPast) else { return }
-
-        dailyPuzzleSolvedDate = widgetDate
-        UserDefaults.standard.set(widgetDate, forKey: dailySolvedDateKey)
-
-        // If today's daily is loaded and not yet counted in the local
-        // statistics, funnel through `markSolved` so theme counts and
-        // recently-solved list stay consistent. Also credit the correct
-        // moves the user played inside the widget to the accuracy stats.
-        if let daily = dailyPuzzle, !solvedIDs.contains(daily.id) {
-            let userMoveCount = (daily.playerMoves.count + 1) / 2
-            for _ in 0..<userMoveCount {
-                recordMoveAttempt(correct: true)
-            }
-            markSolved(daily.id)
+        if localDate == nil || widgetDate > (localDate ?? .distantPast) {
+            dailyPuzzleSolvedDate = widgetDate
+            UserDefaults.standard.set(widgetDate, forKey: dailySolvedDateKey)
         }
+
+        // If today's daily was solved inside the widget but hasn't been
+        // credited to the local stats/solved set, do so now. Keying off
+        // `solvedIDs` (not a date comparison) covers cold launch, where
+        // `loadProgress` has already mirrored the widget date into the
+        // local one and a date-based guard would return early.
+        guard Calendar.current.isDate(widgetDate, inSameDayAs: Date()),
+              let daily = dailyPuzzle,
+              !solvedIDs.contains(daily.id) else { return }
+
+        let userMoveCount = (daily.playerMoves.count + 1) / 2
+        for _ in 0..<userMoveCount {
+            recordMoveAttempt(correct: true)
+        }
+        markSolved(daily.id)
     }
 
     private func saveFavorites() {
