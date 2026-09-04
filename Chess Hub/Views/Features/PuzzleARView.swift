@@ -701,6 +701,7 @@ private final class ARChessBoardScene {
     private var legalDestinations: [Square] = []
     private var lastMoveFrom: Square?
     private var lastMoveTo: Square?
+    private var checkGlowEntity: Entity?
 
     // 3D promotion picker state
     private var promotionPickerFrom: Square?
@@ -891,6 +892,8 @@ private final class ARChessBoardScene {
             pieces[piece.square] = pieceEntity
             pieceInfo[piece.square] = (piece.kind, piece.color)
         }
+
+        updateCheckGlow()
     }
 
     // MARK: - Public interface
@@ -1118,6 +1121,8 @@ private final class ARChessBoardScene {
             pieces[piece.square] = pieceEntity
             pieceInfo[piece.square] = (piece.kind, piece.color)
         }
+
+        updateCheckGlow()
     }
 
     func reset() {
@@ -1282,6 +1287,7 @@ private final class ARChessBoardScene {
         }
 
         animateMove(from: from, to: to, promotion: promotion, duration: duration)
+        updateCheckGlow()
     }
 
     // MARK: - Entity animation
@@ -1377,6 +1383,59 @@ private final class ARChessBoardScene {
             pieces[to] = piece
             pieceInfo[to] = info
         }
+    }
+
+    // MARK: - Check glow
+
+    /// Returns the square of the king currently in check (or checkmate), else nil.
+    private func kingInCheckSquare() -> Square? {
+        switch board.state {
+        case .check(let color), .checkmate(let color):
+            return board.position.pieces.first { $0.kind == .king && $0.color == color }?.square
+        default:
+            return nil
+        }
+    }
+
+    /// Shows or hides the 3D red glow beneath the checked king.
+    private func updateCheckGlow() {
+        checkGlowEntity?.removeFromParent()
+        checkGlowEntity = nil
+
+        guard let square = kingInCheckSquare() else { return }
+
+        let glow = Self.makeCheckGlowEntity()
+        glow.position = Self.squarePosition(
+            file: square.fileIndex,
+            rank: square.rankIndex,
+            y: Self.boardHeight + 0.0015
+        )
+        boardContainer.addChild(glow)
+        checkGlowEntity = glow
+    }
+
+    /// Builds a soft red radial glow made of stacked semi-transparent discs.
+    /// Inner discs are smaller and more opaque, outer ones larger and fainter,
+    /// approximating the 2D lichess-style radial gradient.
+    private static func makeCheckGlowEntity() -> Entity {
+        let container = Entity()
+        let layers: [(radius: Float, opacity: Float)] = [
+            (squareSize * 0.30, 0.85),
+            (squareSize * 0.42, 0.55),
+            (squareSize * 0.56, 0.30),
+            (squareSize * 0.72, 0.12)
+        ]
+        for (i, layer) in layers.enumerated() {
+            let mesh = MeshResource.generateCylinder(height: 0.0002, radius: layer.radius)
+            var material = UnlitMaterial(color: .red)
+            material.blending = .transparent(opacity: .init(floatLiteral: layer.opacity))
+            let disk = ModelEntity(mesh: mesh, materials: [material])
+            // Stagger Y very slightly so overlapping transparent layers blend
+            // without z-fighting.
+            disk.position.y = Float(i) * 0.00025
+            container.addChild(disk)
+        }
+        return container
     }
 
     // MARK: - Highlights
