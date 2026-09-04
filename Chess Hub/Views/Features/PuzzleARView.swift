@@ -368,6 +368,28 @@ struct ARBoardContainerView: UIViewRepresentable {
         )
         arView.addGestureRecognizer(tap)
 
+        let pan = UIPanGestureRecognizer(
+            target: context.coordinator,
+            action: #selector(Coordinator.handlePan(_:))
+        )
+        pan.maximumNumberOfTouches = 1
+        pan.delegate = context.coordinator
+        arView.addGestureRecognizer(pan)
+
+        let rotation = UIRotationGestureRecognizer(
+            target: context.coordinator,
+            action: #selector(Coordinator.handleRotation(_:))
+        )
+        rotation.delegate = context.coordinator
+        arView.addGestureRecognizer(rotation)
+
+        let pinch = UIPinchGestureRecognizer(
+            target: context.coordinator,
+            action: #selector(Coordinator.handlePinch(_:))
+        )
+        pinch.delegate = context.coordinator
+        arView.addGestureRecognizer(pinch)
+
         context.coordinator.arView = arView
         return arView
     }
@@ -379,7 +401,7 @@ struct ARBoardContainerView: UIViewRepresentable {
     }
 
     // MARK: - Coordinator
-    final class Coordinator: NSObject, ARSessionDelegate {
+    final class Coordinator: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         private var puzzle: Puzzle
         private let boardTheme: DS.BoardTheme
         @Binding private var boardPlaced: Bool
@@ -387,7 +409,26 @@ struct ARBoardContainerView: UIViewRepresentable {
 
         weak var arView: ARView?
         private var boardAnchor: AnchorEntity?
+        private var boardManipulator: Entity?
         private var scene: ARChessBoardScene?
+
+        // Manipulation state (drag / rotate / pinch).
+        // The anchor is always kept at identity transform relative to its
+        // fixed anchor point — every user-facing transform lives on the
+        // manipulator child. `anchorWorldPos` is the fixed world position
+        // captured at placement; manipulator.position = boardWorldPos -
+        // anchorWorldPos gives a simple, unambiguous local offset.
+        private var anchorWorldPos: SIMD3<Float> = .zero
+        private var boardWorldPos: SIMD3<Float> = .zero
+        private var boardYaw: Float = 0
+        private var boardScale: Float = 1
+        private var panStartAnchorPosition: SIMD3<Float>?
+        private var panStartHitPoint: SIMD3<Float>?
+        private var rotationStartYaw: Float?
+        private var pinchStartScale: Float?
+
+        private static let minBoardScale: Float = 0.3
+        private static let maxBoardScale: Float = 3.0
 
         private let onWrongMove: () -> Void
         private let onPromotionRequired: (Square, Square) -> Void
@@ -455,20 +496,141 @@ struct ARBoardContainerView: UIViewRepresentable {
             scene?.handleTap(rayOrigin: ray.origin, rayDirection: ray.direction)
         }
 
+        // MARK: Board manipulation gestures (drag / rotate / pinch)
+
+        @objc func handlePan(_ recognizer: UIPanGestureRecognizer) {
+            guard let arView, let boardManipulator else { return }
+            let location = recognizer.location(in: arView)
+
+            switch recognizer.state {
+            case .began:
+                guard let hit = planeHit(at: location, in: arView, planeY: boardWorldPos.y) else {
+                    recognizer.state = .failed
+                    return
+                }
+                panStartHitPoint = hit
+                panStartAnchorPosition = boardWorldPos
+            case .changed:
+                guard let startHit = panStartHitPoint,
+                      let startPos = panStartAnchorPosition,
+                      let hit = planeHit(at: location, in: arView, planeY: startPos.y) else { return }
+                let delta = hit - startHit
+                let newPos = SIMD3<Float>(startPos.x + delta.x, startPos.y, startPos.z + delta.z)
+                boardWorldPos = newPos
+                // Anchor is at identity orientation & no scale, so the world
+                // offset from the anchor is a plain local translation.
+                boardManipulator.position = newPos - anchorWorldPos
+            case .ended, .cancelled, .failed:
+                panStartHitPoint = nil
+                panStartAnchorPosition = nil
+            default:
+                break
+            }
+        }
+
+        @objc func handleRotation(_ recognizer: UIRotationGestureRecognizer) {
+            guard let boardManipulator else { return }
+
+            switch recognizer.state {
+            case .began:
+                rotationStartYaw = boardYaw
+            case .changed:
+                guard let startYaw = rotationStartYaw else { return }
+                // UI rotation is clockwise-positive; invert for 3D Y-axis (counter-clockwise-positive).
+                let newYaw = startYaw - Float(recognizer.rotation)
+                boardYaw = newYaw
+                boardManipulator.orientation = simd_quatf(angle: newYaw, axis: SIMD3<Float>(0, 1, 0))
+            case .ended, .cancelled, .failed:
+                rotationStartYaw = nil
+            default:
+                break
+            }
+        }
+
+        @objc func handlePinch(_ recognizer: UIPinchGestureRecognizer) {
+            guard let boardManipulator else { return }
+
+            switch recognizer.state {
+            case .began:
+                pinchStartScale = boardScale
+            case .changed:
+                guard let startScale = pinchStartScale else { return }
+                let raw = startScale * Float(recognizer.scale)
+                let clamped = min(max(raw, Coordinator.minBoardScale), Coordinator.maxBoardScale)
+                boardScale = clamped
+                boardManipulator.scale = SIMD3<Float>(repeating: clamped)
+            case .ended, .cancelled, .failed:
+                pinchStartScale = nil
+            default:
+                break
+            }
+        }
+
+        /// Intersect the screen-space touch ray with a fixed horizontal plane
+        /// at world-space `planeY`. Using an explicit plane (rather than an
+        /// ARKit raycast) keeps the finger anchored to the board's own
+        /// height, so drags don't snap to a different detected plane
+        /// between `began` and `changed` — which would cause the board to
+        /// jump far away when the pan starts.
+        private func planeHit(at location: CGPoint, in arView: ARView, planeY: Float) -> SIMD3<Float>? {
+            guard let ray = arView.ray(through: location) else { return nil }
+            let origin = ray.origin
+            let direction = ray.direction
+            guard abs(direction.y) > 1e-5 else { return nil }
+            let t = (planeY - origin.y) / direction.y
+            guard t > 0 else { return nil }
+            return origin + direction * t
+        }
+
+        // MARK: UIGestureRecognizerDelegate
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                               shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+            // Allow two-finger pinch and rotation to run together.
+            let isTwoFinger: (UIGestureRecognizer) -> Bool = { g in
+                g is UIPinchGestureRecognizer || g is UIRotationGestureRecognizer
+            }
+            return isTwoFinger(gestureRecognizer) && isTwoFinger(otherGestureRecognizer)
+        }
+
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            // Manipulation gestures only make sense once the board is placed.
+            if gestureRecognizer is UIPanGestureRecognizer
+                || gestureRecognizer is UIPinchGestureRecognizer
+                || gestureRecognizer is UIRotationGestureRecognizer {
+                return boardAnchor != nil
+            }
+            return true
+        }
+
         private func placeBoard(at transform: simd_float4x4, in arView: ARView) {
             boardAnchor?.removeFromParent()
 
+            // Anchor stays fixed at the raycast hit and is never rotated,
+            // scaled, or translated. All user-driven transforms go on the
+            // manipulator child so its .position/.orientation/.scale are
+            // unambiguously local to the anchor's coordinate space.
             let anchor = AnchorEntity(world: transform)
+            let manipulator = Entity()
+            anchor.addChild(manipulator)
 
-            // Orient the anchor so that the +Z axis points toward the camera,
-            // matching the perspective of the on-screen 2D board.
+            let boardWorldPosition = simd_make_float3(transform.columns.3)
+            self.anchorWorldPos = boardWorldPosition
+            self.boardWorldPos = boardWorldPosition
+
+            // Orient the manipulator so +Z faces the camera, matching the
+            // 2D board perspective.
             if let cameraTransform = arView.session.currentFrame?.camera.transform {
                 let cameraPosition = simd_make_float3(cameraTransform.columns.3)
-                let boardPosition = simd_make_float3(transform.columns.3)
-                let direction = cameraPosition - boardPosition
+                let direction = cameraPosition - boardWorldPosition
                 let yaw = atan2(direction.x, direction.z)
-                anchor.orientation = simd_quatf(angle: yaw, axis: SIMD3<Float>(0, 1, 0))
+                manipulator.orientation = simd_quatf(angle: yaw, axis: SIMD3<Float>(0, 1, 0))
+                self.boardYaw = yaw
+            } else {
+                self.boardYaw = 0
             }
+            self.boardScale = 1
+            manipulator.scale = SIMD3<Float>(repeating: 1)
 
             let scene = ARChessBoardScene(
                 puzzle: puzzle,
@@ -479,9 +641,10 @@ struct ARBoardContainerView: UIViewRepresentable {
                 onMoveResult: onMoveResult,
                 onSolveStateChanged: onSolveStateChanged
             )
-            anchor.addChild(scene.root)
+            manipulator.addChild(scene.root)
             arView.scene.addAnchor(anchor)
             boardAnchor = anchor
+            boardManipulator = manipulator
             self.scene = scene
 
             Task { @MainActor in
