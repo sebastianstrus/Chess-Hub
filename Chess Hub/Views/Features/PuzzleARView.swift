@@ -22,6 +22,7 @@ struct PuzzleARView: View {
     @State private var controller = ARPuzzleController()
     @State private var hasRecordedSolve = false
     @State private var tabBarHidden = false
+    @State private var lightingEnabled = false
 
     init(puzzle: Puzzle, theme: PuzzleTheme? = nil) {
         self.initialPuzzle = puzzle
@@ -41,6 +42,7 @@ struct PuzzleARView: View {
                 puzzle: initialPuzzle,
                 boardTheme: appState.boardTheme,
                 controller: controller,
+                lightingEnabled: lightingEnabled,
                 boardPlaced: $boardPlaced,
                 surfaceDetected: $surfaceDetected,
                 onWrongMove: { flashWrong() },
@@ -91,6 +93,13 @@ struct PuzzleARView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
+        }
+        .overlay(alignment: .topTrailing) {
+            PullCord {
+                lightingEnabled.toggle()
+            }
+            .padding(.top, 4)
+            .padding(.trailing, 20)
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
@@ -326,6 +335,7 @@ struct ARBoardContainerView: UIViewRepresentable {
     let puzzle: Puzzle
     let boardTheme: DS.BoardTheme
     let controller: ARPuzzleController
+    let lightingEnabled: Bool
     @Binding var boardPlaced: Bool
     @Binding var surfaceDetected: Bool
 
@@ -403,7 +413,9 @@ struct ARBoardContainerView: UIViewRepresentable {
         return arView
     }
 
-    func updateUIView(_ uiView: ARView, context: Context) {}
+    func updateUIView(_ uiView: ARView, context: Context) {
+        context.coordinator.setLightingEnabled(lightingEnabled)
+    }
 
     static func dismantleUIView(_ uiView: ARView, coordinator: Coordinator) {
         uiView.session.pause()
@@ -438,6 +450,8 @@ struct ARBoardContainerView: UIViewRepresentable {
 
         private static let minBoardScale: Float = 0.3
         private static let maxBoardScale: Float = 3.0
+
+        private var lightingEnabled: Bool = false
 
         private let onWrongMove: () -> Void
         private let onPromotionRequired: (Square, Square) -> Void
@@ -655,6 +669,7 @@ struct ARBoardContainerView: UIViewRepresentable {
             boardAnchor = anchor
             boardManipulator = manipulator
             self.scene = scene
+            scene.setLightingEnabled(lightingEnabled)
 
             Task { @MainActor in
                 if !self.boardPlaced { self.boardPlaced = true }
@@ -677,6 +692,11 @@ struct ARBoardContainerView: UIViewRepresentable {
         func loadPuzzle(_ puzzle: Puzzle) {
             self.puzzle = puzzle
             scene?.loadPuzzle(puzzle)
+        }
+
+        func setLightingEnabled(_ enabled: Bool) {
+            lightingEnabled = enabled
+            scene?.setLightingEnabled(enabled)
         }
     }
 }
@@ -729,6 +749,10 @@ private final class ARChessBoardScene {
     private let onMoveResult: (Bool) -> Void
     private let onSolveStateChanged: (PuzzleARView.SolveState) -> Void
 
+    // Lighting
+    private var keyLight: DirectionalLight?
+    private var fillLight: PointLight?
+
     // Geometry
     static let boardSize: Float   = 0.30
     static let squareSize: Float  = boardSize / 8
@@ -772,31 +796,41 @@ private final class ARChessBoardScene {
         buildSquares()
         buildCoordinateLabels()
         buildInitialPieces()
-        buildLighting()
 
         if !puzzle.playerIsWhite {
             boardContainer.orientation = simd_quatf(angle: .pi, axis: SIMD3<Float>(0, 1, 0))
         }
     }
 
-    // Adds explicit virtual lights so the board stays clearly visible
+    // Adds/removes explicit virtual lights so the board stays clearly visible
     // even when the room is dim and ARKit's real-world light estimate is low.
-    // The lights supplement — they don't replace — the automatic environment
-    // lighting, so well-lit rooms still look natural.
-    private func buildLighting() {
-        let key = DirectionalLight()
-        key.light.color = .white
-        key.light.intensity = 2200
-        key.light.isRealWorldProxy = false
-        key.orientation = simd_quatf(angle: -.pi / 2.3, axis: SIMD3<Float>(1, 0, 0))
-        root.addChild(key)
+    // When disabled, only ARKit's automatic environment lighting is used,
+    // which matches the real-world illumination more faithfully.
+    func setLightingEnabled(_ enabled: Bool) {
+        if enabled {
+            guard keyLight == nil else { return }
 
-        let fill = PointLight()
-        fill.light.color = UIColor(red: 1.0, green: 0.98, blue: 0.94, alpha: 1.0)
-        fill.light.intensity = 3000
-        fill.light.attenuationRadius = 1.5
-        fill.position = SIMD3<Float>(0, 0.5, 0)
-        root.addChild(fill)
+            let key = DirectionalLight()
+            key.light.color = .white
+            key.light.intensity = 2200
+            key.light.isRealWorldProxy = false
+            key.orientation = simd_quatf(angle: -.pi / 2.3, axis: SIMD3<Float>(1, 0, 0))
+            root.addChild(key)
+            keyLight = key
+
+            let fill = PointLight()
+            fill.light.color = UIColor(red: 1.0, green: 0.98, blue: 0.94, alpha: 1.0)
+            fill.light.intensity = 3000
+            fill.light.attenuationRadius = 1.5
+            fill.position = SIMD3<Float>(0, 0.5, 0)
+            root.addChild(fill)
+            fillLight = fill
+        } else {
+            keyLight?.removeFromParent()
+            keyLight = nil
+            fillLight?.removeFromParent()
+            fillLight = nil
+        }
     }
 
     // MARK: - Static geometry

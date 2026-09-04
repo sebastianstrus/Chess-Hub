@@ -1,0 +1,413 @@
+import SwiftUI
+import Observation
+
+// MARK: - Pull Cord
+
+struct PullCord: View {
+
+    let onPull: () -> Void
+
+    @State private var physics = CordPhysics()
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+
+            Canvas { context, size in
+
+                drawCord(
+                    context: &context
+                )
+            }
+            .onChange(of: timeline.date) { _, newDate in
+                physics.update(time: newDate)
+            }
+        }
+        .frame(width: 150, height: 260)
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in
+
+                    physics.beginDrag(
+                        at: value.location
+                    )
+                }
+                .onEnded { value in
+
+                    let distance = sqrt(
+                        value.translation.width *
+                        value.translation.width +
+                        value.translation.height *
+                        value.translation.height
+                    )
+
+                    physics.endDrag()
+
+                    if distance < 10 {
+                        onPull()
+                    } else {
+                        onPull()
+                    }
+                }
+        )
+        .onAppear {
+            physics.start()
+        }
+    }
+
+    // MARK: Drawing
+
+    private func drawCord(
+        context: inout GraphicsContext
+    ) {
+
+        let points = physics.points
+
+        guard points.count >= 2 else {
+            return
+        }
+
+        var path = Path()
+
+        path.move(to: points[0])
+
+        if points.count == 2 {
+
+            path.addLine(to: points[1])
+
+        } else {
+
+            for i in 1..<(points.count - 1) {
+
+                let previous = points[i]
+                let next = points[i + 1]
+
+                let midpoint = CGPoint(
+                    x: (previous.x + next.x) * 0.5,
+                    y: (previous.y + next.y) * 0.5
+                )
+
+                if i == 1 {
+                    path.addLine(to: midpoint)
+                } else {
+                    path.addQuadCurve(
+                        to: midpoint,
+                        control: previous
+                    )
+                }
+            }
+
+            if let last = points.last {
+                path.addLine(to: last)
+            }
+        }
+
+        // Shadow
+        context.stroke(
+            path,
+            with: .color(.black.opacity(0.20)),
+            style: StrokeStyle(
+                lineWidth: 4,
+                lineCap: .round,
+                lineJoin: .round
+            )
+        )
+
+        // Cord
+        context.stroke(
+            path,
+            with: .color(.white),
+            style: StrokeStyle(
+                lineWidth: 2.5,
+                lineCap: .round,
+                lineJoin: .round
+            )
+        )
+
+        // Handle
+        if let end = points.last {
+
+            let handleRect = CGRect(
+                x: end.x - 10,
+                y: end.y,
+                width: 20,
+                height: 30
+            )
+
+            context.fill(
+                Path(
+                    roundedRect: handleRect,
+                    cornerRadius: 7
+                ),
+                with: .linearGradient(
+                    Gradient(colors: [
+                        .white,
+                        Color.gray.opacity(0.7)
+                    ]),
+                    startPoint: CGPoint(
+                        x: handleRect.minX,
+                        y: handleRect.minY
+                    ),
+                    endPoint: CGPoint(
+                        x: handleRect.maxX,
+                        y: handleRect.maxY
+                    )
+                )
+            )
+
+            context.stroke(
+                Path(
+                    roundedRect: handleRect,
+                    cornerRadius: 7
+                ),
+                with: .color(.black.opacity(0.25)),
+                lineWidth: 1
+            )
+        }
+
+        // Anchor
+        let anchor = points[0]
+
+        context.fill(
+            Path(
+                ellipseIn: CGRect(
+                    x: anchor.x - 4,
+                    y: anchor.y - 4,
+                    width: 8,
+                    height: 8
+                )
+            ),
+            with: .color(.black.opacity(0.75))
+        )
+    }
+}
+
+// MARK: - Rope Physics
+
+@Observable
+final class CordPhysics {
+
+    let anchor = CGPoint(
+        x: 75,
+        y: 10
+    )
+
+    private let particleCount = 20
+    private let segmentLength: CGFloat = 8
+    private let gravity: CGFloat = 1100
+    private let damping: CGFloat = 0.992
+
+    private(set) var points: [CGPoint] = []
+    private var previousPoints: [CGPoint] = []
+
+    private var isDragging = false
+    private var lastDragPosition: CGPoint?
+    private var lastDragTime: Date?
+    private var releaseVelocity = CGPoint.zero
+    private var isStarted = false
+
+    init() {
+        reset()
+    }
+
+    private func reset() {
+        points.removeAll()
+        previousPoints.removeAll()
+
+        for i in 0..<particleCount {
+            let point = CGPoint(
+                x: anchor.x,
+                y: anchor.y + CGFloat(i) * segmentLength
+            )
+
+            points.append(point)
+            previousPoints.append(point)
+        }
+    }
+
+    func start() {
+        guard !isStarted else { return }
+        isStarted = true
+        lastUpdateTime = nil
+    }
+
+    private var lastUpdateTime: Date?
+
+    func update(time: Date) {
+        guard isStarted else { return }
+
+        guard let previousTime = lastUpdateTime else {
+            lastUpdateTime = time
+            return
+        }
+
+        lastUpdateTime = time
+
+        let dt = min(
+            CGFloat(time.timeIntervalSince(previousTime)),
+            1.0 / 30.0
+        )
+
+        guard dt > 0 else { return }
+
+        simulate(dt: dt)
+    }
+
+    func beginDrag(at location: CGPoint) {
+        if !isDragging {
+            isDragging = true
+            lastDragPosition = location
+            lastDragTime = Date()
+            releaseVelocity = .zero
+            return
+        }
+
+        let now = Date()
+
+        if let previousPosition = lastDragPosition,
+           let previousTime = lastDragTime {
+
+            let dt = max(
+                now.timeIntervalSince(previousTime),
+                0.001
+            )
+
+            releaseVelocity = CGPoint(
+                x: (location.x - previousPosition.x) / CGFloat(dt),
+                y: (location.y - previousPosition.y) / CGFloat(dt)
+            )
+        }
+
+        lastDragPosition = location
+        lastDragTime = now
+
+        let minimumY = anchor.y + 30
+        // Zwiększony limit pozwala na rozciąganie sznurka w dół
+        let maximumY = anchor.y + CGFloat(particleCount - 1) * segmentLength + 60
+
+        let target = CGPoint(
+            x: location.x,
+            y: min(
+                max(location.y, minimumY),
+                maximumY
+            )
+        )
+
+        let last = particleCount - 1
+        points[last] = target
+
+        for _ in 0..<20 {
+            solveConstraints()
+        }
+
+        for i in 1..<particleCount {
+            let current = points[i]
+            let previous = previousPoints[i]
+
+            let movement = CGPoint(
+                x: current.x - previous.x,
+                y: current.y - previous.y
+            )
+
+            let inherited = CGPoint(
+                x: movement.x * 45,
+                y: movement.y * 45
+            )
+
+            previousPoints[i] = CGPoint(
+                x: current.x - inherited.x * 0.002,
+                y: current.y - inherited.y * 0.002
+            )
+        }
+    }
+
+    func endDrag() {
+        guard isDragging else { return }
+
+        isDragging = false
+
+        let last = particleCount - 1
+        let impulse = CGPoint(
+            x: releaseVelocity.x * 0.65,
+            y: releaseVelocity.y * 0.65
+        )
+
+        let current = points[last]
+
+        previousPoints[last] = CGPoint(
+            x: current.x - impulse.x / 60,
+            y: current.y - impulse.y / 60
+        )
+
+        lastDragPosition = nil
+        lastDragTime = nil
+    }
+
+    private func simulate(dt: CGFloat) {
+        guard !isDragging else { return }
+
+        var newPoints = points
+
+        for i in 1..<particleCount {
+            let current = points[i]
+            let previous = previousPoints[i]
+
+            let velocity = CGPoint(
+                x: (current.x - previous.x) * damping,
+                y: (current.y - previous.y) * damping
+            )
+
+            previousPoints[i] = current
+
+            newPoints[i] = CGPoint(
+                x: current.x + velocity.x,
+                y: current.y + velocity.y + gravity * dt * dt
+            )
+        }
+
+        points = newPoints
+
+        for _ in 0..<12 {
+            solveConstraints()
+        }
+
+        points[0] = anchor
+    }
+
+    private func solveConstraints() {
+        guard points.count > 1 else { return }
+
+        points[0] = anchor
+
+        for i in 1..<points.count {
+            let a = points[i - 1]
+            let b = points[i]
+
+            let dx = b.x - a.x
+            let dy = b.y - a.y
+
+            let distance = max(
+                sqrt(dx * dx + dy * dy),
+                0.0001
+            )
+
+            let difference = (distance - segmentLength) / distance
+
+            let correctionX = dx * difference
+            let correctionY = dy * difference
+
+            if i == 1 {
+                points[i].x -= correctionX
+                points[i].y -= correctionY
+            } else {
+                points[i - 1].x += correctionX * 0.5
+                points[i - 1].y += correctionY * 0.5
+
+                points[i].x -= correctionX * 0.5
+                points[i].y -= correctionY * 0.5
+            }
+        }
+
+        points[0] = anchor
+    }
+}
