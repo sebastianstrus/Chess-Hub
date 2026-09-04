@@ -22,7 +22,7 @@ struct PullCord: View {
                 physics.update(time: newDate)
             }
         }
-        .frame(width: 150, height: 260)
+        .frame(width: 300, height: 280)
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
@@ -188,8 +188,8 @@ struct PullCord: View {
 final class CordPhysics {
 
     let anchor = CGPoint(
-        x: 75,
-        y: 10
+        x: 290,
+        y: 0
     )
 
     private let particleCount = 20

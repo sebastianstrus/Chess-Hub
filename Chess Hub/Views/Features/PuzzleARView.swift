@@ -69,6 +69,11 @@ struct PuzzleARView: View {
                 }
             )
             .ignoresSafeArea()
+            .overlay(alignment: .topTrailing) {
+                PullCord {
+                    lightingEnabled.toggle()
+                }
+            }
 
             if wrongFlash {
                 Color.red.opacity(0.18)
@@ -93,13 +98,6 @@ struct PuzzleARView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
-        }
-        .overlay(alignment: .topTrailing) {
-            PullCord {
-                lightingEnabled.toggle()
-            }
-            .padding(.top, 4)
-            .padding(.trailing, 20)
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
