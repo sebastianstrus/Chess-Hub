@@ -22,6 +22,11 @@ struct StatisticsView: View {
                         stats: store.accuracy(in: accuracyRange)
                     )
 
+                    ImmersiveModesCard(
+                        arSolved: store.arSolvedCount,
+                        widgetSolved: store.widgetSolvedCount
+                    )
+
                     VStack(alignment: .leading, spacing: DS.Spacing.md) {
                         Text(String(localized: "statistics.byCategory"))
                             .font(.system(size: 14, weight: .semibold))
@@ -269,6 +274,88 @@ private struct AccuracyCard: View {
                     .strokeBorder(DS.Colors.border, lineWidth: 1)
             )
         }
+    }
+}
+
+// MARK: - Immersive Modes Card
+
+private struct ImmersiveModesCard: View {
+    let arSolved: Int
+    let widgetSolved: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.md) {
+            HStack {
+                Text(String(localized: "statistics.immersive"))
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(DS.Colors.textSecondary)
+                Spacer()
+            }
+            .padding(.horizontal, DS.Spacing.xs)
+
+            HStack(spacing: DS.Spacing.md) {
+                ImmersiveModeTile(
+                    icon: "arkit",
+                    tint: DS.Colors.gold,
+                    value: arSolved,
+                    title: String(localized: "statistics.immersive.ar.title"),
+                    subtitle: String(localized: "statistics.immersive.ar.subtitle")
+                )
+                ImmersiveModeTile(
+                    icon: "square.grid.3x3.square",
+                    tint: DS.Colors.success,
+                    value: widgetSolved,
+                    title: String(localized: "statistics.immersive.widget.title"),
+                    subtitle: String(localized: "statistics.immersive.widget.subtitle")
+                )
+            }
+        }
+    }
+}
+
+private struct ImmersiveModeTile: View {
+    let icon: String
+    let tint: Color
+    let value: Int
+    let title: String
+    let subtitle: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+            HStack(spacing: DS.Spacing.sm) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: DS.Radius.sm)
+                        .fill(tint.opacity(0.18))
+                        .frame(width: 36, height: 36)
+                    Image(systemName: icon)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(tint)
+                }
+                Spacer()
+                Text("\(value)")
+                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .foregroundColor(DS.Colors.textPrimary)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(DS.Colors.textPrimary)
+                Text(subtitle)
+                    .font(.system(size: 11))
+                    .foregroundColor(DS.Colors.textTertiary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(DS.Spacing.md)
+        .background(DS.Colors.surfaceElevated)
+        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
+        .overlay(
+            RoundedRectangle(cornerRadius: DS.Radius.md)
+                .strokeBorder(DS.Colors.border, lineWidth: 1)
+        )
     }
 }
 

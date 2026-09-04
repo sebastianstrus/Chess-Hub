@@ -269,7 +269,7 @@ struct PuzzleARView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
                     guard !hasRecordedSolve, solveState == .solved, currentPuzzle.id == puzzleID else { return }
                     hasRecordedSolve = true
-                    store.markSolved(puzzleID)
+                    store.markSolvedInAR(puzzleID)
 
                     if appState.autoAdvanceEnabled,
                        let nextPuzzle = store.nextPuzzle(after: currentPuzzle, in: theme) {

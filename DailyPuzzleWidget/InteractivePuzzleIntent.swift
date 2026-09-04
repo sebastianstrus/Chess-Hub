@@ -223,6 +223,7 @@ enum WidgetPuzzleEngine {
             if progress.solutionIndex >= playerMoves.count {
                 progress.solved = true
                 SharedStorage.writeDailySolvedDate(Date())
+                SharedStorage.incrementWidgetSolvedCount()
                 // Slight delay so success sound follows the move sound
                 // instead of overlapping it.
                 WidgetSoundPlayer.playSuccess(delay: 0.35)
@@ -284,6 +285,7 @@ enum WidgetPuzzleEngine {
         if progress.solutionIndex >= playerMoves.count {
             progress.solved = true
             SharedStorage.writeDailySolvedDate(Date())
+            SharedStorage.incrementWidgetSolvedCount()
         }
 
         SharedStorage.writeWidgetPuzzleProgress(progress)
@@ -337,6 +339,7 @@ enum WidgetPuzzleEngine {
             if progress.solutionIndex >= playerMoves.count {
                 progress.solved = true
                 SharedStorage.writeDailySolvedDate(Date())
+                SharedStorage.incrementWidgetSolvedCount()
                 WidgetSoundPlayer.playSuccess(delay: 0.35)
             }
         } else {

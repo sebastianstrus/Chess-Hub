@@ -14,6 +14,7 @@ enum SharedStorage {
     static let dailyPuzzleSolvedDateKey = "dailyPuzzleSolvedDate"
     static let boardThemeKey = "sharedBoardTheme"
     static let widgetPuzzleProgressKey = "widgetPuzzleProgress"
+    static let widgetSolvedCountKey = "widgetSolvedCount"
 
     static let deepLinkScheme = "chesshub"
     static let dailyPuzzleDeepLink = URL(string: "chesshub://daily-puzzle")!
@@ -65,6 +66,16 @@ enum SharedStorage {
     static func readWidgetPuzzleProgress() -> WidgetPuzzleProgress? {
         guard let data = defaults.data(forKey: widgetPuzzleProgressKey) else { return nil }
         return try? JSONDecoder().decode(WidgetPuzzleProgress.self, from: data)
+    }
+
+    // MARK: Widget solved counter
+
+    /// Total number of times the interactive daily-puzzle widget has been
+    /// used to solve a puzzle. Incremented by the widget on each new solve,
+    /// read by the app for display in statistics.
+    static func incrementWidgetSolvedCount() {
+        let current = defaults.integer(forKey: widgetSolvedCountKey)
+        defaults.set(current + 1, forKey: widgetSolvedCountKey)
     }
 }
 

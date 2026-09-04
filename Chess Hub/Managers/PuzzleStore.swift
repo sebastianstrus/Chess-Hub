@@ -129,6 +129,15 @@ class PuzzleStore {
     private(set) var allTimeCorrectMoves: Int = 0
     private(set) var allTimeTotalMoves: Int = 0
 
+    /// Total number of puzzles solved through the AR view. Counts every
+    /// successful completion (including replays), not just unique puzzles.
+    private(set) var arSolvedCount: Int = 0
+
+    /// Total number of puzzles solved through the large interactive daily
+    /// puzzle widget. Mirrored from the App Group so widget-side solves
+    /// are reflected without requiring the app to be foregrounded first.
+    private(set) var widgetSolvedCount: Int = 0
+
     /// The puzzle chosen as today's daily. Cached in memory so views observe
     /// changes; persisted via App Group storage so the widget stays in sync.
     private(set) var dailyPuzzle: Puzzle?
@@ -277,6 +286,16 @@ class PuzzleStore {
         }
     }
 
+    /// Marks a puzzle solved and credits it to the AR-mode counter. Every
+    /// successful completion counts — replaying an already-solved puzzle in
+    /// AR still increments the stat since it reflects AR engagement, not
+    /// unique progression.
+    func markSolvedInAR(_ id: String) {
+        arSolvedCount += 1
+        UserDefaults.standard.set(arSolvedCount, forKey: arSolvedCountKey)
+        markSolved(id)
+    }
+
     func recordMoveAttempt(correct: Bool) {
         let attempt = MoveAttempt(date: Date(), correct: correct)
         moveAttempts.append(attempt)
@@ -324,6 +343,10 @@ class PuzzleStore {
         moveAttempts.removeAll()
         allTimeCorrectMoves = 0
         allTimeTotalMoves = 0
+        arSolvedCount = 0
+        widgetSolvedCount = 0
+        UserDefaults.standard.removeObject(forKey: arSolvedCountKey)
+        SharedStorage.writeWidgetSolvedCount(0)
         dailyPuzzleSolvedDate = nil
         UserDefaults.standard.removeObject(forKey: dailySolvedDateKey)
         SharedStorage.writeDailySolvedDate(nil)
@@ -447,6 +470,7 @@ class PuzzleStore {
     private let moveAttemptsKey = "moveAttempts"
     private let allTimeCorrectKey = "allTimeCorrectMoves"
     private let allTimeTotalKey = "allTimeTotalMoves"
+    private let arSolvedCountKey = "arSolvedCount"
 
     private func saveProgress() {
         UserDefaults.standard.set(Array(solvedIDs), forKey: solvedKey)
@@ -482,6 +506,8 @@ class PuzzleStore {
         }
         allTimeCorrectMoves = UserDefaults.standard.integer(forKey: allTimeCorrectKey)
         allTimeTotalMoves = UserDefaults.standard.integer(forKey: allTimeTotalKey)
+        arSolvedCount = UserDefaults.standard.integer(forKey: arSolvedCountKey)
+        widgetSolvedCount = SharedStorage.readWidgetSolvedCount()
 
         // Keep the App Group copies in sync on launch so the widget reflects
         // the current solved state even before the user solves anything new.
@@ -508,6 +534,11 @@ class PuzzleStore {
     /// so a puzzle solved inside the widget reflects immediately on
     /// `HomeView` and in the statistics.
     func syncFromSharedStorage() {
+        // Refresh the widget-solved counter first — it's incremented in the
+        // extension process, so the in-memory value can lag until the app
+        // gets a chance to re-read the App Group value.
+        widgetSolvedCount = SharedStorage.readWidgetSolvedCount()
+
         guard let widgetDate = SharedStorage.readDailySolvedDate() else { return }
 
         // Update the local date if the widget's is newer.
