@@ -763,10 +763,31 @@ private final class ARChessBoardScene {
         buildSquares()
         buildCoordinateLabels()
         buildInitialPieces()
+        buildLighting()
 
         if !puzzle.playerIsWhite {
             boardContainer.orientation = simd_quatf(angle: .pi, axis: SIMD3<Float>(0, 1, 0))
         }
+    }
+
+    // Adds explicit virtual lights so the board stays clearly visible
+    // even when the room is dim and ARKit's real-world light estimate is low.
+    // The lights supplement — they don't replace — the automatic environment
+    // lighting, so well-lit rooms still look natural.
+    private func buildLighting() {
+        let key = DirectionalLight()
+        key.light.color = .white
+        key.light.intensity = 2200
+        key.light.isRealWorldProxy = false
+        key.orientation = simd_quatf(angle: -.pi / 2.3, axis: SIMD3<Float>(1, 0, 0))
+        root.addChild(key)
+
+        let fill = PointLight()
+        fill.light.color = UIColor(red: 1.0, green: 0.98, blue: 0.94, alpha: 1.0)
+        fill.light.intensity = 3000
+        fill.light.attenuationRadius = 1.5
+        fill.position = SIMD3<Float>(0, 0.5, 0)
+        root.addChild(fill)
     }
 
     // MARK: - Static geometry
