@@ -21,6 +21,7 @@ struct PuzzleARView: View {
     @State private var solveState: SolveState = .playing
     @State private var controller = ARPuzzleController()
     @State private var hasRecordedSolve = false
+    @State private var tabBarHidden = false
 
     init(puzzle: Puzzle, theme: PuzzleTheme? = nil) {
         self.initialPuzzle = puzzle
@@ -107,6 +108,14 @@ struct PuzzleARView: View {
                         .foregroundColor(DS.Colors.textSecondary)
                 }
             }
+        }
+        .toolbar(tabBarHidden ? .hidden : .visible, for: .tabBar)
+        .animation(.easeInOut(duration: 0.3), value: tabBarHidden)
+        .onAppear {
+            tabBarHidden = true
+        }
+        .onDisappear {
+            tabBarHidden = false
         }
     }
 

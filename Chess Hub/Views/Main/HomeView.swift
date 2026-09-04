@@ -40,6 +40,7 @@ struct HomeView: View {
                             VStack(spacing: DS.Spacing.md) {
                                 PuzzleRushCard()
                                 DailyPuzzleCard()
+                                ARPuzzleCard()
                             }
                             .padding(.horizontal, DS.Spacing.lg)
                         }
@@ -369,6 +370,74 @@ struct DailyPuzzleCard: View {
             }
             .buttonStyle(.plain)
         }
+    }
+}
+
+// MARK: - AR Puzzle Card
+struct ARPuzzleCard: View {
+    @Environment(PuzzleStore.self) private var store
+
+    private var accent: Color { Color(red: 0.55, green: 0.45, blue: 0.95) }
+    private var accentSoft: Color { Color(red: 0.35, green: 0.75, blue: 0.95) }
+
+    private func pickPuzzle() -> Puzzle? {
+        let unsolved = store.puzzles.filter { !store.isSolved($0.id) }
+        return unsolved.randomElement() ?? store.puzzles.randomElement()
+    }
+
+    var body: some View {
+        NavigationLink {
+            if let puzzle = pickPuzzle() {
+                PuzzleARView(puzzle: puzzle)
+            }
+        } label: {
+            HStack(spacing: DS.Spacing.md) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: DS.Radius.md)
+                        .fill(
+                            LinearGradient(
+                                colors: [accent.opacity(0.28), accentSoft.opacity(0.08)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 72, height: 72)
+                        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md).strokeBorder(accent.opacity(0.45), lineWidth: 1))
+                    Image(systemName: "arkit")
+                        .font(.system(size: 32))
+                        .foregroundColor(accent)
+                }
+
+                VStack(alignment: .leading, spacing: DS.Spacing.xs) {
+                    HStack(spacing: 4) {
+                        Text(String(localized: "AUGMENTED REALITY"))
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundColor(accent)
+                            .tracking(1.5)
+                        Image(systemName: "cube.transparent.fill")
+                            .font(.system(size: 10))
+                            .foregroundColor(accent)
+                    }
+                    Text(String(localized: "Play in AR"))
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(DS.Colors.textPrimary)
+                    Text(String(localized: "Solve puzzles in your space"))
+                        .font(.system(size: 13))
+                        .foregroundColor(DS.Colors.textTertiary)
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(DS.Colors.textTertiary)
+            }
+            .padding(DS.Spacing.md)
+            .background(DS.Colors.surfaceElevated)
+            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.lg))
+            .overlay(RoundedRectangle(cornerRadius: DS.Radius.lg).strokeBorder(accent.opacity(0.3), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
     }
 }
 
