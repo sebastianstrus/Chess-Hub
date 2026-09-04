@@ -203,6 +203,10 @@ enum WidgetPuzzleEngine {
                 return false
             }
 
+            let isCapture = pieceAtSquare != nil
+            let isCastle = isCastleMove(from: selected, to: square, in: progress.currentFEN)
+            WidgetSoundPlayer.playMove(isCapture: isCapture, isCastle: isCastle)
+
             clearIntermediate(&progress)
             applyAndTrack(uci: "\(selected)\(square)", into: &progress)
             progress.lastMoveFrom = selected
@@ -219,6 +223,9 @@ enum WidgetPuzzleEngine {
             if progress.solutionIndex >= playerMoves.count {
                 progress.solved = true
                 SharedStorage.writeDailySolvedDate(Date())
+                // Slight delay so success sound follows the move sound
+                // instead of overlapping it.
+                WidgetSoundPlayer.playSuccess(delay: 0.35)
             }
 
             SharedStorage.writeWidgetPuzzleProgress(progress)
@@ -227,6 +234,7 @@ enum WidgetPuzzleEngine {
 
         // Wrong destination — just clear selection. No red flash in widgets
         // because they can't animate; a stale flash would just look broken.
+        WidgetSoundPlayer.playFailure()
         progress.selectedSquare = nil
         SharedStorage.writeWidgetPuzzleProgress(progress)
         return false
@@ -256,9 +264,19 @@ enum WidgetPuzzleEngine {
         progress.intermediateExpiresAt = Date().addingTimeInterval(0.6)
 
         let oppUCI = playerMoves[progress.solutionIndex]
-        applyAndTrack(uci: oppUCI, into: &progress)
+        let fromSq = String(oppUCI.prefix(2))
         let toSq = String(oppUCI.dropFirst(2).prefix(2))
-        progress.lastMoveFrom = String(oppUCI.prefix(2))
+        let preMoveBoard = parsePlacement(progress.currentFEN)
+        let isCapture = preMoveBoard[toSq] != nil
+        let isCastle = isCastleMove(from: fromSq, to: toSq, in: progress.currentFEN)
+        // Delay the opponent's sound so it lines up with the ~0.32s gap the
+        // provider inserts between the intermediate and final timeline
+        // entries — otherwise both move sounds would fire back-to-back
+        // while the user's move is still animating.
+        WidgetSoundPlayer.playMove(isCapture: isCapture, isCastle: isCastle, delay: 0.32)
+
+        applyAndTrack(uci: oppUCI, into: &progress)
+        progress.lastMoveFrom = fromSq
         progress.lastMoveTo = toSq
         progress.opponentMoveTo = toSq
         progress.solutionIndex += 1
@@ -302,6 +320,10 @@ enum WidgetPuzzleEngine {
 
         var hasFollowup = false
         if from == expectedFrom && to == expectedTo && chosen == expectedPromo {
+            let preMoveBoard = parsePlacement(progress.currentFEN)
+            let isCapture = preMoveBoard[to] != nil
+            WidgetSoundPlayer.playMove(isCapture: isCapture, isCastle: false)
+
             clearIntermediate(&progress)
             applyAndTrack(uci: "\(from)\(to)\(chosen)", into: &progress)
             progress.lastMoveFrom = from
@@ -315,8 +337,10 @@ enum WidgetPuzzleEngine {
             if progress.solutionIndex >= playerMoves.count {
                 progress.solved = true
                 SharedStorage.writeDailySolvedDate(Date())
+                WidgetSoundPlayer.playSuccess(delay: 0.35)
             }
         } else {
+            WidgetSoundPlayer.playFailure()
             progress.selectedSquare = nil
         }
 
@@ -331,6 +355,19 @@ enum WidgetPuzzleEngine {
         progress.pendingPromotionTo = nil
         progress.selectedSquare = nil
         SharedStorage.writeWidgetPuzzleProgress(progress)
+    }
+
+    /// True when moving the piece at `from` to `to` in the given FEN is a
+    /// king moving two files (i.e. a castle) so the caller can pick the
+    /// castling sound to play.
+    static func isCastleMove(from: String, to: String, in fen: String) -> Bool {
+        let board = parsePlacement(fen)
+        guard let piece = board[from],
+              Character(String(piece).lowercased()) == "k",
+              let fromFile = from.first, let toFile = to.first else { return false }
+        let fromIdx = Int(fromFile.asciiValue ?? 0) - Int(Character("a").asciiValue ?? 0)
+        let toIdx = Int(toFile.asciiValue ?? 0) - Int(Character("a").asciiValue ?? 0)
+        return abs(fromIdx - toIdx) == 2
     }
 
     /// True when moving the pawn on `from` to `to` in the given FEN would

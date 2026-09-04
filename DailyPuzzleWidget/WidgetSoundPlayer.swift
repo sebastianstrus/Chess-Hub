@@ -21,13 +21,15 @@ enum WidgetSoundPlayer {
     /// Plays the sound bundled with the widget under the given base name.
     /// Silently no-ops if the sound isn't available or playback fails —
     /// missing audio should never break the interactive move flow.
-    static func play(_ name: String, volume: Float = 1.0) {
+    /// `delay` defers the start so a follow-up opponent-move sound doesn't
+    /// stomp on the user's move sound.
+    static func play(_ name: String, volume: Float = 1.0, delay: TimeInterval = 0) {
         guard let url = Bundle.main.url(forResource: name, withExtension: "mp3", subdirectory: "Sounds")
                 ?? Bundle.main.url(forResource: name, withExtension: "mp3") else {
             return
         }
 
-        queue.async {
+        let start: () -> Void = {
             configureAudioSessionIfNeeded()
             do {
                 let player = try AVAudioPlayer(contentsOf: url)
@@ -49,22 +51,28 @@ enum WidgetSoundPlayer {
                 // silently if the audio subsystem is unavailable.
             }
         }
+
+        if delay > 0 {
+            queue.asyncAfter(deadline: .now() + delay, execute: start)
+        } else {
+            queue.async(execute: start)
+        }
     }
 
     // MARK: Convenience wrappers matching the main-app SoundManager
 
-    static func playMove(isCapture: Bool = false, isCastle: Bool = false) {
+    static func playMove(isCapture: Bool = false, isCastle: Bool = false, delay: TimeInterval = 0) {
         if isCastle {
-            play("castle", volume: 0.7)
+            play("castle", volume: 0.7, delay: delay)
         } else if isCapture {
-            play("capture", volume: 0.8)
+            play("capture", volume: 0.8, delay: delay)
         } else {
-            play("move", volume: 0.6)
+            play("move", volume: 0.6, delay: delay)
         }
     }
 
-    static func playSuccess() {
-        play("success", volume: 0.3)
+    static func playSuccess(delay: TimeInterval = 0) {
+        play("success", volume: 0.3, delay: delay)
     }
 
     static func playFailure() {
