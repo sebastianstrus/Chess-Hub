@@ -702,6 +702,7 @@ private final class ARChessBoardScene {
     private var lastMoveFrom: Square?
     private var lastMoveTo: Square?
     private var checkGlowEntity: Entity?
+    private var checkGlowSquare: Square?
 
     // 3D promotion picker state
     private var promotionPickerFrom: Square?
@@ -1397,45 +1398,151 @@ private final class ARChessBoardScene {
         }
     }
 
-    /// Shows or hides the 3D red glow beneath the checked king.
+    /// Shows or hides the 3D red glow beneath the checked king, cross-fading
+    /// between positions when the check moves from one king to the other.
+    /// The bloom-in / shrink-out scale animation reads as a soft fade on the
+    /// radial-gradient glow.
     private func updateCheckGlow() {
-        checkGlowEntity?.removeFromParent()
-        checkGlowEntity = nil
+        let target = kingInCheckSquare()
 
-        guard let square = kingInCheckSquare() else { return }
+        // Same state as before — leave the current glow untouched.
+        if target == checkGlowSquare { return }
 
+        // Fade out the old glow (if any).
+        if let old = checkGlowEntity {
+            checkGlowEntity = nil
+            Self.fadeOutAndRemove(entity: old, in: boardContainer)
+        }
+        checkGlowSquare = target
+
+        // Bloom a new glow in at the freshly-checked king's square.
+        guard let square = target else { return }
         let glow = Self.makeCheckGlowEntity()
         glow.position = Self.squarePosition(
             file: square.fileIndex,
             rank: square.rankIndex,
             y: Self.boardHeight + 0.0015
         )
+        glow.scale = SIMD3<Float>(repeating: 0.35)
         boardContainer.addChild(glow)
         checkGlowEntity = glow
+
+        var scaleTarget = glow.transform
+        scaleTarget.scale = SIMD3<Float>(repeating: 1.0)
+        glow.move(
+            to: scaleTarget,
+            relativeTo: boardContainer,
+            duration: 0.35,
+            timingFunction: .easeOut
+        )
     }
 
-    /// Builds a soft red radial glow made of stacked semi-transparent discs.
-    /// Inner discs are smaller and more opaque, outer ones larger and fainter,
-    /// approximating the 2D lichess-style radial gradient.
-    private static func makeCheckGlowEntity() -> Entity {
-        let container = Entity()
-        let layers: [(radius: Float, opacity: Float)] = [
-            (squareSize * 0.30, 0.85),
-            (squareSize * 0.42, 0.55),
-            (squareSize * 0.56, 0.30),
-            (squareSize * 0.72, 0.12)
-        ]
-        for (i, layer) in layers.enumerated() {
-            let mesh = MeshResource.generateCylinder(height: 0.0002, radius: layer.radius)
-            var material = UnlitMaterial(color: .red)
-            material.blending = .transparent(opacity: .init(floatLiteral: layer.opacity))
-            let disk = ModelEntity(mesh: mesh, materials: [material])
-            // Stagger Y very slightly so overlapping transparent layers blend
-            // without z-fighting.
-            disk.position.y = Float(i) * 0.00025
-            container.addChild(disk)
+    private static func fadeOutAndRemove(
+        entity: Entity,
+        in parent: Entity,
+        duration: TimeInterval = 0.28
+    ) {
+        var shrinkTarget = entity.transform
+        shrinkTarget.scale = SIMD3<Float>(repeating: 0.01)
+        entity.move(
+            to: shrinkTarget,
+            relativeTo: parent,
+            duration: duration,
+            timingFunction: .easeIn
+        )
+
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
+            entity.removeFromParent()
         }
-        return container
+    }
+
+    /// A flat plane textured as a soft red glow. Uses a UV-mapped grayscale
+    /// mask as the material's opacity texture — RealityKit reads the red-
+    /// channel intensity of that mask as per-pixel opacity, so the plane
+    /// fades smoothly from an opaque red centre to fully transparent edges
+    /// (a true radial glow, not stacked discs).
+    private static func makeCheckGlowEntity() -> Entity {
+        let planeSize: Float = squareSize * 2.2
+        let mesh = MeshResource.generatePlane(width: planeSize, depth: planeSize)
+
+        var material = UnlitMaterial()
+        material.color = .init(
+            tint: UIColor(red: 1.0, green: 0.15, blue: 0.15, alpha: 1.0),
+            texture: nil
+        )
+        if let mask = checkGlowOpacityMask() {
+            material.blending = .transparent(
+                opacity: .init(scale: 1.0, texture: MaterialParameters.Texture(mask))
+            )
+        } else {
+            // Fallback: uniform semi-transparency if the mask couldn't be built.
+            material.blending = .transparent(opacity: .init(floatLiteral: 0.55))
+        }
+
+        return ModelEntity(mesh: mesh, materials: [material])
+    }
+
+    @MainActor private static var cachedCheckGlowOpacityMask: TextureResource?
+
+    /// Generates (once, cached) a grayscale radial mask for the check glow.
+    /// White at the centre → black at the edges. When applied as a material
+    /// opacity texture, RealityKit reads the red-channel intensity as opacity,
+    /// giving a smooth alpha falloff from centre to rim.
+    @MainActor
+    private static func checkGlowOpacityMask() -> TextureResource? {
+        if let cached = cachedCheckGlowOpacityMask { return cached }
+
+        let size = 256
+        let format = UIGraphicsImageRendererFormat.default()
+        format.opaque = true
+        let renderer = UIGraphicsImageRenderer(
+            size: CGSize(width: size, height: size),
+            format: format
+        )
+        let image = renderer.image { ctx in
+            let cg = ctx.cgContext
+            // Solid black background — fully transparent when used as an
+            // opacity mask.
+            cg.setFillColor(UIColor.black.cgColor)
+            cg.fill(CGRect(x: 0, y: 0, width: size, height: size))
+
+            // White-to-black radial gradient. Locations chosen so the bright
+            // core is small and the falloff is long, matching the 2D glow.
+            let colors: CFArray = [
+                UIColor(white: 1.00, alpha: 1.0).cgColor,
+                UIColor(white: 0.85, alpha: 1.0).cgColor,
+                UIColor(white: 0.45, alpha: 1.0).cgColor,
+                UIColor(white: 0.15, alpha: 1.0).cgColor,
+                UIColor(white: 0.00, alpha: 1.0).cgColor
+            ] as CFArray
+            let locations: [CGFloat] = [0.0, 0.18, 0.45, 0.75, 1.0]
+            let space = CGColorSpaceCreateDeviceRGB()
+            guard let gradient = CGGradient(
+                colorsSpace: space,
+                colors: colors,
+                locations: locations
+            ) else { return }
+            cg.drawRadialGradient(
+                gradient,
+                startCenter: CGPoint(x: CGFloat(size) / 2, y: CGFloat(size) / 2),
+                startRadius: 0,
+                endCenter: CGPoint(x: CGFloat(size) / 2, y: CGFloat(size) / 2),
+                endRadius: CGFloat(size) / 2,
+                options: []
+            )
+        }
+        guard let cgImage = image.cgImage else { return nil }
+        // .raw semantic keeps the grayscale values unmodified — no color-space
+        // gamma correction that would distort the mask.
+        let options = TextureResource.CreateOptions(semantic: .raw)
+        let texture = try? TextureResource(
+            image: cgImage,
+            withName: "arCheckGlowMask",
+            options: options
+        )
+        cachedCheckGlowOpacityMask = texture
+        return texture
     }
 
     // MARK: - Highlights
