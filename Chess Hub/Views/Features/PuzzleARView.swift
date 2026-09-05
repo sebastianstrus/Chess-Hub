@@ -981,13 +981,43 @@ private final class ARChessBoardScene {
             return
         }
 
-        // Intersect the ray with the board's top surface (in local space).
-        guard let local = intersectRayInLocal(
+        // Test the ray against each piece's central vertical axis — taps
+        // anywhere on the piece body (base, middle, top) resolve to that
+        // piece's square rather than projecting through the top of the
+        // piece onto the board plane behind it.
+        let pieceHitSquare = pieceSquareUnderRay(
+            rayOrigin: rayOrigin,
+            rayDirection: rayDirection
+        )
+
+        // Fallback: intersect the ray with the board's top surface for
+        // taps on empty squares (move targets, cancel taps, etc.).
+        let planeHitSquare: Square?
+        if let local = intersectRayInLocal(
             rayOrigin: rayOrigin,
             rayDirection: rayDirection,
             atLocalY: Self.boardHeight + 0.001
-        ) else { return }
-        guard let tapped = squareAtLocalPoint(local) else { return }
+        ) {
+            planeHitSquare = squareAtLocalPoint(local)
+        } else {
+            planeHitSquare = nil
+        }
+
+        // Prefer the plane hit when it lands on a legal destination — this
+        // preserves the ability to tap empty highlighted squares (moves,
+        // castling) even when the tap is visually near another piece.
+        let tapped: Square
+        if selectedSquare != nil,
+           let plane = planeHitSquare,
+           legalDestinations.contains(plane) {
+            tapped = plane
+        } else if let piece = pieceHitSquare {
+            tapped = piece
+        } else if let plane = planeHitSquare {
+            tapped = plane
+        } else {
+            return
+        }
 
         if let sel = selectedSquare {
             if legalDestinations.contains(tapped) {
@@ -1002,6 +1032,72 @@ private final class ARChessBoardScene {
             SoundManager.shared.playSelection()
             select(square: tapped)
         }
+    }
+
+    /// Find the front-most piece whose central vertical axis passes within
+    /// its silhouette radius of the tap ray. Mirrors the promotion-picker
+    /// tap logic so taps on the top or side of a tall piece register on
+    /// the piece itself rather than projecting through it.
+    private func pieceSquareUnderRay(rayOrigin: SIMD3<Float>,
+                                     rayDirection: SIMD3<Float>) -> Square? {
+        let localOrigin    = boardContainer.convert(position: rayOrigin, from: nil)
+        let localDirection = boardContainer.convert(direction: rayDirection, from: nil)
+
+        let pieceHeight: Float = Self.squareSize
+        let pieceBase = Self.pieceBaseY
+        let pieceTop  = pieceBase + pieceHeight
+        let yTolerance: Float = pieceHeight * 0.25
+        // Slightly under half a square so adjacent squares' hit regions
+        // don't overlap while still forgiving off-center taps.
+        let hitRadius: Float = Self.squareSize * 0.45
+
+        let horizMagSq = localDirection.x * localDirection.x
+                       + localDirection.z * localDirection.z
+        let horizMag   = sqrt(horizMagSq)
+
+        var bestSquare: Square? = nil
+        var bestS: Float = .infinity
+
+        for (square, _) in pieces {
+            let pos = Self.squarePosition(
+                file: square.fileIndex,
+                rank: square.rankIndex,
+                y: pieceBase
+            )
+            let dx = pos.x - localOrigin.x
+            let dz = pos.z - localOrigin.z
+
+            let perpDist: Float
+            let closestY: Float
+            let s: Float
+
+            if horizMag > 1e-5 {
+                let cross = localDirection.x * dz - localDirection.z * dx
+                perpDist = abs(cross) / horizMag
+                s = (dx * localDirection.x + dz * localDirection.z) / horizMagSq
+                closestY = localOrigin.y + s * localDirection.y
+            } else {
+                perpDist = sqrt(dx * dx + dz * dz)
+                closestY = localOrigin.y
+                s = abs(localDirection.y) > 1e-5
+                    ? (pieceBase - localOrigin.y) / localDirection.y
+                    : 0
+            }
+
+            guard perpDist <= hitRadius else { continue }
+            guard closestY >= pieceBase - yTolerance,
+                  closestY <= pieceTop  + yTolerance else { continue }
+            guard s > 0 else { continue }
+
+            // Front-most piece (smallest ray parameter) wins so occluding
+            // pieces don't get shadowed by pieces behind them.
+            if s < bestS {
+                bestS = s
+                bestSquare = square
+            }
+        }
+
+        return bestSquare
     }
 
     private func handlePromotionTap(rayOrigin: SIMD3<Float>, rayDirection: SIMD3<Float>) {
