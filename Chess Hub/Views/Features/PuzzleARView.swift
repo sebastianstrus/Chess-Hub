@@ -110,7 +110,7 @@ struct PuzzleARView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text("AR View")
+                Text(String(localized: "Puzzle #\(currentPuzzle.id)"))
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(DS.Colors.textPrimary)
             }
