@@ -18,6 +18,19 @@ struct HomeView: View {
                             .padding(.bottom, DS.Spacing.xl)
 
                         VStack(alignment: .leading, spacing: DS.Spacing.md) {
+                            SectionHeader(title: String(localized: "Quick Challenge"), subtitle: String(localized: "Jump right in"))
+                                .padding(.horizontal, DS.Spacing.lg)
+                            
+                            VStack(spacing: DS.Spacing.md) {
+                                ARPuzzleCard()
+                                DailyPuzzleCard()
+                                PuzzleRushCard()
+                            }
+                            .padding(.horizontal, DS.Spacing.lg)
+                        }
+                        .padding(.bottom, DS.Spacing.xl)
+                        
+                        VStack(alignment: .leading, spacing: DS.Spacing.md) {
                             SectionHeader(title: String(localized: "Featured Categories"), subtitle: String(localized: "Choose your challenge"))
                                 .padding(.horizontal, DS.Spacing.lg)
                             CategoryGridView()
@@ -30,19 +43,6 @@ struct HomeView: View {
                                 .padding(.horizontal, DS.Spacing.lg)
                             RecentlySolvedSection()
                                 .padding(.horizontal, DS.Spacing.lg)
-                        }
-                        .padding(.bottom, DS.Spacing.xl)
-
-                        VStack(alignment: .leading, spacing: DS.Spacing.md) {
-                            SectionHeader(title: String(localized: "Quick Challenge"), subtitle: String(localized: "Jump right in"))
-                                .padding(.horizontal, DS.Spacing.lg)
-                            
-                            VStack(spacing: DS.Spacing.md) {
-                                PuzzleRushCard()
-                                DailyPuzzleCard()
-                                ARPuzzleCard()
-                            }
-                            .padding(.horizontal, DS.Spacing.lg)
                         }
                         .padding(.bottom, DS.Spacing.xxxl)
                     }
