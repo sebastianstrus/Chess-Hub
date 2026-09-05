@@ -22,7 +22,7 @@ struct PuzzleARView: View {
     @State private var controller = ARPuzzleController()
     @State private var hasRecordedSolve = false
     @State private var tabBarHidden = false
-    @State private var lightingEnabled = false
+    @AppStorage("puzzleARLightingEnabled") private var lightingEnabled = false
 
     init(puzzle: Puzzle, theme: PuzzleTheme? = nil) {
         self.initialPuzzle = puzzle

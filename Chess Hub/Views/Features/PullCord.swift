@@ -43,9 +43,7 @@ struct PullCord: View {
 
                     physics.endDrag()
 
-                    if distance < 10 {
-                        onPull()
-                    } else {
+                    if distance >= 30 {
                         onPull()
                     }
                 }
