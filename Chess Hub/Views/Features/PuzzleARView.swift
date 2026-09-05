@@ -1020,7 +1020,9 @@ private final class ARChessBoardScene {
         }
 
         if let sel = selectedSquare {
-            if legalDestinations.contains(tapped) {
+            if tapped == sel {
+                clearSelection()
+            } else if legalDestinations.contains(tapped) {
                 tryMove(from: sel, to: tapped)
             } else if let piece = board.position.piece(at: tapped), isPlayerPiece(piece) {
                 SoundManager.shared.playSelection()
