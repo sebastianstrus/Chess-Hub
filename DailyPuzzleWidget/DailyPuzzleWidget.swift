@@ -549,13 +549,13 @@ struct InteractiveWidgetChessBoard: View {
             }
         }
 
-            pieceLayer(pieces: pieces)
-
             if let checkSquare {
                 checkGlowLayer(square: checkSquare)
                     .id(checkSquare)
                     .transition(.opacity)
             }
+
+            pieceLayer(pieces: pieces)
 
             if let pendingFrom, let pendingTo, !isSolved {
                 promotionPickerLayer(from: pendingFrom, to: pendingTo)
