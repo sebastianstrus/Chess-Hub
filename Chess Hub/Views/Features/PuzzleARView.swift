@@ -919,7 +919,11 @@ private final class ARChessBoardScene {
             alignment: .center,
             lineBreakMode: .byTruncatingTail
         )
-        let material = UnlitMaterial(color: UIColor(red: 0.94, green: 0.86, blue: 0.62, alpha: 1.0))
+        let material = SimpleMaterial(
+            color: UIColor(red: 0.94, green: 0.86, blue: 0.62, alpha: 1.0),
+            roughness: 0.5,
+            isMetallic: false
+        )
         let textEntity = ModelEntity(mesh: mesh, materials: [material])
         textEntity.position = -mesh.bounds.center
 
