@@ -448,7 +448,7 @@ struct ARBoardContainerView: UIViewRepresentable {
         private var pinchStartScale: Float?
 
         private static let minBoardScale: Float = 0.3
-        private static let maxBoardScale: Float = 3.0
+        private static let maxBoardScale: Float = 6.0
 
         private var lightingEnabled: Bool = false
 
