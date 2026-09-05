@@ -576,6 +576,7 @@ struct ARBoardContainerView: UIViewRepresentable {
                 let newYaw = startYaw - Float(recognizer.rotation)
                 boardYaw = newYaw
                 boardManipulator.orientation = simd_quatf(angle: newYaw, axis: SIMD3<Float>(0, 1, 0))
+                scene?.setBoardYaw(newYaw)
             case .ended, .cancelled, .failed:
                 rotationStartYaw = nil
             default:
@@ -682,6 +683,7 @@ struct ARBoardContainerView: UIViewRepresentable {
             boardAnchor = anchor
             boardManipulator = manipulator
             self.scene = scene
+            scene.setBoardYaw(self.boardYaw)
             scene.setLightingEnabled(lightingEnabled)
 
             Task { @MainActor in
@@ -765,6 +767,11 @@ private final class ARChessBoardScene {
     // Lighting
     private var keyLight: DirectionalLight?
     private var fillLight: PointLight?
+    // Current yaw of the board manipulator (as tracked by the coordinator).
+    // Used to counter-rotate the key light so its world-space direction — and
+    // therefore the shadow direction — stays constant when the user rotates
+    // the board.
+    private var boardYaw: Float = 0
 
     // Geometry
     static let boardSize: Float   = 0.30
@@ -815,6 +822,32 @@ private final class ARChessBoardScene {
         }
     }
 
+    // World-space orientation we want the key light (and its shadow) to have.
+    // Kept as a constant so it can be composed with the current board yaw to
+    // keep the shadow direction fixed while the board rotates under the user's
+    // gesture.
+    private static let keyLightBaseOrientation = simd_quatf(
+        angle: -.pi / 2.3,
+        axis: SIMD3<Float>(1, 0, 0)
+    )
+
+    // The key light lives inside `root`, which is a child of the user-rotated
+    // manipulator entity. Counter-rotating the light by the current board yaw
+    // keeps its effective world orientation equal to `keyLightBaseOrientation`,
+    // so the shadow is cast in the same direction regardless of board rotation.
+    private func computeKeyLightOrientation() -> simd_quatf {
+        let counterYaw = simd_quatf(angle: -boardYaw, axis: SIMD3<Float>(0, 1, 0))
+        return counterYaw * Self.keyLightBaseOrientation
+    }
+
+    // Called by the coordinator whenever the manipulator's yaw changes (on
+    // initial placement and during rotate gestures) so the key light can
+    // maintain a fixed world-space direction.
+    func setBoardYaw(_ yaw: Float) {
+        boardYaw = yaw
+        keyLight?.orientation = computeKeyLightOrientation()
+    }
+
     // Adds/removes explicit virtual lights so the board stays clearly visible
     // even when the room is dim and ARKit's real-world light estimate is low.
     // When disabled, only ARKit's automatic environment lighting is used,
@@ -833,7 +866,7 @@ private final class ARChessBoardScene {
                 maximumDistance: 1.0,
                 depthBias: 5.0
             )
-            key.orientation = simd_quatf(angle: -.pi / 2.3, axis: SIMD3<Float>(1, 0, 0))
+            key.orientation = computeKeyLightOrientation()
             root.addChild(key)
             keyLight = key
 
