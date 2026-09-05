@@ -73,6 +73,7 @@ struct PuzzleARView: View {
                 PullCord {
                     lightingEnabled.toggle()
                 }
+                .ignoresSafeArea()
             }
 
             if wrongFlash {
@@ -83,7 +84,7 @@ struct PuzzleARView: View {
 
             VStack {
                 instructionBanner
-                    .padding(.horizontal, DS.Spacing.lg)
+                    .padding(.horizontal, DS.Spacing.xxl)
                     .padding(.top, DS.Spacing.md)
                 Spacer()
                 if awaitingPromotion {

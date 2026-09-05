@@ -188,7 +188,7 @@ struct PullCord: View {
 final class CordPhysics {
 
     let anchor = CGPoint(
-        x: 290,
+        x: 278,
         y: 0
     )
 
