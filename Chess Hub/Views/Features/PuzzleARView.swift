@@ -200,26 +200,40 @@ struct PuzzleARView: View {
 
             if !autoAdvancing {
                 HStack(spacing: DS.Spacing.sm) {
-                    Button {
-                        resetPuzzle()
-                    } label: {
-                        Image(systemName: "arrow.counterclockwise")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(DS.Colors.textSecondary)
-                            .frame(width: 36, height: 36)
-                            .background(DS.Colors.surfaceElevated)
-                            .clipShape(Circle())
-                            .overlay(Circle().strokeBorder(DS.Colors.border, lineWidth: 1))
-                    }
-
-                    if solveState == .solved, let nextPuzzle {
-                        Button { loadNextPuzzle(nextPuzzle) } label: {
-                            Image(systemName: "arrow.right")
+                    if solveState == .failed {
+                        Button {
+                            dismissFailedBanner()
+                        } label: {
+                            Image(systemName: "xmark")
                                 .font(.system(size: 16, weight: .semibold))
-                                .foregroundColor(.white)
+                                .foregroundColor(DS.Colors.textSecondary)
                                 .frame(width: 36, height: 36)
-                                .background(DS.Colors.success)
+                                .background(DS.Colors.surfaceElevated)
                                 .clipShape(Circle())
+                                .overlay(Circle().strokeBorder(DS.Colors.border, lineWidth: 1))
+                        }
+                    } else {
+                        Button {
+                            resetPuzzle()
+                        } label: {
+                            Image(systemName: "arrow.counterclockwise")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(DS.Colors.textSecondary)
+                                .frame(width: 36, height: 36)
+                                .background(DS.Colors.surfaceElevated)
+                                .clipShape(Circle())
+                                .overlay(Circle().strokeBorder(DS.Colors.border, lineWidth: 1))
+                        }
+
+                        if solveState == .solved, let nextPuzzle {
+                            Button { loadNextPuzzle(nextPuzzle) } label: {
+                                Image(systemName: "arrow.right")
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundColor(.white)
+                                    .frame(width: 36, height: 36)
+                                    .background(DS.Colors.success)
+                                    .clipShape(Circle())
+                            }
                         }
                     }
                 }
@@ -271,6 +285,14 @@ struct PuzzleARView: View {
         hasRecordedSolve = false
         pendingNextPuzzle = nil
         controller.reset()
+    }
+
+    private func dismissFailedBanner() {
+        withAnimation(.easeInOut(duration: 0.3)) {
+            solveState = .playing
+            wrongFlash = false
+        }
+        controller.resumePlaying()
     }
 
     private func handleMoveResult(correct: Bool) {
@@ -335,6 +357,10 @@ final class ARPuzzleController {
 
     func reset() {
         coordinator?.resetScene()
+    }
+
+    func resumePlaying() {
+        coordinator?.resumePlaying()
     }
 
     func loadPuzzle(_ puzzle: Puzzle) {
@@ -704,6 +730,10 @@ struct ARBoardContainerView: UIViewRepresentable {
             scene?.reset()
         }
 
+        func resumePlaying() {
+            scene?.resumePlaying()
+        }
+
         func loadPuzzle(_ puzzle: Puzzle) {
             self.puzzle = puzzle
             scene?.loadPuzzle(puzzle)
@@ -1042,7 +1072,17 @@ private final class ARChessBoardScene {
     }
 
     func handleTap(rayOrigin: SIMD3<Float>, rayDirection: SIMD3<Float>) {
-        guard solveState == .playing, opponentMoved else { return }
+        guard opponentMoved else { return }
+
+        // Any board interaction auto-dismisses the "Incorrect Move" banner —
+        // the wrong move was never applied, so the player can immediately
+        // resume solving from the same position.
+        if solveState == .failed {
+            solveState = .playing
+            onSolveStateChanged(.playing)
+        }
+
+        guard solveState == .playing else { return }
 
         if awaitingPromotion {
             handlePromotionTap(rayOrigin: rayOrigin, rayDirection: rayDirection)
@@ -1357,6 +1397,15 @@ private final class ARChessBoardScene {
         }
 
         updateCheckGlow()
+    }
+
+    /// Clears the `.failed` state and returns the scene to `.playing`
+    /// without resetting the board. The incorrect move was never applied,
+    /// so the player can continue solving from the current position.
+    func resumePlaying() {
+        guard solveState == .failed else { return }
+        solveState = .playing
+        onSolveStateChanged(.playing)
     }
 
     func reset() {
