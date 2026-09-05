@@ -8,37 +8,40 @@ struct PullCord: View {
     let onPull: () -> Void
 
     @State private var physics = CordPhysics()
+    @State private var isHandleGrabbed = false // Track valid handle touch
 
     var body: some View {
         TimelineView(.animation) { timeline in
-
             Canvas { context, size in
-
-                drawCord(
-                    context: &context
-                )
+                drawCord(context: &context)
             }
             .onChange(of: timeline.date) { _, newDate in
                 physics.update(time: newDate)
             }
         }
         .frame(width: 300, height: 280)
-        .contentShape(Rectangle())
+        // Keep contentShape transparent or remove it so taps outside don't block other elements
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
+                    // On initial touch down, check if user tapped the handle
+                    if !isHandleGrabbed {
+                        if physics.isLocationOnHandle(value.startLocation) {
+                            isHandleGrabbed = true
+                        } else {
+                            return // Ignore drag if started outside handle
+                        }
+                    }
 
-                    physics.beginDrag(
-                        at: value.location
-                    )
+                    physics.beginDrag(at: value.location)
                 }
                 .onEnded { value in
+                    guard isHandleGrabbed else { return }
+                    isHandleGrabbed = false
 
                     let distance = sqrt(
-                        value.translation.width *
-                        value.translation.width +
-                        value.translation.height *
-                        value.translation.height
+                        value.translation.width * value.translation.width +
+                        value.translation.height * value.translation.height
                     )
 
                     physics.endDrag()
@@ -407,5 +410,16 @@ final class CordPhysics {
         }
 
         points[0] = anchor
+    }
+    
+    func isLocationOnHandle(_ location: CGPoint, hitRadius: CGFloat = 30) -> Bool {
+        guard let handlePos = points.last else { return false }
+        
+        // Calculate distance from tap location to handle center
+        let dx = location.x - handlePos.x
+        let dy = location.y - (handlePos.y + 15) // +15 offsets to center of handle height
+        let distance = sqrt(dx * dx + dy * dy)
+        
+        return distance <= hitRadius
     }
 }
