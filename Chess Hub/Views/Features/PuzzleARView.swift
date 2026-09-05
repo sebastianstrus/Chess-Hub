@@ -491,8 +491,10 @@ struct ARBoardContainerView: UIViewRepresentable {
         private static let maxBoardScale: Float = 6.0
 
         // Visualizations for detected horizontal planes (shown until the
-        // board is placed so users can see where they can tap).
-        private var planeVisualizations: [UUID: (anchor: AnchorEntity, model: ModelEntity)] = [:]
+        // board is placed so users can see where they can tap). Each entry
+        // has a very subtle interior fill and a bright glowing outline that
+        // traces the plane's actual detected boundary.
+        private var planeVisualizations: [UUID: (anchor: AnchorEntity, fill: ModelEntity, border: ModelEntity)] = [:]
 
         private var lightingEnabled: Bool = false
 
@@ -555,36 +557,95 @@ struct ARBoardContainerView: UIViewRepresentable {
 
         // MARK: Plane visualization
         //
-        // Draws a subtle gold-tinted overlay on each detected horizontal
-        // plane using the plane's actual detected geometry (irregular
-        // polygon). Provides a clear visual cue for where the board can be
-        // placed. Visualizations are cleared once the board is placed.
+        // Renders each detected horizontal plane as a nearly-invisible frosted
+        // interior with a bright glowing gold outline tracing the plane's
+        // actual boundary. The look is inspired by premium AR apps
+        // (Apple Object Capture, IKEA Place) — the surface feels highlighted
+        // without competing with the "Tap to place" instruction. All
+        // visualizations are cleared once the board is placed.
+
+        private static let planeBorderThickness: Float = 0.006
+        private static let planeBorderLift: Float = 0.0008
 
         private func addOrUpdatePlaneVisualization(for planeAnchor: ARPlaneAnchor) {
-            // Once the board is placed, stop showing plane guides — they'd
-            // distract from the actual puzzle.
             guard boardAnchor == nil, let arView else { return }
 
-            let geometry = planeAnchor.geometry
-            var descriptor = MeshDescriptor(name: "planeGuide-\(planeAnchor.identifier.uuidString)")
-            descriptor.positions = MeshBuffers.Positions(geometry.vertices)
-            descriptor.primitives = .triangles(geometry.triangleIndices.map { UInt32($0) })
-            guard let mesh = try? MeshResource.generate(from: [descriptor]) else { return }
+            guard let fillMesh = makePlaneFillMesh(for: planeAnchor),
+                  let borderMesh = makePlaneBorderMesh(for: planeAnchor) else { return }
 
             if let existing = planeVisualizations[planeAnchor.identifier] {
-                existing.model.model?.mesh = mesh
                 existing.anchor.setTransformMatrix(planeAnchor.transform, relativeTo: nil)
+                existing.fill.model?.mesh = fillMesh
+                existing.border.model?.mesh = borderMesh
             } else {
-                var material = UnlitMaterial()
-                material.color = .init(tint: UIColor(red: 0.87, green: 0.72, blue: 0.30, alpha: 1.0))
-                material.blending = .transparent(opacity: .init(floatLiteral: 0.28))
+                var fillMaterial = UnlitMaterial()
+                fillMaterial.color = .init(tint: UIColor.white)
+                fillMaterial.blending = .transparent(opacity: .init(floatLiteral: 0.06))
+                let fill = ModelEntity(mesh: fillMesh, materials: [fillMaterial])
 
-                let modelEntity = ModelEntity(mesh: mesh, materials: [material])
-                let anchorEntity = AnchorEntity(world: planeAnchor.transform)
-                anchorEntity.addChild(modelEntity)
-                arView.scene.addAnchor(anchorEntity)
-                planeVisualizations[planeAnchor.identifier] = (anchorEntity, modelEntity)
+                var borderMaterial = UnlitMaterial()
+                borderMaterial.color = .init(tint: UIColor(red: 0.98, green: 0.82, blue: 0.36, alpha: 1.0))
+                borderMaterial.blending = .transparent(opacity: .init(floatLiteral: 0.95))
+                let border = ModelEntity(mesh: borderMesh, materials: [borderMaterial])
+
+                let anchor = AnchorEntity(world: planeAnchor.transform)
+                anchor.addChild(fill)
+                anchor.addChild(border)
+                arView.scene.addAnchor(anchor)
+                planeVisualizations[planeAnchor.identifier] = (anchor: anchor, fill: fill, border: border)
             }
+        }
+
+        private func makePlaneFillMesh(for planeAnchor: ARPlaneAnchor) -> MeshResource? {
+            let geometry = planeAnchor.geometry
+            var descriptor = MeshDescriptor(name: "planeFill")
+            descriptor.positions = MeshBuffers.Positions(geometry.vertices)
+            descriptor.primitives = .triangles(geometry.triangleIndices.map { UInt32($0) })
+            return try? MeshResource.generate(from: [descriptor])
+        }
+
+        /// Builds a thin ring mesh hugging the plane's detected boundary.
+        /// For each boundary vertex we emit an outer vertex on the boundary
+        /// and an inner vertex offset toward the plane centroid; adjacent
+        /// pairs form quads (two triangles) that render as a clean outline.
+        private func makePlaneBorderMesh(for planeAnchor: ARPlaneAnchor) -> MeshResource? {
+            let boundary = planeAnchor.geometry.boundaryVertices
+            guard boundary.count >= 3 else { return nil }
+
+            var centroid = SIMD3<Float>.zero
+            for v in boundary { centroid += v }
+            centroid /= Float(boundary.count)
+
+            let thickness = Self.planeBorderThickness
+            let lift      = Self.planeBorderLift
+
+            var positions: [SIMD3<Float>] = []
+            positions.reserveCapacity(boundary.count * 2)
+            for v in boundary {
+                let toCenter = SIMD3<Float>(centroid.x - v.x, 0, centroid.z - v.z)
+                let len = simd_length(toCenter)
+                let inward = len > 1e-5 ? toCenter / len : SIMD3<Float>(0, 0, 0)
+                positions.append(SIMD3<Float>(v.x, v.y + lift, v.z))
+                positions.append(SIMD3<Float>(v.x + inward.x * thickness, v.y + lift, v.z + inward.z * thickness))
+            }
+
+            var indices: [UInt32] = []
+            let n = boundary.count
+            indices.reserveCapacity(n * 6)
+            for i in 0..<n {
+                let next = (i + 1) % n
+                let outerCurr = UInt32(i * 2)
+                let innerCurr = UInt32(i * 2 + 1)
+                let outerNext = UInt32(next * 2)
+                let innerNext = UInt32(next * 2 + 1)
+                indices.append(contentsOf: [outerCurr, outerNext, innerCurr])
+                indices.append(contentsOf: [innerCurr, outerNext, innerNext])
+            }
+
+            var descriptor = MeshDescriptor(name: "planeBorder")
+            descriptor.positions = MeshBuffers.Positions(positions)
+            descriptor.primitives = .triangles(indices)
+            return try? MeshResource.generate(from: [descriptor])
         }
 
         private func removePlaneVisualization(for planeAnchor: ARPlaneAnchor) {
