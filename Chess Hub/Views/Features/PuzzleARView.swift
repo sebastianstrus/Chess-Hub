@@ -9,7 +9,6 @@ struct PuzzleARView: View {
     let initialPuzzle: Puzzle
     let theme: PuzzleTheme?
 
-    @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var appState: AppState
     @Environment(PuzzleStore.self) private var store
 
@@ -114,14 +113,6 @@ struct PuzzleARView: View {
                 Text("AR View")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(DS.Colors.textPrimary)
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    dismiss()
-                } label: {
-                    Image(systemName: "xmark")
-                        .foregroundColor(DS.Colors.textSecondary)
-                }
             }
         }
         .toolbar(tabBarHidden ? .hidden : .visible, for: .tabBar)
