@@ -61,7 +61,6 @@ struct PullCord: View {
     private func drawCord(
         context: inout GraphicsContext
     ) {
-
         let points = physics.points
 
         guard points.count >= 2 else {
@@ -73,13 +72,9 @@ struct PullCord: View {
         path.move(to: points[0])
 
         if points.count == 2 {
-
             path.addLine(to: points[1])
-
         } else {
-
             for i in 1..<(points.count - 1) {
-
                 let previous = points[i]
                 let next = points[i + 1]
 
@@ -125,45 +120,57 @@ struct PullCord: View {
             )
         )
 
-        // Handle
+        // Handle (Rotated according to last segment angle)
         if let end = points.last {
+            let secondToLast = points[points.count - 2]
+            
+            // Calculate the angle of the last cord segment
+            let dx = end.x - secondToLast.x
+            let dy = end.y - secondToLast.y
+            
+            // atan2 gives angle from horizontal (right = 0 rad).
+            // Subtracting .pi / 2 aligns it so 0 rad points straight down.
+            let angle = Angle(radians: atan2(dy, dx) - .pi / 2)
 
-            let handleRect = CGRect(
-                x: end.x - 10,
-                y: end.y,
-                width: 20,
-                height: 30
-            )
+            // Draw handle inside a isolated context state to apply local rotation
+            context.drawLayer { handleContext in
+                // Move origin to end of the cord, then rotate
+                handleContext.translateBy(x: end.x, y: end.y)
+                handleContext.rotate(by: angle)
 
-            context.fill(
-                Path(
+                // Draw handle centered horizontally at x: -10 relative to the local origin
+                let handleRect = CGRect(
+                    x: -10,
+                    y: 0,
+                    width: 20,
+                    height: 30
+                )
+
+                let handlePath = Path(
                     roundedRect: handleRect,
                     cornerRadius: 7
-                ),
-                with: .linearGradient(
-                    Gradient(colors: [
-                        .white,
-                        Color.gray.opacity(0.7)
-                    ]),
-                    startPoint: CGPoint(
-                        x: handleRect.minX,
-                        y: handleRect.minY
-                    ),
-                    endPoint: CGPoint(
-                        x: handleRect.maxX,
-                        y: handleRect.maxY
+                )
+
+                // Fill Handle Gradient
+                handleContext.fill(
+                    handlePath,
+                    with: .linearGradient(
+                        Gradient(colors: [
+                            .white,
+                            Color.gray.opacity(0.7)
+                        ]),
+                        startPoint: CGPoint(x: handleRect.minX, y: handleRect.minY),
+                        endPoint: CGPoint(x: handleRect.maxX, y: handleRect.maxY)
                     )
                 )
-            )
 
-            context.stroke(
-                Path(
-                    roundedRect: handleRect,
-                    cornerRadius: 7
-                ),
-                with: .color(.black.opacity(0.25)),
-                lineWidth: 1
-            )
+                // Stroke Handle Outline
+                handleContext.stroke(
+                    handlePath,
+                    with: .color(.black.opacity(0.25)),
+                    lineWidth: 1
+                )
+            }
         }
 
         // Anchor
