@@ -490,6 +490,10 @@ struct ARBoardContainerView: UIViewRepresentable {
         private static let minBoardScale: Float = 0.3
         private static let maxBoardScale: Float = 6.0
 
+        // Visualizations for detected horizontal planes (shown until the
+        // board is placed so users can see where they can tap).
+        private var planeVisualizations: [UUID: (anchor: AnchorEntity, model: ModelEntity)] = [:]
+
         private var lightingEnabled: Bool = false
 
         private let onWrongMove: () -> Void
@@ -520,11 +524,79 @@ struct ARBoardContainerView: UIViewRepresentable {
 
         // MARK: Session delegate
         func session(_ session: ARSession, didAdd anchors: [ARAnchor]) {
-            if anchors.contains(where: { $0 is ARPlaneAnchor }) {
+            var didDetectHorizontalPlane = false
+            for anchor in anchors {
+                guard let planeAnchor = anchor as? ARPlaneAnchor,
+                      planeAnchor.alignment == .horizontal else { continue }
+                didDetectHorizontalPlane = true
+                addOrUpdatePlaneVisualization(for: planeAnchor)
+            }
+            if didDetectHorizontalPlane {
                 Task { @MainActor in
                     if !self.surfaceDetected { self.surfaceDetected = true }
                 }
             }
+        }
+
+        func session(_ session: ARSession, didUpdate anchors: [ARAnchor]) {
+            for anchor in anchors {
+                guard let planeAnchor = anchor as? ARPlaneAnchor,
+                      planeAnchor.alignment == .horizontal else { continue }
+                addOrUpdatePlaneVisualization(for: planeAnchor)
+            }
+        }
+
+        func session(_ session: ARSession, didRemove anchors: [ARAnchor]) {
+            for anchor in anchors {
+                guard let planeAnchor = anchor as? ARPlaneAnchor else { continue }
+                removePlaneVisualization(for: planeAnchor)
+            }
+        }
+
+        // MARK: Plane visualization
+        //
+        // Draws a subtle gold-tinted overlay on each detected horizontal
+        // plane using the plane's actual detected geometry (irregular
+        // polygon). Provides a clear visual cue for where the board can be
+        // placed. Visualizations are cleared once the board is placed.
+
+        private func addOrUpdatePlaneVisualization(for planeAnchor: ARPlaneAnchor) {
+            // Once the board is placed, stop showing plane guides — they'd
+            // distract from the actual puzzle.
+            guard boardAnchor == nil, let arView else { return }
+
+            let geometry = planeAnchor.geometry
+            var descriptor = MeshDescriptor(name: "planeGuide-\(planeAnchor.identifier.uuidString)")
+            descriptor.positions = MeshBuffers.Positions(geometry.vertices)
+            descriptor.primitives = .triangles(geometry.triangleIndices.map { UInt32($0) })
+            guard let mesh = try? MeshResource.generate(from: [descriptor]) else { return }
+
+            if let existing = planeVisualizations[planeAnchor.identifier] {
+                existing.model.model?.mesh = mesh
+                existing.anchor.setTransformMatrix(planeAnchor.transform, relativeTo: nil)
+            } else {
+                var material = UnlitMaterial()
+                material.color = .init(tint: UIColor(red: 0.87, green: 0.72, blue: 0.30, alpha: 1.0))
+                material.blending = .transparent(opacity: .init(floatLiteral: 0.28))
+
+                let modelEntity = ModelEntity(mesh: mesh, materials: [material])
+                let anchorEntity = AnchorEntity(world: planeAnchor.transform)
+                anchorEntity.addChild(modelEntity)
+                arView.scene.addAnchor(anchorEntity)
+                planeVisualizations[planeAnchor.identifier] = (anchorEntity, modelEntity)
+            }
+        }
+
+        private func removePlaneVisualization(for planeAnchor: ARPlaneAnchor) {
+            guard let entry = planeVisualizations.removeValue(forKey: planeAnchor.identifier) else { return }
+            entry.anchor.removeFromParent()
+        }
+
+        private func clearAllPlaneVisualizations() {
+            for (_, entry) in planeVisualizations {
+                entry.anchor.removeFromParent()
+            }
+            planeVisualizations.removeAll()
         }
 
         // MARK: Tap handling
@@ -668,6 +740,7 @@ struct ARBoardContainerView: UIViewRepresentable {
 
         private func placeBoard(at transform: simd_float4x4, in arView: ARView) {
             boardAnchor?.removeFromParent()
+            clearAllPlaneVisualizations()
 
             // Anchor stays fixed at the raycast hit and is never rotated,
             // scaled, or translated. All user-driven transforms go on the
