@@ -831,7 +831,7 @@ private final class ARChessBoardScene {
     // azimuth places the light on the user's initial right so shadows fall to
     // their initial left rather than being hidden behind the pieces.
     private static let keyLightBaseOrientation: simd_quatf = {
-        let elevation = simd_quatf(angle: -.pi / 4, axis: SIMD3<Float>(1, 0, 0))
+        let elevation = simd_quatf(angle: -.pi / 3, axis: SIMD3<Float>(1, 0, 0))
         let azimuth   = simd_quatf(angle:  .pi / 2, axis: SIMD3<Float>(0, 1, 0))
         return azimuth * elevation
     }()
