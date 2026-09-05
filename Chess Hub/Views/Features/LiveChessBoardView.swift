@@ -570,7 +570,7 @@ struct LiveChessBoardView: View {
             state.legalDestinations = []
             return
         }
-        tryMove(from: from, to: to)
+        tryMove(from: from, to: to, isDrag: true)
     }
 
     private func onTap(_ loc: CGPoint, sqSize: CGFloat) {
@@ -602,7 +602,7 @@ struct LiveChessBoardView: View {
 
     // MARK: - Move logic
 
-    private func tryMove(from: Square, to: Square) {
+    private func tryMove(from: Square, to: Square, isDrag: Bool = false) {
         state.selectedSquare    = nil
         state.legalDestinations = []
 
@@ -615,10 +615,10 @@ struct LiveChessBoardView: View {
             return
         }
 
-        performPlayerMove(from: from, to: to, promotion: nil)
+        performPlayerMove(from: from, to: to, promotion: nil, isDrag: isDrag)
     }
 
-    private func performPlayerMove(from: Square, to: Square, promotion: Piece.Kind?) {
+    private func performPlayerMove(from: Square, to: Square, promotion: Piece.Kind?, isDrag: Bool = false) {
         guard state.solutionIndex < puzzle.playerMoves.count else { return }
         let expected = puzzle.playerMoves[state.solutionIndex]
         guard let (expFrom, expTo, expPromotion) = state.parseUCI(expected) else { return }
@@ -633,7 +633,7 @@ struct LiveChessBoardView: View {
             && moveDeliversCheckmate(from: from, to: to, promotion: promotion)
 
         if matchesExpected || isAlternateMate {
-            state.move(from: from, to: to, promotion: promotion)
+            state.move(from: from, to: to, promotion: promotion, animated: !isDrag)
             state.lastMoveFrom   = from
             state.lastMoveTo     = to
             state.solutionIndex += 1
