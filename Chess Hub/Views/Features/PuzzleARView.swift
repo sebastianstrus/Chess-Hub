@@ -813,6 +813,12 @@ private final class ARChessBoardScene {
             key.light.color = .white
             key.light.intensity = 2200
             key.light.isRealWorldProxy = false
+            // Cast shadows from pieces onto the board so the scene reads
+            // as physically grounded once the virtual key light kicks in.
+            key.shadow = DirectionalLightComponent.Shadow(
+                maximumDistance: 1.0,
+                depthBias: 5.0
+            )
             key.orientation = simd_quatf(angle: -.pi / 2.3, axis: SIMD3<Float>(1, 0, 0))
             root.addChild(key)
             keyLight = key
