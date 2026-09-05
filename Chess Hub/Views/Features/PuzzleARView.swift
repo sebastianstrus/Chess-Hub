@@ -22,6 +22,7 @@ struct PuzzleARView: View {
     @State private var controller = ARPuzzleController()
     @State private var hasRecordedSolve = false
     @State private var tabBarHidden = false
+    @State private var pendingNextPuzzle: Puzzle?
     @AppStorage("puzzleARLightingEnabled") private var lightingEnabled = false
 
     init(puzzle: Puzzle, theme: PuzzleTheme? = nil) {
@@ -63,8 +64,14 @@ struct PuzzleARView: View {
                     withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
                         solveState = newState
                     }
-                    if newState == .playing {
+                    switch newState {
+                    case .playing:
                         hasRecordedSolve = false
+                        pendingNextPuzzle = nil
+                    case .solved:
+                        pendingNextPuzzle = computeNextPuzzle()
+                    case .failed:
+                        pendingNextPuzzle = nil
                     }
                 }
             )
@@ -166,7 +173,7 @@ struct PuzzleARView: View {
 
     @ViewBuilder
     private var resultBanner: some View {
-        let nextPuzzle = store.nextPuzzle(after: currentPuzzle, in: theme)
+        let nextPuzzle = pendingNextPuzzle
         let autoAdvancing = solveState == .solved && appState.autoAdvanceEnabled && nextPuzzle != nil
 
         HStack(spacing: DS.Spacing.sm) {
@@ -271,6 +278,7 @@ struct PuzzleARView: View {
             wrongFlash = false
         }
         hasRecordedSolve = false
+        pendingNextPuzzle = nil
         controller.reset()
     }
 
@@ -288,8 +296,11 @@ struct PuzzleARView: View {
                     hasRecordedSolve = true
                     store.markSolvedInAR(puzzleID)
 
-                    if appState.autoAdvanceEnabled,
-                       let nextPuzzle = store.nextPuzzle(after: currentPuzzle, in: theme) {
+                    if pendingNextPuzzle == nil {
+                        pendingNextPuzzle = computeNextPuzzle()
+                    }
+
+                    if appState.autoAdvanceEnabled, let nextPuzzle = pendingNextPuzzle {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                             guard solveState == .solved, currentPuzzle.id == puzzleID else { return }
                             loadNextPuzzle(nextPuzzle)
@@ -307,7 +318,19 @@ struct PuzzleARView: View {
             awaitingPromotion = false
         }
         hasRecordedSolve = false
+        pendingNextPuzzle = nil
         controller.loadPuzzle(next)
+    }
+
+    // Returns the next puzzle to advance to. Uses the theme's ordered list
+    // when available; otherwise falls back to a random unsolved puzzle
+    // (used by "Play in AR" from HomeView, where no theme is set).
+    private func computeNextPuzzle() -> Puzzle? {
+        if let theme {
+            return store.nextPuzzle(after: currentPuzzle, in: theme)
+        }
+        let candidates = store.puzzles.filter { $0.id != currentPuzzle.id && !store.isSolved($0.id) }
+        return candidates.randomElement() ?? store.puzzles.first { $0.id != currentPuzzle.id }
     }
 }
 
