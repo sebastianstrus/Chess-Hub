@@ -457,12 +457,26 @@ struct FlowLayout: Layout {
 
 extension String {
     func camelCaseToWords() -> String {
-        unicodeScalars.reduce("") { result, scalar in
-            if CharacterSet.uppercaseLetters.contains(scalar) && !result.isEmpty {
-                return result + " " + String(scalar)
+        var result = ""
+        var previous: Unicode.Scalar?
+        for scalar in unicodeScalars {
+            if let prev = previous {
+                let prevIsLower = CharacterSet.lowercaseLetters.contains(prev)
+                let prevIsLetter = CharacterSet.letters.contains(prev)
+                let prevIsDigit = CharacterSet.decimalDigits.contains(prev)
+                let currIsUpper = CharacterSet.uppercaseLetters.contains(scalar)
+                let currIsLetter = CharacterSet.letters.contains(scalar)
+                let currIsDigit = CharacterSet.decimalDigits.contains(scalar)
+
+                if (prevIsLower && currIsUpper)
+                    || (prevIsLetter && currIsDigit)
+                    || (prevIsDigit && currIsLetter) {
+                    result += " "
+                }
             }
-            return result + String(scalar)
+            result += String(scalar)
+            previous = scalar
         }
-        .capitalized
+        return result.capitalized
     }
 }
