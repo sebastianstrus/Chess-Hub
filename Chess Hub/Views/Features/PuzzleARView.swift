@@ -24,6 +24,7 @@ struct PuzzleARView: View {
     @State private var pendingNextPuzzle: Puzzle?
     @State private var dismissedInstructionKeys: Set<String> = []
     @AppStorage("puzzleARLightingEnabled") private var lightingEnabled = false
+    @AppStorage("puzzleAR2DMode") private var mode2DEnabled = false
 
     init(puzzle: Puzzle, theme: PuzzleTheme? = nil) {
         self.initialPuzzle = puzzle
@@ -44,6 +45,7 @@ struct PuzzleARView: View {
                 boardTheme: appState.boardTheme,
                 controller: controller,
                 lightingEnabled: lightingEnabled,
+                mode2DEnabled: mode2DEnabled,
                 boardPlaced: $boardPlaced,
                 surfaceDetected: $surfaceDetected,
                 onWrongMove: { flashWrong() },
@@ -81,6 +83,23 @@ struct PuzzleARView: View {
                     lightingEnabled.toggle()
                 }
                 .ignoresSafeArea()
+            }
+            .overlay(alignment: .topTrailing) {
+                Button {
+                    mode2DEnabled.toggle()
+                    SoundManager.shared.playSelection()
+                } label: {
+                    Text(mode2DEnabled ? "3D" : "2D")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundColor(DS.Colors.textPrimary)
+                        .frame(width: 44, height: 44)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .overlay(Circle().strokeBorder(DS.Colors.border, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .padding(.top, DS.Spacing.sm)
+                .padding(.trailing, 70)
+                .accessibilityLabel(mode2DEnabled ? "Switch to 3D pieces" : "Switch to 2D pieces")
             }
 
             if wrongFlash {
@@ -396,6 +415,7 @@ struct ARBoardContainerView: UIViewRepresentable {
     let boardTheme: DS.BoardTheme
     let controller: ARPuzzleController
     let lightingEnabled: Bool
+    let mode2DEnabled: Bool
     @Binding var boardPlaced: Bool
     @Binding var surfaceDetected: Bool
 
@@ -409,6 +429,7 @@ struct ARBoardContainerView: UIViewRepresentable {
         let coord = Coordinator(
             puzzle: puzzle,
             boardTheme: boardTheme,
+            initial2DMode: mode2DEnabled,
             boardPlaced: $boardPlaced,
             surfaceDetected: $surfaceDetected,
             onWrongMove: onWrongMove,
@@ -475,6 +496,7 @@ struct ARBoardContainerView: UIViewRepresentable {
 
     func updateUIView(_ uiView: ARView, context: Context) {
         context.coordinator.setLightingEnabled(lightingEnabled)
+        context.coordinator.set2DMode(mode2DEnabled)
     }
 
     static func dismantleUIView(_ uiView: ARView, coordinator: Coordinator) {
@@ -518,6 +540,7 @@ struct ARBoardContainerView: UIViewRepresentable {
         private var planeVisualizations: [UUID: (anchor: AnchorEntity, fill: ModelEntity, border: ModelEntity)] = [:]
 
         private var lightingEnabled: Bool = false
+        private var is2DMode: Bool = false
 
         private let onWrongMove: () -> Void
         private let onPromotionRequired: (Square, Square) -> Void
@@ -527,6 +550,7 @@ struct ARBoardContainerView: UIViewRepresentable {
 
         init(puzzle: Puzzle,
              boardTheme: DS.BoardTheme,
+             initial2DMode: Bool,
              boardPlaced: Binding<Bool>,
              surfaceDetected: Binding<Bool>,
              onWrongMove: @escaping () -> Void,
@@ -536,6 +560,7 @@ struct ARBoardContainerView: UIViewRepresentable {
              onSolveStateChanged: @escaping (PuzzleARView.SolveState) -> Void) {
             self.puzzle = puzzle
             self.boardTheme = boardTheme
+            self.is2DMode = initial2DMode
             self._boardPlaced = boardPlaced
             self._surfaceDetected = surfaceDetected
             self.onWrongMove = onWrongMove
@@ -855,6 +880,7 @@ struct ARBoardContainerView: UIViewRepresentable {
             let scene = ARChessBoardScene(
                 puzzle: puzzle,
                 boardTheme: boardTheme,
+                initial2DMode: is2DMode,
                 onWrongMove: onWrongMove,
                 onPromotionRequired: onPromotionRequired,
                 onPromotionResolved: onPromotionResolved,
@@ -899,6 +925,11 @@ struct ARBoardContainerView: UIViewRepresentable {
         func setLightingEnabled(_ enabled: Bool) {
             lightingEnabled = enabled
             scene?.setLightingEnabled(enabled)
+        }
+
+        func set2DMode(_ enabled: Bool) {
+            is2DMode = enabled
+            scene?.set2DMode(enabled)
         }
     }
 }
@@ -979,8 +1010,16 @@ private final class ARChessBoardScene {
     private static let darkLastMoveColor  = UIColor(red: 0.667, green: 0.667, blue: 0.267, alpha: 1.0)
     private static let indicatorColor     = UIColor(red: 0.87,  green: 0.72,  blue: 0.30,  alpha: 0.9)
 
+    // Whether pieces render as flat 2D image planes (true) or 3D USDZ
+    // models (false). Toggled at runtime via `set2DMode(_:)`, which animates
+    // the swap in place; when a new scene is created (e.g. loading a new
+    // puzzle), the current mode is passed in via `initial2DMode` so the
+    // scene starts in the correct representation.
+    private var is2DMode: Bool = false
+
     init(puzzle: Puzzle,
          boardTheme: DS.BoardTheme,
+         initial2DMode: Bool,
          onWrongMove: @escaping () -> Void,
          onPromotionRequired: @escaping (Square, Square) -> Void,
          onPromotionResolved: @escaping () -> Void,
@@ -989,6 +1028,7 @@ private final class ARChessBoardScene {
         self.puzzle = puzzle
         self.lightSquareColor = UIColor(boardTheme.lightSquare)
         self.darkSquareColor = UIColor(boardTheme.darkSquare)
+        self.is2DMode = initial2DMode
         self.onWrongMove = onWrongMove
         self.onPromotionRequired = onPromotionRequired
         self.onPromotionResolved = onPromotionResolved
@@ -1048,6 +1088,74 @@ private final class ARChessBoardScene {
     func setBoardYaw(_ yaw: Float) {
         boardYaw = yaw
         keyLight?.orientation = computeKeyLightOrientation()
+    }
+
+    /// Switches between 3D USDZ pieces and flat 2D image planes at
+    /// runtime. Existing pieces are shrunk into the board and replaced
+    /// with the new representation, which then blooms back to full size.
+    /// The board layout, highlights and puzzle state are untouched — only
+    /// the piece visuals change.
+    func set2DMode(_ enabled: Bool) {
+        guard is2DMode != enabled else { return }
+        is2DMode = enabled
+
+        // A promotion picker floating above the board would be left
+        // dangling by the swap; dismiss it cleanly.
+        if awaitingPromotion {
+            clearPromotionPicker()
+            awaitingPromotion = false
+            onPromotionResolved()
+        }
+
+        let outgoing = pieces
+        let infos = pieceInfo
+        pieces.removeAll()
+        pieceInfo.removeAll()
+        clearLegalMoveIndicators()
+
+        let shrinkDuration: TimeInterval = 0.28
+        let bloomDuration:  TimeInterval = 0.40
+
+        for entity in outgoing.values {
+            var target = entity.transform
+            target.scale = SIMD3<Float>(repeating: 0.01)
+            entity.move(
+                to: target,
+                relativeTo: boardContainer,
+                duration: shrinkDuration,
+                timingFunction: .easeIn
+            )
+        }
+
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(shrinkDuration * 1_000_000_000))
+            for entity in outgoing.values { entity.removeFromParent() }
+
+            for (square, info) in infos {
+                let pieceEntity = makePieceContainer(kind: info.kind, color: info.color)
+                pieceEntity.position = Self.squarePosition(
+                    file: square.fileIndex,
+                    rank: square.rankIndex,
+                    y: Self.pieceBaseY
+                )
+                pieceEntity.scale = SIMD3<Float>(repeating: 0.01)
+                boardContainer.addChild(pieceEntity)
+
+                var target = pieceEntity.transform
+                target.scale = SIMD3<Float>(repeating: 1.0)
+                pieceEntity.move(
+                    to: target,
+                    relativeTo: boardContainer,
+                    duration: bloomDuration,
+                    timingFunction: .easeOut
+                )
+
+                pieces[square] = pieceEntity
+                pieceInfo[square] = info
+            }
+
+            updateCheckGlow()
+        }
     }
 
     // Adds/removes explicit virtual lights so the board stays clearly visible
@@ -1197,12 +1305,7 @@ private final class ARChessBoardScene {
         guard let position = Position(fen: puzzle.fen) else { return }
 
         for piece in position.pieces {
-            let rawEntity = ChessPieceEntityFactory.loadPiece(kind: piece.kind, color: piece.color)
-
-            let pieceEntity = Entity()
-            pieceEntity.addChild(rawEntity)
-
-            rawEntity.orientation = Self.pieceOrientation(kind: piece.kind, color: piece.color)
+            let pieceEntity = makePieceContainer(kind: piece.kind, color: piece.color)
 
             pieceEntity.position = Self.squarePosition(
                 file: piece.square.fileIndex,
@@ -1217,6 +1320,25 @@ private final class ARChessBoardScene {
         }
 
         updateCheckGlow()
+    }
+
+    /// Builds a piece container Entity holding the raw rendered piece
+    /// (either a 3D USDZ model or a flat 2D image plane, depending on the
+    /// current mode). The container's position is where the piece appears
+    /// on the board; the child holds the orientation appropriate to the
+    /// current representation.
+    private func makePieceContainer(kind: Piece.Kind, color: Piece.Color) -> Entity {
+        let rawEntity: Entity
+        if is2DMode {
+            rawEntity = Chess2DPieceEntityFactory.loadPiece(kind: kind, color: color)
+            rawEntity.orientation = Self.pieceOrientation2D(color: color)
+        } else {
+            rawEntity = ChessPieceEntityFactory.loadPiece(kind: kind, color: color)
+            rawEntity.orientation = Self.pieceOrientation(kind: kind, color: color)
+        }
+        let container = Entity()
+        container.addChild(rawEntity)
+        return container
     }
 
     // MARK: - Public interface
@@ -1307,6 +1429,10 @@ private final class ARChessBoardScene {
     /// the piece itself rather than projecting through it.
     private func pieceSquareUnderRay(rayOrigin: SIMD3<Float>,
                                      rayDirection: SIMD3<Float>) -> Square? {
+        // In 2D mode pieces are flat planes with no vertical extent, so
+        // fall back to the board-plane hit test in the caller.
+        if is2DMode { return nil }
+
         let localOrigin    = boardContainer.convert(position: rayOrigin, from: nil)
         let localDirection = boardContainer.convert(direction: rayDirection, from: nil)
 
@@ -1524,12 +1650,7 @@ private final class ARChessBoardScene {
         guard let position = Position(fen: puzzle.fen) else { return }
 
         for piece in position.pieces {
-            let rawEntity = ChessPieceEntityFactory.loadPiece(kind: piece.kind, color: piece.color)
-
-            let pieceEntity = Entity()
-            pieceEntity.addChild(rawEntity)
-
-            rawEntity.orientation = Self.pieceOrientation(kind: piece.kind, color: piece.color)
+            let pieceEntity = makePieceContainer(kind: piece.kind, color: piece.color)
 
             let finalPos = Self.squarePosition(
                 file: piece.square.fileIndex,
@@ -1799,13 +1920,7 @@ private final class ARChessBoardScene {
 
         if let promotion {
             Task { @MainActor in
-                let rawPromoted = ChessPieceEntityFactory.loadPiece(kind: promotion, color: info.color)
-
-                let promotedContainer = Entity()
-                promotedContainer.addChild(rawPromoted)
-
-                rawPromoted.orientation = Self.pieceOrientation(kind: promotion, color: info.color)
-
+                let promotedContainer = makePieceContainer(kind: promotion, color: info.color)
                 promotedContainer.position = destPos
                 promotedContainer.isEnabled = false
                 boardContainer.addChild(promotedContainer)
@@ -2129,11 +2244,7 @@ private final class ARChessBoardScene {
             let targetPos = SIMD3<Float>(localX, pickerLocalY, baseZ)
 
             // --- Piece entity ---
-            let rawEntity = ChessPieceEntityFactory.loadPiece(kind: kind, color: playerColor)
-            let pieceEntity = Entity()
-            pieceEntity.addChild(rawEntity)
-
-            rawEntity.orientation = Self.pieceOrientation(kind: kind, color: playerColor)
+            let pieceEntity = makePieceContainer(kind: kind, color: playerColor)
 
             // Start collapsed at the promotion square, then bloom into place.
             pieceEntity.position = SIMD3<Float>(baseX, Self.pieceBaseY, baseZ)
@@ -2282,6 +2393,15 @@ private final class ARChessBoardScene {
         return yaw * pitch
     }
 
+    /// Yaw for a flat 2D piece plane so its image's top edge faces the
+    /// opponent's side of the board. The generated XZ plane's UV mapping
+    /// puts the image's top toward -Z; white pieces (whose opponent is at
+    /// -Z) therefore need no yaw, black pieces need a 180° flip.
+    private static func pieceOrientation2D(color: Piece.Color) -> simd_quatf {
+        let yawAngle: Float = color == .black ? .pi : 0
+        return simd_quatf(angle: yawAngle, axis: SIMD3<Float>(0, 1, 0))
+    }
+
     private func isPromotionMove(from: Square, to: Square) -> Bool {
         guard let piece = board.position.piece(at: from), piece.kind == .pawn else { return false }
         return (piece.color == .white && to.rankIndex == 7)
@@ -2413,3 +2533,110 @@ enum ChessPieceEntityFactory {
         return "piece_\(kindName)_\(colorSuffix)"
     }
 }
+// MARK: - 2D Piece Entity Factory
+//
+// Renders each piece as a flat textured plane sized to a chess square,
+// so that when the AR board is viewed from above the position reads like
+// the regular 2D LiveChessBoardView but sits on the detected surface.
+// The piece images are the SVG assets used by LiveChessBoardView; each
+// is rasterized once into a `TextureResource` and cached for reuse.
+enum Chess2DPieceEntityFactory {
+    @MainActor private static var textureCache: [String: TextureResource] = [:]
+    @MainActor private static var meshCache: MeshResource?
+
+    // Bitmap size the SVG piece image is rasterized to. Large enough for
+    // crisp visuals even when the AR board is scaled up close to the camera.
+    private static let rasterSize: CGFloat = 256
+
+    @MainActor
+    static func loadPiece(kind: Piece.Kind, color: Piece.Color) -> Entity {
+        let name = assetName(for: kind, color: color)
+        let mesh = cachedMesh()
+
+        var material = UnlitMaterial()
+        if let texture = cachedTexture(named: name) {
+            material.color = .init(tint: .white, texture: MaterialParameters.Texture(texture))
+            material.blending = .transparent(
+                opacity: .init(scale: 1.0, texture: MaterialParameters.Texture(texture))
+            )
+        } else {
+            // Fallback: uniformly tinted plane if the image asset is missing.
+            material.color = .init(tint: color == .white ? .white : .black)
+            material.blending = .transparent(opacity: .init(floatLiteral: 1.0))
+        }
+
+        return ModelEntity(mesh: mesh, materials: [material])
+    }
+
+    /// Warm the texture cache during splash so the first mode switch is
+    /// snappy. Yields between images to keep the UI responsive.
+    @MainActor
+    static func preloadAll() async {
+        let colors: [Piece.Color] = [.white, .black]
+        let kinds: [Piece.Kind] = [.pawn, .rook, .knight, .bishop, .queen, .king]
+        for color in colors {
+            for kind in kinds {
+                let name = assetName(for: kind, color: color)
+                if textureCache[name] != nil { continue }
+                _ = cachedTexture(named: name)
+                try? await Task.sleep(nanoseconds: 20_000_000)
+            }
+        }
+    }
+
+    @MainActor
+    private static func cachedMesh() -> MeshResource {
+        if let mesh = meshCache { return mesh }
+        // Slightly smaller than a full square so adjacent pieces don't
+        // visually collide when they're on neighbouring squares.
+        let size = ARChessBoardScene.squareSize * 0.92
+        let mesh = MeshResource.generatePlane(width: size, depth: size)
+        meshCache = mesh
+        return mesh
+    }
+
+    @MainActor
+    private static func cachedTexture(named name: String) -> TextureResource? {
+        if let cached = textureCache[name] { return cached }
+        guard let uiImage = UIImage(named: name),
+              let cgImage = rasterize(uiImage) else { return nil }
+        let options = TextureResource.CreateOptions(semantic: .color)
+        guard let texture = try? TextureResource(image: cgImage, withName: name, options: options) else {
+            return nil
+        }
+        textureCache[name] = texture
+        return texture
+    }
+
+    /// SVG-backed asset images have no direct raster representation, so
+    /// draw them into a bitmap of a fixed size before handing them to
+    /// RealityKit as a texture. The renderer preserves alpha so the
+    /// piece image keeps its transparent background.
+    private static func rasterize(_ image: UIImage) -> CGImage? {
+        let format = UIGraphicsImageRendererFormat.default()
+        format.opaque = false
+        format.scale = 1
+        let size = CGSize(width: rasterSize, height: rasterSize)
+        let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        let rasterized = renderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+        return rasterized.cgImage
+    }
+
+    /// Matches LiveChessBoardView's asset naming: "wK", "bQ" etc.
+    private static func assetName(for kind: Piece.Kind, color: Piece.Color) -> String {
+        let c = color == .white ? "w" : "b"
+        let k: String
+        switch kind {
+        case .king:   k = "K"
+        case .queen:  k = "Q"
+        case .rook:   k = "R"
+        case .bishop: k = "B"
+        case .knight: k = "N"
+        case .pawn:   k = "P"
+        }
+        return "\(c)\(k)"
+    }
+}
+
