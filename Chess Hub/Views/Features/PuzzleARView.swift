@@ -22,6 +22,7 @@ struct PuzzleARView: View {
     @State private var hasRecordedSolve = false
     @State private var tabBarHidden = false
     @State private var pendingNextPuzzle: Puzzle?
+    @State private var dismissedInstructionKeys: Set<String> = []
     @AppStorage("puzzleARLightingEnabled") private var lightingEnabled = false
 
     init(puzzle: Puzzle, theme: PuzzleTheme? = nil) {
@@ -129,37 +130,56 @@ struct PuzzleARView: View {
 
     @ViewBuilder
     private var instructionBanner: some View {
-        let (iconName, message): (String, String) = {
+        let content: (iconName: String, message: String, key: String)? = {
             if !surfaceDetected {
-                return ("viewfinder", "Move your device to detect a horizontal surface")
+                return ("viewfinder", String(localized: "Move your device to detect a horizontal surface"), "surface")
             } else if !boardPlaced {
-                return ("hand.tap.fill", "Tap on the surface to place the chess board")
+                return ("hand.tap.fill", String(localized: "Tap on the surface to place the chess board"), "place")
             } else if awaitingPromotion {
-                return ("crown.fill", "Tap one of the floating pieces to promote to it")
+                return ("crown.fill", String(localized: "Tap one of the floating pieces to promote to it"), "promotion")
             } else if solveState == .playing {
                 return ("hand.tap.fill",
                         currentPuzzle.playerIsWhite
-                            ? "Tap a white piece, then tap a highlighted square"
-                            : "Tap a black piece, then tap a highlighted square")
+                            ? String(localized: "White to move!")
+                            : String(localized: "Black to move!"),
+                        "playing")
             } else {
-                return ("checkmark.circle.fill", "Walk around to view the position from any angle")
+                return nil
             }
         }()
 
-        HStack(spacing: DS.Spacing.sm) {
-            Image(systemName: iconName)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundColor(DS.Colors.gold)
-            Text(message)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundColor(DS.Colors.textPrimary)
-                .multilineTextAlignment(.leading)
-            Spacer(minLength: 0)
+        if let content, !dismissedInstructionKeys.contains(content.key) {
+            HStack(spacing: DS.Spacing.sm) {
+                Image(systemName: content.iconName)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(DS.Colors.gold)
+                Text(content.message)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(DS.Colors.textPrimary)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        _ = dismissedInstructionKeys.insert(content.key)
+                    }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(DS.Colors.textSecondary)
+                        .frame(width: 24, height: 24)
+                        .background(DS.Colors.surfaceElevated)
+                        .clipShape(Circle())
+                        .overlay(Circle().strokeBorder(DS.Colors.border, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Dismiss instruction")
+            }
+            .padding(DS.Spacing.md)
+            .background(.ultraThinMaterial)
+            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
+            .overlay(RoundedRectangle(cornerRadius: DS.Radius.md).strokeBorder(DS.Colors.border, lineWidth: 1))
+            .transition(.move(edge: .top).combined(with: .opacity))
         }
-        .padding(DS.Spacing.md)
-        .background(.ultraThinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md).strokeBorder(DS.Colors.border, lineWidth: 1))
     }
 
     @ViewBuilder
@@ -329,6 +349,7 @@ struct PuzzleARView: View {
             currentPuzzle = next
             solveState = .playing
             awaitingPromotion = false
+            dismissedInstructionKeys.removeAll()
         }
         hasRecordedSolve = false
         pendingNextPuzzle = nil
@@ -659,6 +680,8 @@ struct ARBoardContainerView: UIViewRepresentable {
             }
             planeVisualizations.removeAll()
         }
+
+
 
         // MARK: Tap handling
         @objc func handleTap(_ recognizer: UITapGestureRecognizer) {
