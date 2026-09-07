@@ -11,6 +11,7 @@ struct PuzzleARView: View {
 
     @EnvironmentObject private var appState: AppState
     @Environment(PuzzleStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
 
     @State private var currentPuzzle: Puzzle
     @State private var boardPlaced = false
@@ -109,22 +110,9 @@ struct PuzzleARView: View {
                 }
             }
         }
-        .toolbarColorScheme(.dark, for: .navigationBar)
-        .navigationTitle("Puzzle #\(currentPuzzle.id)")
-        .navigationBarTitleDisplayMode(.inline)
-        .overlay(alignment: .topTrailing) {
-            Button {
-                mode2DEnabled.toggle()
-                SoundManager.shared.playSelection()
-            } label: {
-                Image(systemName: mode2DEnabled ? "view.3d" : "view.2d")
-                    .font(.title2)
-                    .frame(width: 44, height: 44)
-            }
-            .glassEffect(.regular, in: .circle)
-            .padding(.trailing, 36)
-            .offset(y: -54)
-            .zIndex(100)
+        .toolbar(.hidden, for: .navigationBar)
+        .safeAreaInset(edge: .top) {
+            customTopBar
         }
         .toolbar(tabBarHidden ? .hidden : .visible, for: .tabBar)
         .animation(.easeInOut(duration: 0.3), value: tabBarHidden)
@@ -134,6 +122,43 @@ struct PuzzleARView: View {
         .onDisappear {
             tabBarHidden = false
         }
+    }
+
+    // MARK: - Custom Top Bar
+
+    private var customTopBar: some View {
+        ZStack {
+            Text("Puzzle #\(currentPuzzle.id)")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundColor(DS.Colors.textPrimary)
+
+            HStack {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundColor(DS.Colors.textPrimary)
+                        .frame(width: 44, height: 44)
+                }
+                .glassEffect(.regular, in: .circle)
+                .padding(.leading, 8)
+
+                Spacer()
+
+                Button {
+                    mode2DEnabled.toggle()
+                    SoundManager.shared.playSelection()
+                } label: {
+                    Image(systemName: mode2DEnabled ? "view.3d" : "view.2d")
+                        .font(.title2)
+                        .frame(width: 44, height: 44)
+                }
+                .glassEffect(.regular, in: .circle)
+                .padding(.trailing, 36)
+            }
+        }
+        .frame(height: 44)
     }
 
     // MARK: - Banners
