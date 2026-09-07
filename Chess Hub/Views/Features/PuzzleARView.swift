@@ -1033,6 +1033,11 @@ private final class ARChessBoardScene {
     // scene starts in the correct representation.
     private var is2DMode: Bool = false
 
+    // Tracks whether the virtual AR lights are on. 2D pieces use unlit
+    // materials that ignore scene lighting, so this state is baked into
+    // their tint so they feel as dim as 3D pieces when the lights are off.
+    private var lightingEnabled: Bool = false
+
     init(puzzle: Puzzle,
          boardTheme: DS.BoardTheme,
          initial2DMode: Bool,
@@ -1179,6 +1184,9 @@ private final class ARChessBoardScene {
     // When disabled, only ARKit's automatic environment lighting is used,
     // which matches the real-world illumination more faithfully.
     func setLightingEnabled(_ enabled: Bool) {
+        lightingEnabled = enabled
+        defer { refresh2DPieceMaterialsForLighting() }
+
         if enabled {
             guard keyLight == nil else { return }
 
@@ -1346,7 +1354,7 @@ private final class ARChessBoardScene {
     private func makePieceContainer(kind: Piece.Kind, color: Piece.Color) -> Entity {
         let rawEntity: Entity
         if is2DMode {
-            rawEntity = Chess2DPieceEntityFactory.loadPiece(kind: kind, color: color)
+            rawEntity = Chess2DPieceEntityFactory.loadPiece(kind: kind, color: color, lightingEnabled: lightingEnabled)
             rawEntity.orientation = Self.pieceOrientation2D(playerIsWhite: puzzle.playerIsWhite)
         } else {
             rawEntity = ChessPieceEntityFactory.loadPiece(kind: kind, color: color)
@@ -1355,6 +1363,26 @@ private final class ARChessBoardScene {
         let container = Entity()
         container.addChild(rawEntity)
         return container
+    }
+
+    /// Reapplies the unlit material of every 2D piece so their tint
+    /// matches the current AR lighting state. No-op in 3D mode, where
+    /// USDZ materials respond to scene lights on their own.
+    private func refresh2DPieceMaterialsForLighting() {
+        guard is2DMode else { return }
+        for (square, container) in pieces {
+            guard let info = pieceInfo[square],
+                  let modelEntity = container.children.first as? ModelEntity,
+                  var modelComponent = modelEntity.model else { continue }
+            modelComponent.materials = [
+                Chess2DPieceEntityFactory.makeMaterial(
+                    kind: info.kind,
+                    color: info.color,
+                    lightingEnabled: lightingEnabled
+                )
+            ]
+            modelEntity.model = modelComponent
+        }
     }
 
     // MARK: - Public interface
@@ -2571,23 +2599,33 @@ enum Chess2DPieceEntityFactory {
     private static let rasterSize: CGFloat = 512
 
     @MainActor
-    static func loadPiece(kind: Piece.Kind, color: Piece.Color) -> Entity {
+    static func loadPiece(kind: Piece.Kind, color: Piece.Color, lightingEnabled: Bool) -> Entity {
         let mesh = cachedMesh()
+        let material = makeMaterial(kind: kind, color: color, lightingEnabled: lightingEnabled)
+        return ModelEntity(mesh: mesh, materials: [material])
+    }
 
+    /// Unlit pieces don't respond to scene lights, so we bake the AR
+    /// lighting state into the tint: full white when the virtual lights
+    /// are on, a darker gray when they're off, so 2D pieces feel as dim
+    /// as the surrounding 3D scene instead of looking self-illuminated.
+    @MainActor
+    static func makeMaterial(kind: Piece.Kind, color: Piece.Color, lightingEnabled: Bool) -> UnlitMaterial {
         var material = UnlitMaterial()
+        let tint: UIColor = lightingEnabled ? .white : UIColor(white: 0.5, alpha: 1.0)
         if let texture = cachedTexture(kind: kind, color: color) {
             // Pieces are baked on top of an opaque chip backdrop so we
             // don't rely on RealityKit's opacity texture sampling (which
             // reads the red channel — that would make dark pieces
             // invisible). Alpha only trims the plane to a circular chip.
-            material.color = .init(tint: .white, texture: MaterialParameters.Texture(texture))
+            material.color = .init(tint: tint, texture: MaterialParameters.Texture(texture))
             material.opacityThreshold = 0.5
         } else {
             // Fallback: uniformly tinted plane if the image asset is missing.
-            material.color = .init(tint: color == .white ? .white : .black)
+            let fallback: UIColor = color == .white ? tint : .black
+            material.color = .init(tint: fallback)
         }
-
-        return ModelEntity(mesh: mesh, materials: [material])
+        return material
     }
 
     /// Warm the texture cache during splash so the first mode switch is
