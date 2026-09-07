@@ -111,28 +111,17 @@ struct PuzzleARView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
+        .navigationTitle("Puzzle #\(currentPuzzle.id)")
         .toolbar {
-            ToolbarItem(placement: .principal) {
-                HStack(spacing: 16) {
-                    Text(String(localized: "Puzzle #\(currentPuzzle.id)"))
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(DS.Colors.textPrimary)
-
-                    Button {
-                        mode2DEnabled.toggle()
-                        SoundManager.shared.playSelection()
-                    } label: {
-                        Text(mode2DEnabled ? "3D" : "2D")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundColor(DS.Colors.textPrimary)
-                            .frame(width: 32, height: 32)
-                            .background(.ultraThinMaterial, in: Circle())
-                            .overlay(Circle().strokeBorder(DS.Colors.border, lineWidth: 1))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(mode2DEnabled ? "Switch to 3D pieces" : "Switch to 2D pieces")
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(action: {
+                    mode2DEnabled.toggle()
+                    SoundManager.shared.playSelection()
+                }) {
+                    Image(systemName: mode2DEnabled ? "view.3d" : "view.2d")
                 }
             }
+            
         }
         .toolbar(tabBarHidden ? .hidden : .visible, for: .tabBar)
         .animation(.easeInOut(duration: 0.3), value: tabBarHidden)
