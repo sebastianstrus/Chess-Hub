@@ -109,19 +109,22 @@ struct PuzzleARView: View {
                 }
             }
         }
-        .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .navigationTitle("Puzzle #\(currentPuzzle.id)")
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(action: {
-                    mode2DEnabled.toggle()
-                    SoundManager.shared.playSelection()
-                }) {
-                    Image(systemName: mode2DEnabled ? "view.3d" : "view.2d")
-                }
+        .navigationBarTitleDisplayMode(.inline)
+        .overlay(alignment: .topTrailing) {
+            Button {
+                mode2DEnabled.toggle()
+                SoundManager.shared.playSelection()
+            } label: {
+                Image(systemName: mode2DEnabled ? "view.3d" : "view.2d")
+                    .font(.title2)
+                    .frame(width: 44, height: 44)
             }
-            
+            .glassEffect(.regular, in: .circle)
+            .padding(.trailing, 36)
+            .offset(y: -54)
+            .zIndex(100)
         }
         .toolbar(tabBarHidden ? .hidden : .visible, for: .tabBar)
         .animation(.easeInOut(duration: 0.3), value: tabBarHidden)
