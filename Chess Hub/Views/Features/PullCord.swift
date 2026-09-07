@@ -20,9 +20,12 @@ struct PullCord: View {
             }
         }
         .frame(width: 300, height: 280)
-        // Keep contentShape transparent or remove it so taps outside don't block other elements
+        // Keep contentShape transparent or remove it so taps outside don't block other elements.
+        // A non-zero minimumDistance prevents taps and finger micro-jitter from being interpreted
+        // as a drag — otherwise a brief touch near the handle would snap it to the finger and
+        // apply an unintended release impulse, making the cord swing without deliberate interaction.
         .gesture(
-            DragGesture(minimumDistance: 0)
+            DragGesture(minimumDistance: 5)
                 .onChanged { value in
                     // On initial touch down, check if user tapped the handle
                     if !isHandleGrabbed {
@@ -237,9 +240,21 @@ final class CordPhysics {
         guard !isStarted else { return }
         isStarted = true
         lastUpdateTime = nil
+        timeAccumulator = 0
     }
 
     private var lastUpdateTime: Date?
+    private var timeAccumulator: CGFloat = 0
+
+    // Fixed physics timestep. Verlet integration is unstable under variable dt
+    // — when the animation timeline stalls (e.g. during ARKit plane-tracking
+    // CPU spikes as the phone is moved), gravity applied over a larger dt no
+    // longer matches the constraint-solver's per-step correction, so residual
+    // motion accumulates and the cord visibly drifts without user input.
+    // Stepping the simulation in fixed increments keeps behavior deterministic
+    // regardless of how the render loop paces itself.
+    private static let fixedStep: CGFloat = 1.0 / 60.0
+    private static let maxAccumulator: CGFloat = 1.0 / 6.0
 
     func update(time: Date) {
         guard isStarted else { return }
@@ -251,14 +266,17 @@ final class CordPhysics {
 
         lastUpdateTime = time
 
-        let dt = min(
-            CGFloat(time.timeIntervalSince(previousTime)),
-            1.0 / 30.0
-        )
+        let elapsed = CGFloat(time.timeIntervalSince(previousTime))
+        guard elapsed > 0 else { return }
 
-        guard dt > 0 else { return }
+        // Cap the accumulator so we don't try to catch up dozens of steps
+        // after a long stall (e.g. returning from background).
+        timeAccumulator = min(timeAccumulator + elapsed, Self.maxAccumulator)
 
-        simulate(dt: dt)
+        while timeAccumulator >= Self.fixedStep {
+            simulate(dt: Self.fixedStep)
+            timeAccumulator -= Self.fixedStep
+        }
     }
 
     func beginDrag(at location: CGPoint) {
