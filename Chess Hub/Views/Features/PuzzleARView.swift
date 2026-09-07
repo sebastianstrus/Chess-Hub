@@ -84,23 +84,6 @@ struct PuzzleARView: View {
                 }
                 .ignoresSafeArea()
             }
-            .overlay(alignment: .topTrailing) {
-                Button {
-                    mode2DEnabled.toggle()
-                    SoundManager.shared.playSelection()
-                } label: {
-                    Text(mode2DEnabled ? "3D" : "2D")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(DS.Colors.textPrimary)
-                        .frame(width: 44, height: 44)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .overlay(Circle().strokeBorder(DS.Colors.border, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-                .padding(.top, DS.Spacing.sm)
-                .padding(.trailing, 70)
-                .accessibilityLabel(mode2DEnabled ? "Switch to 3D pieces" : "Switch to 2D pieces")
-            }
 
             if wrongFlash {
                 Color.red.opacity(0.18)
@@ -130,9 +113,25 @@ struct PuzzleARView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text(String(localized: "Puzzle #\(currentPuzzle.id)"))
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(DS.Colors.textPrimary)
+                HStack(spacing: 16) {
+                    Text(String(localized: "Puzzle #\(currentPuzzle.id)"))
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(DS.Colors.textPrimary)
+
+                    Button {
+                        mode2DEnabled.toggle()
+                        SoundManager.shared.playSelection()
+                    } label: {
+                        Text(mode2DEnabled ? "3D" : "2D")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundColor(DS.Colors.textPrimary)
+                            .frame(width: 32, height: 32)
+                            .background(.ultraThinMaterial, in: Circle())
+                            .overlay(Circle().strokeBorder(DS.Colors.border, lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(mode2DEnabled ? "Switch to 3D pieces" : "Switch to 2D pieces")
+                }
             }
         }
         .toolbar(tabBarHidden ? .hidden : .visible, for: .tabBar)
@@ -1331,7 +1330,7 @@ private final class ARChessBoardScene {
         let rawEntity: Entity
         if is2DMode {
             rawEntity = Chess2DPieceEntityFactory.loadPiece(kind: kind, color: color)
-            rawEntity.orientation = Self.pieceOrientation2D(color: color)
+            rawEntity.orientation = Self.pieceOrientation2D(playerIsWhite: puzzle.playerIsWhite)
         } else {
             rawEntity = ChessPieceEntityFactory.loadPiece(kind: kind, color: color)
             rawEntity.orientation = Self.pieceOrientation(kind: kind, color: color)
@@ -2393,12 +2392,18 @@ private final class ARChessBoardScene {
         return yaw * pitch
     }
 
-    /// Yaw for a flat 2D piece plane so its image's top edge faces the
-    /// opponent's side of the board. The generated XZ plane's UV mapping
-    /// puts the image's top toward -Z; white pieces (whose opponent is at
-    /// -Z) therefore need no yaw, black pieces need a 180° flip.
-    private static func pieceOrientation2D(color: Piece.Color) -> simd_quatf {
-        let yawAngle: Float = color == .black ? .pi : 0
+    /// Yaw for a flat 2D piece plane so its image reads right-side-up from
+    /// the player's viewpoint (both own and opponent's pieces). The
+    /// generated XZ plane's UV mapping puts the image's top toward -Z; the
+    /// player looks toward -Z when playing white (no board flip) and
+    /// toward +Z in local space when playing black (the boardContainer's
+    /// 180° yaw makes world -Z map to local +Z). So all pieces share the
+    /// same yaw based on player color, and opponent pieces are rendered
+    /// with the same orientation as own pieces — i.e., opponent pieces
+    /// appear 180° flipped compared to the color-based orientation used
+    /// when each piece faced its own opponent's side.
+    private static func pieceOrientation2D(playerIsWhite: Bool) -> simd_quatf {
+        let yawAngle: Float = playerIsWhite ? 0 : .pi
         return simd_quatf(angle: yawAngle, axis: SIMD3<Float>(0, 1, 0))
     }
 
@@ -2544,25 +2549,25 @@ enum Chess2DPieceEntityFactory {
     @MainActor private static var textureCache: [String: TextureResource] = [:]
     @MainActor private static var meshCache: MeshResource?
 
-    // Bitmap size the SVG piece image is rasterized to. Large enough for
+    // Bitmap size the piece chip is rasterized to. Large enough for
     // crisp visuals even when the AR board is scaled up close to the camera.
-    private static let rasterSize: CGFloat = 256
+    private static let rasterSize: CGFloat = 512
 
     @MainActor
     static func loadPiece(kind: Piece.Kind, color: Piece.Color) -> Entity {
-        let name = assetName(for: kind, color: color)
         let mesh = cachedMesh()
 
         var material = UnlitMaterial()
-        if let texture = cachedTexture(named: name) {
+        if let texture = cachedTexture(kind: kind, color: color) {
+            // Pieces are baked on top of an opaque chip backdrop so we
+            // don't rely on RealityKit's opacity texture sampling (which
+            // reads the red channel — that would make dark pieces
+            // invisible). Alpha only trims the plane to a circular chip.
             material.color = .init(tint: .white, texture: MaterialParameters.Texture(texture))
-            material.blending = .transparent(
-                opacity: .init(scale: 1.0, texture: MaterialParameters.Texture(texture))
-            )
+            material.opacityThreshold = 0.5
         } else {
             // Fallback: uniformly tinted plane if the image asset is missing.
             material.color = .init(tint: color == .white ? .white : .black)
-            material.blending = .transparent(opacity: .init(floatLiteral: 1.0))
         }
 
         return ModelEntity(mesh: mesh, materials: [material])
@@ -2576,9 +2581,9 @@ enum Chess2DPieceEntityFactory {
         let kinds: [Piece.Kind] = [.pawn, .rook, .knight, .bishop, .queen, .king]
         for color in colors {
             for kind in kinds {
-                let name = assetName(for: kind, color: color)
-                if textureCache[name] != nil { continue }
-                _ = cachedTexture(named: name)
+                let key = cacheKey(kind: kind, color: color)
+                if textureCache[key] != nil { continue }
+                _ = cachedTexture(kind: kind, color: color)
                 try? await Task.sleep(nanoseconds: 20_000_000)
             }
         }
@@ -2587,41 +2592,50 @@ enum Chess2DPieceEntityFactory {
     @MainActor
     private static func cachedMesh() -> MeshResource {
         if let mesh = meshCache { return mesh }
-        // Slightly smaller than a full square so adjacent pieces don't
-        // visually collide when they're on neighbouring squares.
-        let size = ARChessBoardScene.squareSize * 0.92
+        // Nearly full-square so the piece is clearly readable while still
+        // leaving a hairline gap so adjacent pieces don't visually collide.
+        let size = ARChessBoardScene.squareSize * 0.98
         let mesh = MeshResource.generatePlane(width: size, depth: size)
         meshCache = mesh
         return mesh
     }
 
     @MainActor
-    private static func cachedTexture(named name: String) -> TextureResource? {
-        if let cached = textureCache[name] { return cached }
-        guard let uiImage = UIImage(named: name),
-              let cgImage = rasterize(uiImage) else { return nil }
+    private static func cachedTexture(kind: Piece.Kind, color: Piece.Color) -> TextureResource? {
+        let key = cacheKey(kind: kind, color: color)
+        if let cached = textureCache[key] { return cached }
+        guard let cgImage = renderChip(kind: kind, color: color) else { return nil }
         let options = TextureResource.CreateOptions(semantic: .color)
-        guard let texture = try? TextureResource(image: cgImage, withName: name, options: options) else {
+        guard let texture = try? TextureResource(image: cgImage, withName: key, options: options) else {
             return nil
         }
-        textureCache[name] = texture
+        textureCache[key] = texture
         return texture
     }
 
-    /// SVG-backed asset images have no direct raster representation, so
-    /// draw them into a bitmap of a fixed size before handing them to
-    /// RealityKit as a texture. The renderer preserves alpha so the
-    /// piece image keeps its transparent background.
-    private static func rasterize(_ image: UIImage) -> CGImage? {
+    /// Rasterizes the piece asset into a bitmap with transparent
+    /// background. The material combines this texture with
+    /// `opacityThreshold` for alpha-tested rendering, so the alpha
+    /// channel is the sole source of transparency — the RGB is used
+    /// as-is, keeping every piece the color of its SVG artwork.
+    private static func renderChip(kind: Piece.Kind, color: Piece.Color) -> CGImage? {
+        let assetName = assetName(for: kind, color: color)
+        guard let pieceImage = UIImage(named: assetName) else { return nil }
+
         let format = UIGraphicsImageRendererFormat.default()
         format.opaque = false
         format.scale = 1
         let size = CGSize(width: rasterSize, height: rasterSize)
         let renderer = UIGraphicsImageRenderer(size: size, format: format)
+
         let rasterized = renderer.image { _ in
-            image.draw(in: CGRect(origin: .zero, size: size))
+            pieceImage.draw(in: CGRect(origin: .zero, size: size))
         }
         return rasterized.cgImage
+    }
+
+    private static func cacheKey(kind: Piece.Kind, color: Piece.Color) -> String {
+        assetName(for: kind, color: color)
     }
 
     /// Matches LiveChessBoardView's asset naming: "wK", "bQ" etc.
