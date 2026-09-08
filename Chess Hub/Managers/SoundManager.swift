@@ -37,6 +37,7 @@ final class SoundManager {
         preloadSound("castle")
         preloadSound("success")
         preloadSound("failure")
+        preloadSound("light_switch")
     }
     
     /// Configure audio session to play sounds

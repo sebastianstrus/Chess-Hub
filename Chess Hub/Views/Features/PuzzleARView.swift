@@ -82,6 +82,7 @@ struct PuzzleARView: View {
             .overlay(alignment: .topTrailing) {
                 PullCord {
                     lightingEnabled.toggle()
+                    SoundManager.shared.playSound("light_switch", volume: 0.8)
                 }
                 .ignoresSafeArea()
             }
