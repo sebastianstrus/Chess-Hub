@@ -11028,29 +11028,18 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attributions"
+            "value" : "Legal & Attributions"
           }
         }
       }
     },
-    "settings.attributions.chessPieces" : {
+    "settings.attributions.chessAssets" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chess Pieces Attribution"
-          }
-        }
-      }
-    },
-    "settings.attributions.chessPieces.description" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Standard SVG chess pieces designed by Colin M.L. Burnett (Cburnett). Licensed under Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)."
+            "value" : "Chess Assets & Licenses"
           }
         }
       }

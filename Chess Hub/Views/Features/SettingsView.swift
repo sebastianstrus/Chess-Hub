@@ -472,18 +472,72 @@ struct BoardThemeOption: View {
 
 // Attributions List
 struct AttributionsView: View {
+    private struct AttributionItem: Identifiable {
+        let id = UUID()
+        let name: String
+        let credit: String
+        let license: String
+    }
+
+    private let chessAssets: [AttributionItem] = [
+        AttributionItem(
+            name: "cburnett Set",
+            credit: "Created by Colin M.L. Burnett.",
+            license: "Licensed under CC BY-SA 3.0 / GPL."
+        ),
+        AttributionItem(
+            name: "Kosal Set",
+            credit: "Created by Kosal Sen / Philatype.",
+            license: "Licensed under CC BY 4.0."
+        ),
+        AttributionItem(
+            name: "Chessnut Set",
+            credit: "Created by Alexis Luengas.",
+            license: "Licensed under Apache License 2.0."
+        ),
+        AttributionItem(
+            name: "Celtic & Fantasy Sets",
+            credit: "Created by Maurizio Monge.",
+            license: "Licensed under MIT License."
+        ),
+        AttributionItem(
+            name: "RhosGFX Set",
+            credit: "Created by RhosGFX.",
+            license: "Dedicated to the Public Domain (CC0 1.0)."
+        )
+    ]
+
     var body: some View {
         ZStack {
             DS.Colors.background.ignoresSafeArea()
 
             ScrollView {
                 VStack(spacing: 20) {
-                    SettingsSection(title: String(localized: "settings.attributions.chessPieces")) {
-                        Text(String(localized: "settings.attributions.chessPieces.description"))
-                            .font(.caption)
-                            .foregroundColor(DS.Colors.textSecondary)
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    SettingsSection(title: String(localized: "settings.attributions.chessAssets")) {
+                        VStack(spacing: 12) {
+                            ForEach(Array(chessAssets.enumerated()), id: \.element.id) { index, item in
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(item.name)
+                                        .font(.body)
+                                        .foregroundColor(DS.Colors.textPrimary)
+                                        .multilineTextAlignment(.leading)
+                                    Text(item.credit)
+                                        .font(.caption)
+                                        .foregroundColor(DS.Colors.textSecondary)
+                                        .multilineTextAlignment(.leading)
+                                    Text(item.license)
+                                        .font(.caption)
+                                        .foregroundColor(DS.Colors.textSecondary)
+                                        .multilineTextAlignment(.leading)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                                if index < chessAssets.count - 1 {
+                                    Divider()
+                                        .background(DS.Colors.border)
+                                }
+                            }
+                        }
                     }
 
                     Spacer()
