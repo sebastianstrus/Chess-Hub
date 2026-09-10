@@ -1357,6 +1357,12 @@ private final class ARChessBoardScene {
         if is2DMode {
             rawEntity = Chess2DPieceEntityFactory.loadPiece(kind: kind, color: color, lightingEnabled: lightingEnabled)
             rawEntity.orientation = Self.pieceOrientation2D(playerIsWhite: puzzle.playerIsWhite)
+            // Lift the flat plane clearly above the legal-move indicator
+            // Y (boardHeight + 0.0015). A sub-millimeter gap z-fights with
+            // the ring on capture squares and the piece flickers; ~2 mm of
+            // separation is imperceptible at the board's scale but wide
+            // enough for the depth buffer to always resolve piece-on-top.
+            rawEntity.position.y = Self.piece2DLift
         } else {
             rawEntity = ChessPieceEntityFactory.loadPiece(kind: kind, color: color)
             rawEntity.orientation = Self.pieceOrientation(kind: kind, color: color)
@@ -1365,6 +1371,8 @@ private final class ARChessBoardScene {
         container.addChild(rawEntity)
         return container
     }
+
+    private static let piece2DLift: Float = 0.002
 
     /// Reapplies the unlit material of every 2D piece so their tint
     /// matches the current AR lighting state. No-op in 3D mode, where
@@ -2175,9 +2183,22 @@ private final class ARChessBoardScene {
 
     private func showLegalMoveIndicators() {
         clearLegalMoveIndicators()
-        let indicatorY: Float = Self.boardHeight + 0.002
-        let dotMaterial = SimpleMaterial(color: Self.indicatorColor, roughness: 0.4, isMetallic: false)
-        let ringMaterial = SimpleMaterial(color: Self.indicatorColor, roughness: 0.4, isMetallic: false)
+        // 2D pieces are flat planes sitting at pieceBaseY. Placing the
+        // indicator at the same Y z-fights, so tuck it just below the
+        // piece plane in 2D mode — the alpha-tested plane leaves the
+        // ring visible in the transparent halo around the piece silhouette,
+        // matching LiveChessBoardView's piece-on-top-of-ring layering.
+        let indicatorY: Float = is2DMode
+            ? Self.boardHeight + 0.0015
+            : Self.boardHeight + 0.002
+        // The ring must render in the opaque pass so the depth test
+        // reliably lets the alpha-tested piece plane above cover it on
+        // the piece silhouette. An alpha<1 SimpleMaterial ends up in the
+        // transparent pass, where sort/depth quirks let the ring paint on
+        // top of the piece and hide it.
+        let opaqueIndicatorColor = Self.indicatorColor.withAlphaComponent(1.0)
+        let dotMaterial = SimpleMaterial(color: opaqueIndicatorColor, roughness: 0.4, isMetallic: false)
+        let ringMaterial = SimpleMaterial(color: opaqueIndicatorColor, roughness: 0.4, isMetallic: false)
 
         for square in legalDestinations {
             let isCapture = pieces[square] != nil
@@ -2209,24 +2230,33 @@ private final class ARChessBoardScene {
         }
     }
 
-    /// Builds a flat ring by extruding a path made of two concentric ellipses
-    /// (the even-odd winding rule leaves the interior hollow).
+    /// Builds a flat ring by extruding a path of two concentric circles drawn
+    /// in opposite directions. The outer circle winds counter-clockwise and
+    /// the inner circle winds clockwise so the nonzero-winding fill rule
+    /// (which is what `MeshResource(extruding:)` applies) carves the hole
+    /// out — `Path.addEllipse` alone would draw both circles the same way
+    /// and produce a solid disc that hides the piece underneath in 2D mode.
     private static func makeRingEntity(outerRadius: Float, innerRadius: Float, material: RealityKit.Material) -> Entity {
-        var path = Path()
-        let outerRect = CGRect(
-            x: -CGFloat(outerRadius),
-            y: -CGFloat(outerRadius),
-            width: CGFloat(outerRadius) * 2,
-            height: CGFloat(outerRadius) * 2
+        let cgPath = CGMutablePath()
+        cgPath.move(to: CGPoint(x: CGFloat(outerRadius), y: 0))
+        cgPath.addArc(
+            center: .zero,
+            radius: CGFloat(outerRadius),
+            startAngle: 0,
+            endAngle: 2 * .pi,
+            clockwise: false
         )
-        let innerRect = CGRect(
-            x: -CGFloat(innerRadius),
-            y: -CGFloat(innerRadius),
-            width: CGFloat(innerRadius) * 2,
-            height: CGFloat(innerRadius) * 2
+        cgPath.closeSubpath()
+        cgPath.move(to: CGPoint(x: CGFloat(innerRadius), y: 0))
+        cgPath.addArc(
+            center: .zero,
+            radius: CGFloat(innerRadius),
+            startAngle: 0,
+            endAngle: 2 * .pi,
+            clockwise: true
         )
-        path.addEllipse(in: outerRect)
-        path.addEllipse(in: innerRect)
+        cgPath.closeSubpath()
+        let path = Path(cgPath)
 
         var options = MeshResource.ShapeExtrusionOptions()
         options.extrusionMethod = .linear(depth: 0.001)
@@ -2238,10 +2268,43 @@ private final class ARChessBoardScene {
             entity.orientation = simd_quatf(angle: -.pi / 2, axis: SIMD3<Float>(1, 0, 0))
             return entity
         } catch {
-            // Fallback: a solid disc if extrusion fails on this OS version.
-            let mesh = MeshResource.generateCylinder(height: 0.001, radius: outerRadius)
-            return ModelEntity(mesh: mesh, materials: [material])
+            // Fallback for OS versions without shape extrusion: build the
+            // ring from many thin boxes arranged in a circle. Still hollow,
+            // so the piece underneath stays visible.
+            return makeSegmentedRingEntity(
+                outerRadius: outerRadius,
+                innerRadius: innerRadius,
+                material: material
+            )
         }
+    }
+
+    /// Fallback ring builder used when `MeshResource(extruding:)` is
+    /// unavailable. Approximates a ring as a fan of thin box segments so
+    /// the interior stays hollow (unlike a solid cylinder).
+    private static func makeSegmentedRingEntity(outerRadius: Float,
+                                                innerRadius: Float,
+                                                material: RealityKit.Material) -> Entity {
+        let container = Entity()
+        let segmentCount = 48
+        let ringWidth = outerRadius - innerRadius
+        let midRadius = (outerRadius + innerRadius) * 0.5
+        let segmentLength = 2 * .pi * midRadius / Float(segmentCount) * 1.05
+        let mesh = MeshResource.generateBox(
+            size: SIMD3<Float>(segmentLength, 0.001, ringWidth)
+        )
+        for i in 0..<segmentCount {
+            let angle = 2 * .pi * Float(i) / Float(segmentCount)
+            let segment = ModelEntity(mesh: mesh, materials: [material])
+            segment.position = SIMD3<Float>(
+                cos(angle) * midRadius,
+                0,
+                sin(angle) * midRadius
+            )
+            segment.orientation = simd_quatf(angle: -angle, axis: SIMD3<Float>(0, 1, 0))
+            container.addChild(segment)
+        }
+        return container
     }
 
     private func clearLegalMoveIndicators() {
