@@ -1,5 +1,6 @@
 import SwiftUI
 import ChessKit
+import UIKit
 
 // MARK: - Puzzle Solver View
 
@@ -375,6 +376,12 @@ struct PuzzleSolverView: View {
                     solveState = .solved
                 }
                 store.markSolved(puzzle.id)
+
+                let scene = UIApplication.shared.connectedScenes
+                    .first { $0.activationState == .foregroundActive } as? UIWindowScene
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    ReviewManager.puzzleSolved(in: scene)
+                }
 
                 if appState.autoAdvanceEnabled,
                    let nextPuzzle = store.nextPuzzle(after: puzzle, in: theme) {

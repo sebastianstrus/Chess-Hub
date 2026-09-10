@@ -218,6 +218,31 @@ struct SettingsView: View {
                             }
                         }
 
+                        // Rate App Section
+                        SettingsSection(title: String(localized: "settings.rateApp")) {
+                            Button(action: { ReviewManager.openWriteReviewPage() }) {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(String(localized: "settings.rateApp"))
+                                            .font(.body)
+                                            .foregroundColor(DS.Colors.textPrimary)
+                                            .multilineTextAlignment(.leading)
+                                        Text(String(localized: "settings.rateApp.description"))
+                                            .font(.caption)
+                                            .foregroundColor(DS.Colors.textSecondary)
+                                            .multilineTextAlignment(.leading)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "star.fill")
+                                        .font(.system(size: 14))
+                                        .foregroundColor(DS.Colors.gold)
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption)
+                                        .foregroundColor(DS.Colors.textTertiary)
+                                }
+                            }
+                        }
+
                         // About Section
                         SettingsSection(title: String(localized: "settings.about")) {
                             HStack {
