@@ -983,7 +983,7 @@ private final class ARChessBoardScene {
     // Geometry
     static let boardSize: Float   = 0.30
     static let squareSize: Float  = boardSize / 8
-    static let boardHeight: Float = 0.006
+    static let boardHeight: Float = 0.018
     static let pieceBaseY: Float  = boardHeight + 0.002
     private static let borderPadding: Float = 0.030
 
@@ -1199,6 +1199,7 @@ private final class ARChessBoardScene {
         )
         let base = ModelEntity(mesh: mesh, materials: [material])
         base.position = SIMD3<Float>(0, Self.boardHeight / 2, 0)
+        base.components.set(GroundingShadowComponent(castsShadow: true))
         boardContainer.addChild(base)
     }
 
