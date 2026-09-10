@@ -44,6 +44,7 @@ struct PuzzleARView: View {
             ARBoardContainerView(
                 puzzle: initialPuzzle,
                 boardTheme: appState.boardTheme,
+                pieceSet: appState.pieceSet,
                 controller: controller,
                 lightingEnabled: lightingEnabled,
                 mode2DEnabled: mode2DEnabled,
@@ -399,6 +400,7 @@ final class ARPuzzleController {
 struct ARBoardContainerView: UIViewRepresentable {
     let puzzle: Puzzle
     let boardTheme: DS.BoardTheme
+    let pieceSet: DS.PieceSet
     let controller: ARPuzzleController
     let lightingEnabled: Bool
     let mode2DEnabled: Bool
@@ -415,6 +417,7 @@ struct ARBoardContainerView: UIViewRepresentable {
         let coord = Coordinator(
             puzzle: puzzle,
             boardTheme: boardTheme,
+            pieceSet: pieceSet,
             initial2DMode: mode2DEnabled,
             boardPlaced: $boardPlaced,
             surfaceDetected: $surfaceDetected,
@@ -483,6 +486,7 @@ struct ARBoardContainerView: UIViewRepresentable {
     func updateUIView(_ uiView: ARView, context: Context) {
         context.coordinator.setLightingEnabled(lightingEnabled)
         context.coordinator.set2DMode(mode2DEnabled)
+        context.coordinator.setPieceSet(pieceSet)
     }
 
     static func dismantleUIView(_ uiView: ARView, coordinator: Coordinator) {
@@ -527,6 +531,7 @@ struct ARBoardContainerView: UIViewRepresentable {
 
         private var lightingEnabled: Bool = false
         private var is2DMode: Bool = false
+        private var pieceSet: DS.PieceSet
 
         private let onWrongMove: () -> Void
         private let onPromotionRequired: (Square, Square) -> Void
@@ -536,6 +541,7 @@ struct ARBoardContainerView: UIViewRepresentable {
 
         init(puzzle: Puzzle,
              boardTheme: DS.BoardTheme,
+             pieceSet: DS.PieceSet,
              initial2DMode: Bool,
              boardPlaced: Binding<Bool>,
              surfaceDetected: Binding<Bool>,
@@ -546,6 +552,7 @@ struct ARBoardContainerView: UIViewRepresentable {
              onSolveStateChanged: @escaping (PuzzleARView.SolveState) -> Void) {
             self.puzzle = puzzle
             self.boardTheme = boardTheme
+            self.pieceSet = pieceSet
             self.is2DMode = initial2DMode
             self._boardPlaced = boardPlaced
             self._surfaceDetected = surfaceDetected
@@ -866,6 +873,7 @@ struct ARBoardContainerView: UIViewRepresentable {
             let scene = ARChessBoardScene(
                 puzzle: puzzle,
                 boardTheme: boardTheme,
+                pieceSet: pieceSet,
                 initial2DMode: is2DMode,
                 onWrongMove: onWrongMove,
                 onPromotionRequired: onPromotionRequired,
@@ -891,6 +899,7 @@ struct ARBoardContainerView: UIViewRepresentable {
                 // so it can't stall the "Tap to place" tap.
                 try? await Task.sleep(nanoseconds: 300_000_000)
                 await ChessPieceEntityFactory.preloadAll()
+                await Chess2DPieceEntityFactory.preloadAll(pieceSet: self.pieceSet)
             }
         }
 
@@ -916,6 +925,11 @@ struct ARBoardContainerView: UIViewRepresentable {
         func set2DMode(_ enabled: Bool) {
             is2DMode = enabled
             scene?.set2DMode(enabled)
+        }
+
+        func setPieceSet(_ set: DS.PieceSet) {
+            pieceSet = set
+            scene?.setPieceSet(set)
         }
     }
 }
@@ -1008,8 +1022,13 @@ private final class ARChessBoardScene {
     // their tint so they feel as dim as 3D pieces when the lights are off.
     private var lightingEnabled: Bool = false
 
+    // Active piece set for 2D rendering. Updates trigger a material refresh
+    // so pieces reflect the new set without needing to leave AR.
+    private var pieceSet: DS.PieceSet
+
     init(puzzle: Puzzle,
          boardTheme: DS.BoardTheme,
+         pieceSet: DS.PieceSet,
          initial2DMode: Bool,
          onWrongMove: @escaping () -> Void,
          onPromotionRequired: @escaping (Square, Square) -> Void,
@@ -1019,6 +1038,7 @@ private final class ARChessBoardScene {
         self.puzzle = puzzle
         self.lightSquareColor = UIColor(boardTheme.lightSquare)
         self.darkSquareColor = UIColor(boardTheme.darkSquare)
+        self.pieceSet = pieceSet
         self.is2DMode = initial2DMode
         self.onWrongMove = onWrongMove
         self.onPromotionRequired = onPromotionRequired
@@ -1325,7 +1345,7 @@ private final class ARChessBoardScene {
     private func makePieceContainer(kind: Piece.Kind, color: Piece.Color) -> Entity {
         let rawEntity: Entity
         if is2DMode {
-            rawEntity = Chess2DPieceEntityFactory.loadPiece(kind: kind, color: color, lightingEnabled: lightingEnabled)
+            rawEntity = Chess2DPieceEntityFactory.loadPiece(kind: kind, color: color, pieceSet: pieceSet, lightingEnabled: lightingEnabled)
             rawEntity.orientation = Self.pieceOrientation2D(playerIsWhite: puzzle.playerIsWhite)
             // Lift the flat plane clearly above the legal-move indicator
             // Y (boardHeight + 0.0015). A sub-millimeter gap z-fights with
@@ -1357,11 +1377,20 @@ private final class ARChessBoardScene {
                 Chess2DPieceEntityFactory.makeMaterial(
                     kind: info.kind,
                     color: info.color,
+                    pieceSet: pieceSet,
                     lightingEnabled: lightingEnabled
                 )
             ]
             modelEntity.model = modelComponent
         }
+    }
+
+    // Applies a new piece set and rebuilds 2D piece materials so their
+    // artwork switches immediately when the user changes the setting.
+    func setPieceSet(_ newSet: DS.PieceSet) {
+        guard newSet != pieceSet else { return }
+        pieceSet = newSet
+        refresh2DPieceMaterialsForLighting()
     }
 
     // MARK: - Public interface
@@ -2625,6 +2654,8 @@ enum ChessPieceEntityFactory {
 // The piece images are the SVG assets used by LiveChessBoardView; each
 // is rasterized once into a `TextureResource` and cached for reuse.
 enum Chess2DPieceEntityFactory {
+    // Keyed by "<set>/<piece>" so different piece sets don't share
+    // rasterized chips (which would result in wrong artwork after a set switch).
     @MainActor private static var textureCache: [String: TextureResource] = [:]
     @MainActor private static var meshCache: MeshResource?
 
@@ -2633,9 +2664,9 @@ enum Chess2DPieceEntityFactory {
     private static let rasterSize: CGFloat = 512
 
     @MainActor
-    static func loadPiece(kind: Piece.Kind, color: Piece.Color, lightingEnabled: Bool) -> Entity {
+    static func loadPiece(kind: Piece.Kind, color: Piece.Color, pieceSet: DS.PieceSet, lightingEnabled: Bool) -> Entity {
         let mesh = cachedMesh()
-        let material = makeMaterial(kind: kind, color: color, lightingEnabled: lightingEnabled)
+        let material = makeMaterial(kind: kind, color: color, pieceSet: pieceSet, lightingEnabled: lightingEnabled)
         return ModelEntity(mesh: mesh, materials: [material])
     }
 
@@ -2644,10 +2675,10 @@ enum Chess2DPieceEntityFactory {
     /// are on, a darker gray when they're off, so 2D pieces feel as dim
     /// as the surrounding 3D scene instead of looking self-illuminated.
     @MainActor
-    static func makeMaterial(kind: Piece.Kind, color: Piece.Color, lightingEnabled: Bool) -> UnlitMaterial {
+    static func makeMaterial(kind: Piece.Kind, color: Piece.Color, pieceSet: DS.PieceSet, lightingEnabled: Bool) -> UnlitMaterial {
         var material = UnlitMaterial()
         let tint: UIColor = lightingEnabled ? .white : UIColor(white: 0.5, alpha: 1.0)
-        if let texture = cachedTexture(kind: kind, color: color) {
+        if let texture = cachedTexture(kind: kind, color: color, pieceSet: pieceSet) {
             // Pieces are baked on top of an opaque chip backdrop so we
             // don't rely on RealityKit's opacity texture sampling (which
             // reads the red channel — that would make dark pieces
@@ -2665,14 +2696,14 @@ enum Chess2DPieceEntityFactory {
     /// Warm the texture cache during splash so the first mode switch is
     /// snappy. Yields between images to keep the UI responsive.
     @MainActor
-    static func preloadAll() async {
+    static func preloadAll(pieceSet: DS.PieceSet) async {
         let colors: [Piece.Color] = [.white, .black]
         let kinds: [Piece.Kind] = [.pawn, .rook, .knight, .bishop, .queen, .king]
         for color in colors {
             for kind in kinds {
-                let key = cacheKey(kind: kind, color: color)
+                let key = cacheKey(kind: kind, color: color, pieceSet: pieceSet)
                 if textureCache[key] != nil { continue }
-                _ = cachedTexture(kind: kind, color: color)
+                _ = cachedTexture(kind: kind, color: color, pieceSet: pieceSet)
                 try? await Task.sleep(nanoseconds: 20_000_000)
             }
         }
@@ -2690,10 +2721,10 @@ enum Chess2DPieceEntityFactory {
     }
 
     @MainActor
-    private static func cachedTexture(kind: Piece.Kind, color: Piece.Color) -> TextureResource? {
-        let key = cacheKey(kind: kind, color: color)
+    private static func cachedTexture(kind: Piece.Kind, color: Piece.Color, pieceSet: DS.PieceSet) -> TextureResource? {
+        let key = cacheKey(kind: kind, color: color, pieceSet: pieceSet)
         if let cached = textureCache[key] { return cached }
-        guard let cgImage = renderChip(kind: kind, color: color) else { return nil }
+        guard let cgImage = renderChip(kind: kind, color: color, pieceSet: pieceSet) else { return nil }
         let options = TextureResource.CreateOptions(semantic: .color)
         guard let texture = try? TextureResource(image: cgImage, withName: key, options: options) else {
             return nil
@@ -2707,8 +2738,8 @@ enum Chess2DPieceEntityFactory {
     /// `opacityThreshold` for alpha-tested rendering, so the alpha
     /// channel is the sole source of transparency — the RGB is used
     /// as-is, keeping every piece the color of its SVG artwork.
-    private static func renderChip(kind: Piece.Kind, color: Piece.Color) -> CGImage? {
-        let assetName = assetName(for: kind, color: color)
+    private static func renderChip(kind: Piece.Kind, color: Piece.Color, pieceSet: DS.PieceSet) -> CGImage? {
+        let assetName = assetName(for: kind, color: color, pieceSet: pieceSet)
         guard let pieceImage = UIImage(named: assetName) else { return nil }
 
         let format = UIGraphicsImageRendererFormat.default()
@@ -2723,12 +2754,13 @@ enum Chess2DPieceEntityFactory {
         return rasterized.cgImage
     }
 
-    private static func cacheKey(kind: Piece.Kind, color: Piece.Color) -> String {
-        assetName(for: kind, color: color)
+    private static func cacheKey(kind: Piece.Kind, color: Piece.Color, pieceSet: DS.PieceSet) -> String {
+        assetName(for: kind, color: color, pieceSet: pieceSet)
     }
 
-    /// Matches LiveChessBoardView's asset naming: "wK", "bQ" etc.
-    private static func assetName(for kind: Piece.Kind, color: Piece.Color) -> String {
+    /// Asset name in the "<set>/<piece>" form used by the namespaced
+    /// piece folders in Assets.xcassets (e.g. "cburnett/wK").
+    private static func assetName(for kind: Piece.Kind, color: Piece.Color, pieceSet: DS.PieceSet) -> String {
         let c = color == .white ? "w" : "b"
         let k: String
         switch kind {
@@ -2739,7 +2771,7 @@ enum Chess2DPieceEntityFactory {
         case .knight: k = "N"
         case .pawn:   k = "P"
         }
-        return "\(c)\(k)"
+        return pieceSet.assetName(colorChar: c, typeChar: k)
     }
 }
 

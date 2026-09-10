@@ -11328,6 +11328,94 @@
         }
       }
     },
+    "settings.pieceSet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piece Set"
+          }
+        }
+      }
+    },
+    "settings.pieceSet.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your preferred chess piece design"
+          }
+        }
+      }
+    },
+    "piece_set_cburnett" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cburnett"
+          }
+        }
+      }
+    },
+    "piece_set_kosal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kosal"
+          }
+        }
+      }
+    },
+    "piece_set_chessnut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chessnut"
+          }
+        }
+      }
+    },
+    "piece_set_celtic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celtic"
+          }
+        }
+      }
+    },
+    "piece_set_fantasy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fantasy"
+          }
+        }
+      }
+    },
+    "piece_set_rhosgfx" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RhosGFX"
+          }
+        }
+      }
+    },
     "settings.cancel" : {
       "extractionState" : "manual",
       "localizations" : {

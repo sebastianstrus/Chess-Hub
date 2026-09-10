@@ -71,7 +71,7 @@ struct StaticChessBoard: View {
                     if let piece = piece {
                         let row = flipped ? (7 - index / 8) : (index / 8)
                         let col = flipped ? (7 - index % 8) : (index % 8)
-                        Image(piece.imageName)
+                        Image(piece.imageName(pieceSet: appState.pieceSet))
                             .resizable()
                             .scaledToFit()
                             .frame(width: sq, height: sq)
@@ -131,7 +131,7 @@ struct ChessPiece {
         }
     }
     
-    var imageName: String {
+    func imageName(pieceSet: DS.PieceSet) -> String {
         let color = isWhite ? "w" : "b"
         let kind: String
         switch type {
@@ -142,6 +142,6 @@ struct ChessPiece {
         case .knight: kind = "N"
         case .pawn: kind = "P"
         }
-        return "\(color)\(kind)"
+        return pieceSet.assetName(colorChar: color, typeChar: kind)
     }
 }

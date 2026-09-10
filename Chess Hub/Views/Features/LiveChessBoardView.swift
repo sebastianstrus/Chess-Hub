@@ -754,8 +754,9 @@ struct LiveChessBoardView: View {
         return base
     }
 
-    // MARK: - Piece image names (cburnett SVG set)
-    // Naming: color prefix (w/b) + piece letter (K/Q/R/B/N/P)
+    // MARK: - Piece image names
+    // Assets are namespaced under Pieces/<set>/, so the returned name is
+    // e.g. "cburnett/wK". The active set comes from AppState.pieceSet.
 
     private func pieceImageName(_ piece: Piece) -> String {
         let color = piece.color == .white ? "w" : "b"
@@ -768,7 +769,7 @@ struct LiveChessBoardView: View {
         case .knight: kind = "N"
         case .pawn:   kind = "P"
         }
-        return "\(color)\(kind)"
+        return appState.pieceSet.assetName(colorChar: color, typeChar: kind)
     }
 }
 

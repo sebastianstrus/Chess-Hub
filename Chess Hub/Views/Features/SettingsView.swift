@@ -171,6 +171,36 @@ struct SettingsView: View {
                             }
                         }
 
+                        // Piece Set Section
+                        SettingsSection(title: String(localized: "settings.pieceSet")) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(String(localized: "settings.pieceSet"))
+                                        .font(.body)
+                                        .foregroundColor(DS.Colors.textPrimary)
+                                    Text(String(localized: "settings.pieceSet.description"))
+                                        .font(.caption)
+                                        .foregroundColor(DS.Colors.textSecondary)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                                ScrollView(.horizontal, showsIndicators: false) {
+                                    HStack(spacing: 12) {
+                                        ForEach(DS.PieceSet.allCases) { set in
+                                            PieceSetOption(
+                                                pieceSet: set,
+                                                boardTheme: appState.boardTheme,
+                                                isSelected: appState.pieceSet == set
+                                            ) {
+                                                appState.pieceSet = set
+                                            }
+                                        }
+                                    }
+                                    .padding(.vertical, 4)
+                                }
+                            }
+                        }
+
                         // Language Section
                         SettingsSection(title: String(localized: "settings.language")) {
                             Button(action: openLanguageSettings) {
@@ -432,6 +462,52 @@ struct SettingsSection<Content: View>: View {
             .background(DS.Colors.surface)
             .cornerRadius(12)
         }
+    }
+}
+
+// Piece Set Picker Option
+// Renders a mini board tile with the set's white king + black king so the
+// user can preview each set's artwork before applying it.
+struct PieceSetOption: View {
+    let pieceSet: DS.PieceSet
+    let boardTheme: DS.BoardTheme
+    let isSelected: Bool
+    let onSelect: () -> Void
+
+    var body: some View {
+        Button(action: onSelect) {
+            VStack(spacing: 6) {
+                ZStack {
+                    // Two-square tile so users can see the pieces on both
+                    // light and dark backgrounds.
+                    HStack(spacing: 0) {
+                        Rectangle().fill(boardTheme.lightSquare)
+                        Rectangle().fill(boardTheme.darkSquare)
+                    }
+                    HStack(spacing: 0) {
+                        Image(pieceSet.assetName(colorChar: "w", typeChar: "K"))
+                            .resizable()
+                            .scaledToFit()
+                            .padding(2)
+                        Image(pieceSet.assetName(colorChar: "b", typeChar: "K"))
+                            .resizable()
+                            .scaledToFit()
+                            .padding(2)
+                    }
+                }
+                .frame(width: 56, height: 56)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(isSelected ? DS.Colors.gold : DS.Colors.border, lineWidth: isSelected ? 2 : 1)
+                )
+
+                Text(pieceSet.displayName)
+                    .font(.system(size: 12, weight: isSelected ? .semibold : .regular))
+                    .foregroundColor(isSelected ? DS.Colors.gold : DS.Colors.textSecondary)
+            }
+        }
+        .buttonStyle(.plain)
     }
 }
 

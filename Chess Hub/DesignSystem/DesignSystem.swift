@@ -76,6 +76,35 @@ enum DS {
         }
     }
 
+    // MARK: Piece Sets
+    enum PieceSet: String, CaseIterable, Identifiable {
+        case cburnett
+        case kosal
+        case chessnut
+        case celtic
+        case fantasy
+        case rhosgfx
+
+        var id: String { rawValue }
+
+        var displayName: LocalizedStringKey {
+            switch self {
+            case .cburnett: return "piece_set_cburnett"
+            case .kosal:    return "piece_set_kosal"
+            case .chessnut: return "piece_set_chessnut"
+            case .celtic:   return "piece_set_celtic"
+            case .fantasy:  return "piece_set_fantasy"
+            case .rhosgfx:  return "piece_set_rhosgfx"
+            }
+        }
+
+        // Returns the asset name for a piece in this set, e.g. "cburnett/wK".
+        // Assets are organized in namespaced subfolders under Pieces/.
+        func assetName(colorChar: String, typeChar: String) -> String {
+            "\(rawValue)/\(colorChar)\(typeChar)"
+        }
+    }
+
     // MARK: Typography
     enum Typography {
         // Use SF Pro Display for headers, SF Pro Text for body

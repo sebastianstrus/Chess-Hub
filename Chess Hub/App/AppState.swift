@@ -42,6 +42,14 @@ class AppState: ObservableObject {
         }
     }
 
+    @Published var pieceSet: DS.PieceSet {
+        didSet {
+            UserDefaults.standard.set(pieceSet.rawValue, forKey: "pieceSet")
+            SharedStorage.writePieceSet(pieceSet.rawValue)
+            SharedStorage.reloadWidgetTimelines()
+        }
+    }
+
     @Published var autoAdvanceEnabled: Bool {
         didSet { UserDefaults.standard.set(autoAdvanceEnabled, forKey: "autoAdvanceEnabled") }
     }
@@ -149,11 +157,20 @@ class AppState: ObservableObject {
             self.boardTheme = .wood
         }
 
+        // Piece set - default to cburnett (the previous hardcoded look)
+        if let raw = UserDefaults.standard.string(forKey: "pieceSet"),
+           let set = DS.PieceSet(rawValue: raw) {
+            self.pieceSet = set
+        } else {
+            self.pieceSet = .cburnett
+        }
+
         // Auto-advance is disabled by default (user must opt-in)
         self.autoAdvanceEnabled = UserDefaults.standard.bool(forKey: "autoAdvanceEnabled")
 
         // Seed shared storage so the widget reflects the current theme.
         SharedStorage.writeBoardTheme(self.boardTheme.rawValue)
+        SharedStorage.writePieceSet(self.pieceSet.rawValue)
 
         // Sync with SoundManager
         SoundManager.shared.soundEnabled = soundEnabled

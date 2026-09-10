@@ -13,6 +13,7 @@ enum SharedStorage {
     static let solvedIDsKey = "solvedPuzzleIDs"
     static let dailyPuzzleSolvedDateKey = "dailyPuzzleSolvedDate"
     static let boardThemeKey = "sharedBoardTheme"
+    static let pieceSetKey = "sharedPieceSet"
     static let widgetPuzzleProgressKey = "widgetPuzzleProgress"
     static let widgetSolvedCountKey = "widgetSolvedCount"
 
@@ -49,6 +50,10 @@ enum SharedStorage {
 
     static func readBoardTheme() -> String? {
         defaults.string(forKey: boardThemeKey)
+    }
+
+    static func readPieceSet() -> String? {
+        defaults.string(forKey: pieceSetKey)
     }
 
     // MARK: Interactive puzzle progress

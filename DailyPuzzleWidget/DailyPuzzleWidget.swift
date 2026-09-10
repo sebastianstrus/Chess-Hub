@@ -13,7 +13,7 @@ import AppIntents
 
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> DailyPuzzleEntry {
-        DailyPuzzleEntry(date: Date(), snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: currentTheme(), progress: nil)
+        DailyPuzzleEntry(date: Date(), snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: currentTheme(), pieceSet: currentPieceSet(), progress: nil)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (DailyPuzzleEntry) -> Void) {
@@ -41,6 +41,7 @@ struct Provider: TimelineProvider {
                 snapshot: finalEntry.snapshot,
                 isSolved: finalEntry.isSolved,
                 theme: finalEntry.theme,
+                pieceSet: finalEntry.pieceSet,
                 progress: finalEntry.progress
             )
             completion(Timeline(entries: [intermediate, sequencedFinal], policy: .after(nextMidnight)))
@@ -61,7 +62,7 @@ struct Provider: TimelineProvider {
         if let snap = snapshot, let existing = progress, existing.puzzleId != snap.id {
             progress = nil
         }
-        return DailyPuzzleEntry(date: Date(), snapshot: snapshot, isSolved: solved, theme: currentTheme(), progress: progress)
+        return DailyPuzzleEntry(date: Date(), snapshot: snapshot, isSolved: solved, theme: currentTheme(), pieceSet: currentPieceSet(), progress: progress)
     }
 
     /// Synthesizes an "intermediate" entry showing the board after the
@@ -91,12 +92,17 @@ struct Provider: TimelineProvider {
             snapshot: final.snapshot,
             isSolved: false,
             theme: final.theme,
+            pieceSet: final.pieceSet,
             progress: intermediateProgress
         )
     }
 
     private func currentTheme() -> WidgetBoardTheme {
         WidgetBoardTheme(rawValue: SharedStorage.readBoardTheme() ?? "") ?? .wood
+    }
+
+    private func currentPieceSet() -> WidgetPieceSet {
+        WidgetPieceSet(rawValue: SharedStorage.readPieceSet() ?? "") ?? .cburnett
     }
 }
 
@@ -107,6 +113,7 @@ struct DailyPuzzleEntry: TimelineEntry {
     let snapshot: DailyPuzzleSnapshot?
     let isSolved: Bool
     let theme: WidgetBoardTheme
+    let pieceSet: WidgetPieceSet
     let progress: WidgetPuzzleProgress?
 
     static let samplePuzzle = DailyPuzzleSnapshot(
@@ -147,6 +154,18 @@ enum WidgetBoardTheme: String {
     }
 }
 
+// MARK: - Piece Set (mirrors DS.PieceSet in the main app)
+
+enum WidgetPieceSet: String {
+    case cburnett, kosal, chessnut, celtic, fantasy, rhosgfx
+
+    // Asset name for a piece in this set, using the namespaced folder
+    // layout under Pieces/ in the widget's asset catalog.
+    func assetName(colorChar: String, typeChar: String) -> String {
+        "\(rawValue)/\(colorChar)\(typeChar)"
+    }
+}
+
 // MARK: - Entry View
 
 struct DailyPuzzleWidgetEntryView: View {
@@ -183,7 +202,7 @@ struct DailyPuzzleWidgetEntryView: View {
     private var smallLayout: some View {
         Group {
             if let snapshot = entry.snapshot {
-                WidgetChessBoard(fen: snapshot.fen, flipped: !snapshot.playerIsWhite, theme: entry.theme)
+                WidgetChessBoard(fen: snapshot.fen, flipped: !snapshot.playerIsWhite, theme: entry.theme, pieceSet: entry.pieceSet)
                     .aspectRatio(1, contentMode: .fit)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(entry.isSolved ? 3 : 0)
@@ -229,6 +248,7 @@ struct DailyPuzzleWidgetEntryView: View {
                         snapshot: snapshot,
                         progress: entry.progress,
                         theme: entry.theme,
+                        pieceSet: entry.pieceSet,
                         isSolved: entry.isSolved
                     )
                     .aspectRatio(1, contentMode: .fit)
@@ -332,7 +352,7 @@ struct DailyPuzzleWidgetEntryView: View {
     private var mediumLayout: some View {
         HStack(spacing: 12) {
             if let snapshot = entry.snapshot {
-                WidgetChessBoard(fen: snapshot.fen, flipped: !snapshot.playerIsWhite, theme: entry.theme)
+                WidgetChessBoard(fen: snapshot.fen, flipped: !snapshot.playerIsWhite, theme: entry.theme, pieceSet: entry.pieceSet)
                     .aspectRatio(1, contentMode: .fit)
                     .frame(maxHeight: .infinity)
                     .padding(entry.isSolved ? 3 : 0)
@@ -422,6 +442,7 @@ struct InteractiveWidgetChessBoard: View {
     let snapshot: DailyPuzzleSnapshot
     let progress: WidgetPuzzleProgress?
     let theme: WidgetBoardTheme
+    let pieceSet: WidgetPieceSet
     let isSolved: Bool
 
     private var flipped: Bool { !snapshot.playerIsWhite }
@@ -679,7 +700,7 @@ struct InteractiveWidgetChessBoard: View {
                             Circle()
                                 .fill(Color.white)
                                 .shadow(color: .black.opacity(0.35), radius: 4, x: 0, y: 2)
-                            Image("\(playerColor)\(entry.kind)")
+                            Image(pieceSet.assetName(colorChar: playerColor, typeChar: entry.kind))
                                 .resizable()
                                 .scaledToFit()
                                 .padding(sq * 0.08)
@@ -735,7 +756,7 @@ struct InteractiveWidgetChessBoard: View {
         case "p": kind = "P"
         default: return nil
         }
-        return color + kind
+        return pieceSet.assetName(colorChar: color, typeChar: kind)
     }
 }
 
@@ -745,11 +766,12 @@ struct WidgetChessBoard: View {
     let fen: String
     let flipped: Bool
     let theme: WidgetBoardTheme
+    let pieceSet: WidgetPieceSet
 
     var body: some View {
         GeometryReader { geo in
             let sq = geo.size.width / 8
-            let pieces = Self.parseFEN(fen)
+            let pieces = parseFEN(fen)
             ZStack(alignment: .topLeading) {
                 ForEach(0..<64, id: \.self) { idx in
                     let row = idx / 8
@@ -777,8 +799,8 @@ struct WidgetChessBoard: View {
     }
 
     /// Returns a 64-entry board where each cell is the asset name
-    /// (e.g. "wP", "bK") or nil for empty squares.
-    private static func parseFEN(_ fen: String) -> [String?] {
+    /// (e.g. "cburnett/wP") or nil for empty squares.
+    private func parseFEN(_ fen: String) -> [String?] {
         var board: [String?] = []
         guard let placement = fen.split(separator: " ").first else {
             return Array(repeating: nil, count: 64)
@@ -796,7 +818,7 @@ struct WidgetChessBoard: View {
         return board
     }
 
-    private static func assetName(for char: Character) -> String? {
+    private func assetName(for char: Character) -> String? {
         let color = char.isUppercase ? "w" : "b"
         let kind: String
         switch char.lowercased() {
@@ -808,7 +830,7 @@ struct WidgetChessBoard: View {
         case "p": kind = "P"
         default: return nil
         }
-        return color + kind
+        return pieceSet.assetName(colorChar: color, typeChar: kind)
     }
 }
 
@@ -848,18 +870,18 @@ struct DailyPuzzleWidget: Widget {
 #Preview(as: .systemSmall) {
     DailyPuzzleWidget()
 } timeline: {
-    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood, progress: nil)
-    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: true, theme: .wood, progress: nil)
+    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood, pieceSet: .cburnett, progress: nil)
+    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: true, theme: .wood, pieceSet: .cburnett, progress: nil)
 }
 
 #Preview(as: .systemMedium) {
     DailyPuzzleWidget()
 } timeline: {
-    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood, progress: nil)
+    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood, pieceSet: .cburnett, progress: nil)
 }
 
 #Preview(as: .systemLarge) {
     DailyPuzzleWidget()
 } timeline: {
-    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood, progress: nil)
+    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood, pieceSet: .cburnett, progress: nil)
 }
