@@ -257,7 +257,23 @@ struct SettingsView: View {
                                 Spacer()
                             }
                         }
-                        
+
+                        // Attributions Section
+                        SettingsSection(title: String(localized: "settings.attributions")) {
+                            NavigationLink(destination: AttributionsView()) {
+                                HStack {
+                                    Text(String(localized: "settings.attributions"))
+                                        .font(.body)
+                                        .foregroundColor(DS.Colors.textPrimary)
+                                        .multilineTextAlignment(.leading)
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption)
+                                        .foregroundColor(DS.Colors.textTertiary)
+                                }
+                            }
+                        }
+
                         Spacer()
                     }
                     .padding(.top, 20)
@@ -451,6 +467,33 @@ struct BoardThemeOption: View {
             }
         }
         .buttonStyle(.plain)
+    }
+}
+
+// Attributions List
+struct AttributionsView: View {
+    var body: some View {
+        ZStack {
+            DS.Colors.background.ignoresSafeArea()
+
+            ScrollView {
+                VStack(spacing: 20) {
+                    SettingsSection(title: String(localized: "settings.attributions.chessPieces")) {
+                        Text(String(localized: "settings.attributions.chessPieces.description"))
+                            .font(.caption)
+                            .foregroundColor(DS.Colors.textSecondary)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
+                    Spacer()
+                }
+                .padding(.top, 20)
+                .padding(.horizontal, 20)
+            }
+        }
+        .navigationTitle(String(localized: "settings.attributions"))
+        .navigationBarTitleDisplayMode(.large)
     }
 }
 
