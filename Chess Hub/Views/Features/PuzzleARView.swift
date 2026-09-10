@@ -98,12 +98,7 @@ struct PuzzleARView: View {
                     .padding(.horizontal, DS.Spacing.xxl)
                     .padding(.top, DS.Spacing.md)
                 Spacer()
-                if awaitingPromotion {
-                    promotionBanner
-                        .padding(.horizontal, DS.Spacing.lg)
-                        .padding(.bottom, DS.Spacing.xxl)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                } else if solveState != .playing {
+                if solveState != .playing {
                     resultBanner
                         .padding(.horizontal, DS.Spacing.lg)
                         .padding(.bottom, DS.Spacing.xxl)
@@ -171,8 +166,6 @@ struct PuzzleARView: View {
                 return ("viewfinder", String(localized: "Move your device to detect a horizontal surface"), "surface")
             } else if !boardPlaced {
                 return ("hand.tap.fill", String(localized: "Tap on the surface to place the chess board"), "place")
-            } else if awaitingPromotion {
-                return ("crown.fill", String(localized: "Tap one of the floating pieces to promote to it"), "promotion")
             } else if solveState == .playing {
                 return ("hand.tap.fill",
                         currentPuzzle.playerIsWhite
@@ -299,30 +292,6 @@ struct PuzzleARView: View {
         .background(.ultraThinMaterial)
         .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
         .overlay(RoundedRectangle(cornerRadius: DS.Radius.md).strokeBorder(DS.Colors.border, lineWidth: 1))
-    }
-
-    // MARK: - Promotion banner (during AR 3D promotion picker)
-
-    @ViewBuilder
-    private var promotionBanner: some View {
-        HStack(spacing: DS.Spacing.sm) {
-            Image(systemName: "crown.fill")
-                .font(.system(size: 18))
-                .foregroundColor(DS.Colors.gold)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Choose promotion")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundColor(DS.Colors.textPrimary)
-                Text("Tap a floating piece — or tap elsewhere to cancel")
-                    .font(.system(size: 12))
-                    .foregroundColor(DS.Colors.textTertiary)
-            }
-            Spacer()
-        }
-        .padding(DS.Spacing.md)
-        .background(.ultraThinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md).strokeBorder(DS.Colors.gold.opacity(0.4), lineWidth: 1))
     }
 
     // MARK: - Wrong flash / reset
