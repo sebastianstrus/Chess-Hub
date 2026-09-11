@@ -2294,8 +2294,8 @@ private final class ARChessBoardScene {
                     self.updateSquareColor(square)
                 } else {
                     let t = Date().timeIntervalSince(startTime)
-                    // Cosine phase 0..1..0 with a ~1.7s full cycle.
-                    let phase = CGFloat(0.5 - 0.5 * cos(t * .pi / 0.85))
+                    // Cosine phase 0..1..0 with a ~0.9s full cycle.
+                    let phase = CGFloat(0.5 - 0.5 * cos(t * .pi / 0.45))
                     let color = self.pulsedHintColor(for: square, phase: phase)
                     entity.model?.materials = [
                         SimpleMaterial(color: color, roughness: 0.5, isMetallic: false)

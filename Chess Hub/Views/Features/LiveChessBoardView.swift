@@ -837,7 +837,7 @@ private struct PulsingHintHighlight: View {
                 .frame(width: sqSize * 0.92, height: sqSize * 0.92)
         }
         .opacity(pulse ? 1.0 : 0.30)
-        .animation(.easeInOut(duration: 0.85).repeatForever(autoreverses: true), value: pulse)
+        .animation(.easeInOut(duration: 0.45).repeatForever(autoreverses: true), value: pulse)
         .onAppear { pulse = true }
     }
 }
