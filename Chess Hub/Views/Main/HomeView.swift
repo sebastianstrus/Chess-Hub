@@ -190,6 +190,7 @@ struct CategoryGridView: View {
 }
 
 struct CategoryCard: View {
+    @EnvironmentObject private var appState: AppState
     let theme: PuzzleTheme; let count: Int; let index: Int
     var isLocked: Bool = false
     @State private var appeared = false
@@ -261,7 +262,12 @@ struct CategoryCard: View {
     }
 
     private var decorativePiece: String {
-        ["wP","wN","wB","wR","bQ","bK","bP","bN"][index % 8]
+        let pieces: [(color: String, type: String)] = [
+            ("w","P"), ("w","N"), ("w","B"), ("w","R"),
+            ("b","Q"), ("b","K"), ("b","P"), ("b","N")
+        ]
+        let piece = pieces[index % pieces.count]
+        return appState.pieceSet.assetName(colorChar: piece.color, typeChar: piece.type)
     }
 }
 
