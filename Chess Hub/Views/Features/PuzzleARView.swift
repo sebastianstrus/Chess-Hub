@@ -1029,6 +1029,7 @@ private final class ARChessBoardScene {
     private var lastMoveFrom: Square?
     private var lastMoveTo: Square?
     private var hintSquare: Square?
+    private var hintPulseTask: Task<Void, Never>?
     private var checkGlowEntity: Entity?
     private var checkGlowSquare: Square?
 
@@ -2256,9 +2257,9 @@ private final class ARChessBoardScene {
 
     // MARK: - Hint
 
-    /// Highlights the source square of the current expected player move.
-    /// No-op when the puzzle has no active player move (opponent hasn't
-    /// played yet or puzzle is complete).
+    /// Highlights the source square of the current expected player move
+    /// with a pulsing gold tint. No-op when the puzzle has no active player
+    /// move (opponent hasn't played yet or puzzle is complete).
     func showHint() {
         guard opponentMoved,
               solveState == .playing,
@@ -2268,13 +2269,69 @@ private final class ARChessBoardScene {
         let old = hintSquare
         hintSquare = from
         if let s = old, s != from { updateSquareColor(s) }
-        updateSquareColor(from)
+        startHintPulse()
     }
 
     func clearHint() {
+        stopHintPulse()
         guard let old = hintSquare else { return }
         hintSquare = nil
         updateSquareColor(old)
+    }
+
+    private func startHintPulse() {
+        stopHintPulse()
+        let startTime = Date()
+        hintPulseTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                guard let self,
+                      let square = self.hintSquare,
+                      let entity = self.squareEntities[square] else { return }
+
+                // Selection takes visual priority — let the standard color path
+                // draw the selected tint instead of the pulse overriding it.
+                if square == self.selectedSquare {
+                    self.updateSquareColor(square)
+                } else {
+                    let t = Date().timeIntervalSince(startTime)
+                    // Cosine phase 0..1..0 with a ~1.7s full cycle.
+                    let phase = CGFloat(0.5 - 0.5 * cos(t * .pi / 0.85))
+                    let color = self.pulsedHintColor(for: square, phase: phase)
+                    entity.model?.materials = [
+                        SimpleMaterial(color: color, roughness: 0.5, isMetallic: false)
+                    ]
+                }
+
+                // ~30 fps — enough for smooth fade without wasting frames.
+                try? await Task.sleep(nanoseconds: 33_000_000)
+            }
+        }
+    }
+
+    private func stopHintPulse() {
+        hintPulseTask?.cancel()
+        hintPulseTask = nil
+    }
+
+    /// Blends the square's base color toward its hint color by `phase` (0…1).
+    private func pulsedHintColor(for square: Square, phase: CGFloat) -> UIColor {
+        let isLight = (square.rankIndex + square.fileIndex).isMultiple(of: 2)
+        let base = isLight ? lightSquareColor : darkSquareColor
+        let hint = isLight ? Self.lightHintColor : Self.darkHintColor
+        return Self.blend(from: base, to: hint, t: max(0, min(1, phase)))
+    }
+
+    private static func blend(from a: UIColor, to b: UIColor, t: CGFloat) -> UIColor {
+        var ar: CGFloat = 0, ag: CGFloat = 0, ab: CGFloat = 0, aa: CGFloat = 0
+        var br: CGFloat = 0, bg: CGFloat = 0, bb: CGFloat = 0, ba: CGFloat = 0
+        a.getRed(&ar, green: &ag, blue: &ab, alpha: &aa)
+        b.getRed(&br, green: &bg, blue: &bb, alpha: &ba)
+        return UIColor(
+            red:   ar + (br - ar) * t,
+            green: ag + (bg - ag) * t,
+            blue:  ab + (bb - ab) * t,
+            alpha: aa + (ba - aa) * t
+        )
     }
 
     // MARK: - Legal move indicators

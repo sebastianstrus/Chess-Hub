@@ -454,35 +454,13 @@ struct LiveChessBoardView: View {
     private func hintLayer(sqSize: CGFloat) -> some View {
         if showHint, let hint = hintSquares {
             let (fromRow, fromCol) = displayRowCol(hint.from)
-            hintHighlight(sqSize: sqSize)
+            PulsingHintHighlight(sqSize: sqSize)
                 .position(
                     x: CGFloat(fromCol) * sqSize + sqSize / 2,
                     y: CGFloat(fromRow) * sqSize + sqSize / 2
                 )
                 .allowsHitTesting(false)
                 .transition(.opacity.animation(.easeInOut(duration: 0.2)))
-        }
-    }
-
-    @ViewBuilder
-    private func hintHighlight(sqSize: CGFloat) -> some View {
-        ZStack {
-            RadialGradient(
-                colors: [
-                    DS.Colors.gold.opacity(0.55),
-                    DS.Colors.gold.opacity(0.30),
-                    DS.Colors.gold.opacity(0.0)
-                ],
-                center: .center,
-                startRadius: sqSize * 0.05,
-                endRadius: sqSize * 0.70
-            )
-            .frame(width: sqSize * 1.4, height: sqSize * 1.4)
-            .blendMode(.plusLighter)
-
-            RoundedRectangle(cornerRadius: sqSize * 0.10)
-                .strokeBorder(DS.Colors.gold.opacity(0.9), lineWidth: sqSize * 0.06)
-                .frame(width: sqSize * 0.92, height: sqSize * 0.92)
         }
     }
 
@@ -827,6 +805,40 @@ struct LiveChessBoardView: View {
         case .pawn:   kind = "P"
         }
         return appState.pieceSet.assetName(colorChar: color, typeChar: kind)
+    }
+}
+
+// MARK: - PulsingHintHighlight
+
+/// Gold source-square highlight that fades in and out to draw attention.
+/// Owns its own animation state so the pulse restarts cleanly each time
+/// the hint appears.
+private struct PulsingHintHighlight: View {
+    let sqSize: CGFloat
+    @State private var pulse: Bool = false
+
+    var body: some View {
+        ZStack {
+            RadialGradient(
+                colors: [
+                    DS.Colors.gold.opacity(0.55),
+                    DS.Colors.gold.opacity(0.30),
+                    DS.Colors.gold.opacity(0.0)
+                ],
+                center: .center,
+                startRadius: sqSize * 0.05,
+                endRadius: sqSize * 0.70
+            )
+            .frame(width: sqSize * 1.4, height: sqSize * 1.4)
+            .blendMode(.plusLighter)
+
+            RoundedRectangle(cornerRadius: sqSize * 0.10)
+                .strokeBorder(DS.Colors.gold.opacity(0.9), lineWidth: sqSize * 0.06)
+                .frame(width: sqSize * 0.92, height: sqSize * 0.92)
+        }
+        .opacity(pulse ? 1.0 : 0.30)
+        .animation(.easeInOut(duration: 0.85).repeatForever(autoreverses: true), value: pulse)
+        .onAppear { pulse = true }
     }
 }
 
