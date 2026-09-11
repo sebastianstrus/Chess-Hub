@@ -2780,7 +2780,7 @@ enum ChessPieceEntityFactory {
             for kind in kinds {
                 let name = assetName(for: kind, color: color)
                 if templateCache[name] != nil { continue }
-                if let entity = try? Entity.load(named: name) {
+                if let entity = try? await Entity(named: name) {
                     templateCache[name] = entity
                 }
                 try? await Task.sleep(nanoseconds: 20_000_000)
