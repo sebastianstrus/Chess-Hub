@@ -272,22 +272,7 @@ struct SettingsView: View {
                                 }
                             }
                         }
-
-                        // About Section
-                        SettingsSection(title: String(localized: "settings.about")) {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(String(localized: "settings.version"))
-                                        .font(.body)
-                                        .foregroundColor(DS.Colors.textPrimary)
-                                    Text(appVersion)
-                                        .font(.caption)
-                                        .foregroundColor(DS.Colors.textSecondary)
-                                }
-                                Spacer()
-                            }
-                        }
-
+                        
                         // Attributions Section
                         SettingsSection(title: String(localized: "settings.attributions")) {
                             NavigationLink(destination: AttributionsView()) {
@@ -301,6 +286,21 @@ struct SettingsView: View {
                                         .font(.caption)
                                         .foregroundColor(DS.Colors.textTertiary)
                                 }
+                            }
+                        }
+
+                        // About Section
+                        SettingsSection(title: String(localized: "settings.about")) {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(String(localized: "settings.version"))
+                                        .font(.body)
+                                        .foregroundColor(DS.Colors.textPrimary)
+                                    Text(appVersion)
+                                        .font(.caption)
+                                        .foregroundColor(DS.Colors.textSecondary)
+                                }
+                                Spacer()
                             }
                         }
 
