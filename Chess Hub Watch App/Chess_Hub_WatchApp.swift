@@ -1,17 +1,15 @@
-//
-//  Chess_Hub_WatchApp.swift
-//  Chess Hub Watch Watch App
-//
-//  Created by Sebastian Strus on 2026-09-11.
-//
-
 import SwiftUI
 
 @main
 struct Chess_Hub_Watch_Watch_AppApp: App {
+    @StateObject private var appState = AppState()
+    @State private var store = PuzzleStore()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootTabView()
+                .environmentObject(appState)
+                .environment(store)
         }
     }
 }
