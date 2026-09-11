@@ -590,9 +590,19 @@ struct AttributionsView: View {
             name: "RhosGFX Set",
             credit: "Created by RhosGFX.",
             license: "Dedicated to the Public Domain (CC0 1.0)."
+        ),
+        AttributionItem(
+            name: "Chess Puzzles Data",
+            credit: "Sourced from Lichess.org. Puzzles are generated from games played by the Lichess community.",
+            license: "Licensed under CC0 1.0 Universal (Public Domain)."
+        ),
+        AttributionItem(
+            name: "3D Chess Set",
+            credit: "Created by Riley Queen via Poly Haven.",
+            license: "Dedicated to the Public Domain (CC0 1.0)."
         )
     ]
-
+    
     var body: some View {
         ZStack {
             DS.Colors.background.ignoresSafeArea()

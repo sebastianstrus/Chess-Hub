@@ -8668,89 +8668,129 @@
     "piece_set_cburnett" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "cburnett"
-          }
-        }
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "cburnett" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "cburnett" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "cburnett" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "cburnett" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "cburnett" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "cburnett" } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "cburnett" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "cburnett" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "cburnett" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "cburnett" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "cburnett" } }
       }
     },
     "piece_set_celtic" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Celtic"
-          }
-        }
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Celtic" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Celtic" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Celtic" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Celtic" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Celtic" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Celtic" } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "Celtic" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "Celtic" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Celtic" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "Celtic" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Celtic" } }
       }
     },
     "piece_set_chessnut" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chessnut"
-          }
-        }
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Chessnut" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Chessnut" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Chessnut" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Chessnut" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Chessnut" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Chessnut" } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "Chessnut" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "Chessnut" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Chessnut" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "Chessnut" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Chessnut" } }
       }
     },
     "piece_set_fantasy" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fantasy"
-          }
-        }
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Fantasy" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Fantasy" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Fantasy" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Fantasy" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Fantasy" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Fantasy" } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "Fantasy" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "Fantasy" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Fantasy" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "Fantasy" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Fantasy" } }
       }
     },
     "piece_set_kaneo" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaneo"
-          }
-        }
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Kaneo" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Kaneo" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Kaneo" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Kaneo" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Kaneo" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Kaneo" } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "Kaneo" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "Kaneo" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Kaneo" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "Kaneo" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Kaneo" } }
       }
     },
     "piece_set_kosal" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kosal"
-          }
-        }
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Kosal" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Kosal" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Kosal" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Kosal" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Kosal" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Kosal" } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "Kosal" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "Kosal" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Kosal" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "Kosal" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Kosal" } }
       }
     },
     "piece_set_merida" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merida"
-          }
-        }
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Merida" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Merida" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Merida" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Merida" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Merida" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Merida" } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "Merida" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "Merida" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Merida" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "Merida" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Merida" } }
       }
     },
     "piece_set_rhosgfx" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "RhosGFX"
-          }
-        }
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "RhosGFX" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "RhosGFX" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "RhosGFX" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "RhosGFX" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "RhosGFX" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "RhosGFX" } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "RhosGFX" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "RhosGFX" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "RhosGFX" } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "RhosGFX" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "RhosGFX" } }
       }
     },
     "Pin" : {
@@ -11113,10 +11153,70 @@
     "settings.attributions" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danksagungen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Legal & Attributions"
+            "value" : "Credits"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créditos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crédits"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crediti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クレジット"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bidragsytere"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podziękowania"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créditos"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tack"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подяки"
           }
         }
       }
@@ -11124,10 +11224,70 @@
     "settings.attributions.chessAssets" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schach-Assets & Lizenzen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chess Assets & Licenses"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recursos de ajedrez y licencias"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ressources d’échecs et licences"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risorse scacchistiche e licenze"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チェス素材とライセンス"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjakkressurser og lisenser"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zasoby szachowe i licencje"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recursos de xadrez e licenças"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schackresurser och licenser"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шахові ресурси та ліцензії"
           }
         }
       }
@@ -12129,10 +12289,70 @@
     "settings.pieceSet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Figurensatz"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piece Set"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conjunto de piezas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeu de pièces"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set di pezzi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "駒セット"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brikkesett"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zestaw figur"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conjunto de peças"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pjässet"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Набір фігур"
           }
         }
       }
@@ -12140,10 +12360,70 @@
     "settings.pieceSet.description" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wählen Sie Ihr bevorzugtes Schachfigurendesign"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose your preferred chess piece design"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige tu diseño de piezas de ajedrez preferido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez votre design de pièces d’échecs préféré"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli il design dei pezzi degli scacchi che preferisci"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お好みのチェス駒のデザインを選択してください"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velg ditt foretrukne sjakkbrikkedesign"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz preferowany wygląd figur szachowych"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha seu design de peças de xadrez preferido"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj din föredragna schackpjässtil"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть бажаний дизайн шахових фігур"
           }
         }
       }
