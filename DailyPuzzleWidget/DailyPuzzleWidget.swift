@@ -157,7 +157,7 @@ enum WidgetBoardTheme: String {
 // MARK: - Piece Set (mirrors DS.PieceSet in the main app)
 
 enum WidgetPieceSet: String {
-    case cburnett, kosal, chessnut, celtic, fantasy, rhosgfx
+    case cburnett, merida, kosal, kaneo, chessnut, celtic, fantasy, rhosgfx
 
     // Asset name for a piece in this set, using the namespaced folder
     // layout under Pieces/ in the widget's asset catalog.

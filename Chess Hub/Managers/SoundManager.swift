@@ -92,7 +92,6 @@ final class SoundManager {
             let player = try AVAudioPlayer(contentsOf: soundURL)
             player.prepareToPlay()
             audioPlayers[name] = player
-            print("✅ Loaded sound: \(name) from \(soundURL.lastPathComponent)")
         } catch {
             print("⚠️ Failed to load sound: \(name) - \(error.localizedDescription)")
         }

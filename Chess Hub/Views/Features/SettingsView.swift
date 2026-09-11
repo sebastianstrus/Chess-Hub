@@ -562,9 +562,19 @@ struct AttributionsView: View {
             license: "Licensed under CC BY-SA 3.0 / GPL."
         ),
         AttributionItem(
+            name: "Merida Set",
+            credit: "Created by Armando H. Marroquin.",
+            license: "Licensed under GNU General Public License v2+ (GPLv2+)."
+        ),
+        AttributionItem(
             name: "Kosal Set",
             credit: "Created by Kosal Sen / Philatype.",
             license: "Licensed under CC BY 4.0."
+        ),
+        AttributionItem(
+            name: "Kaneo Set",
+            credit: "Created by Kadagaden.",
+            license: "Open Source / Permissive License."
         ),
         AttributionItem(
             name: "Chessnut Set",
@@ -574,7 +584,7 @@ struct AttributionsView: View {
         AttributionItem(
             name: "Celtic & Fantasy Sets",
             credit: "Created by Maurizio Monge.",
-            license: "Licensed under MIT License."
+            license: "Licensed under MIT License / LGPL."
         ),
         AttributionItem(
             name: "RhosGFX Set",

@@ -11361,6 +11361,17 @@
         }
       }
     },
+    "piece_set_kaneo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaneo"
+          }
+        }
+      }
+    },
     "piece_set_kosal" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11368,6 +11379,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kosal"
+          }
+        }
+      }
+    },
+    "piece_set_merida" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merida"
           }
         }
       }

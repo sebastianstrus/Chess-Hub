@@ -79,7 +79,9 @@ enum DS {
     // MARK: Piece Sets
     enum PieceSet: String, CaseIterable, Identifiable {
         case cburnett
+        case merida
         case kosal
+        case kaneo
         case chessnut
         case celtic
         case fantasy
@@ -90,7 +92,9 @@ enum DS {
         var displayName: LocalizedStringKey {
             switch self {
             case .cburnett: return "piece_set_cburnett"
+            case .merida:   return "piece_set_merida"
             case .kosal:    return "piece_set_kosal"
+            case .kaneo:    return "piece_set_kaneo"
             case .chessnut: return "piece_set_chessnut"
             case .celtic:   return "piece_set_celtic"
             case .fantasy:  return "piece_set_fantasy"
