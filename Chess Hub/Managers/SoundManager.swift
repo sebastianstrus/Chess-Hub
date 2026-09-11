@@ -46,7 +46,6 @@ final class SoundManager {
             let audioSession = AVAudioSession.sharedInstance()
             try audioSession.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
             try audioSession.setActive(true)
-            print("✅ Audio session configured successfully")
         } catch {
             print("⚠️ Failed to configure audio session: \(error.localizedDescription)")
         }
