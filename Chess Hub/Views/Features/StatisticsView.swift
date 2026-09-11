@@ -19,7 +19,8 @@ struct StatisticsView: View {
 
                     AccuracyCard(
                         range: $accuracyRange,
-                        stats: store.accuracy(in: accuracyRange)
+                        stats: store.accuracy(in: accuracyRange),
+                        hintsUsed: store.hintsUsed(in: accuracyRange)
                     )
 
                     ImmersiveModesCard(
@@ -198,6 +199,7 @@ private struct OverallProgressCard: View {
 private struct AccuracyCard: View {
     @Binding var range: AccuracyTimeRange
     let stats: (correct: Int, total: Int)
+    let hintsUsed: Int
 
     private var accuracy: Double {
         guard stats.total > 0 else { return 0 }
@@ -258,6 +260,23 @@ private struct AccuracyCard: View {
 
                     Spacer()
                 }
+
+                HStack(spacing: DS.Spacing.sm) {
+                    Image(systemName: "lightbulb.fill")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(DS.Colors.gold)
+                    Text(String(localized: "statistics.accuracy.hintsUsed", defaultValue: "Hints used"))
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(DS.Colors.textSecondary)
+                    Spacer()
+                    Text("\(hintsUsed)")
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .foregroundColor(DS.Colors.textPrimary)
+                }
+                .padding(.horizontal, DS.Spacing.md)
+                .padding(.vertical, DS.Spacing.sm)
+                .background(DS.Colors.surface)
+                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.sm))
 
                 Picker("", selection: $range) {
                     ForEach(AccuracyTimeRange.allCases) { option in

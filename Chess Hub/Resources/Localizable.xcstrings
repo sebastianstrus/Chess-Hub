@@ -8665,6 +8665,94 @@
         }
       }
     },
+    "piece_set_cburnett" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cburnett"
+          }
+        }
+      }
+    },
+    "piece_set_celtic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celtic"
+          }
+        }
+      }
+    },
+    "piece_set_chessnut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chessnut"
+          }
+        }
+      }
+    },
+    "piece_set_fantasy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fantasy"
+          }
+        }
+      }
+    },
+    "piece_set_kaneo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaneo"
+          }
+        }
+      }
+    },
+    "piece_set_kosal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kosal"
+          }
+        }
+      }
+    },
+    "piece_set_merida" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merida"
+          }
+        }
+      }
+    },
+    "piece_set_rhosgfx" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RhosGFX"
+          }
+        }
+      }
+    },
     "Pin" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11328,116 +11416,6 @@
         }
       }
     },
-    "settings.pieceSet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piece Set"
-          }
-        }
-      }
-    },
-    "settings.pieceSet.description" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose your preferred chess piece design"
-          }
-        }
-      }
-    },
-    "piece_set_cburnett" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "cburnett"
-          }
-        }
-      }
-    },
-    "piece_set_kaneo" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaneo"
-          }
-        }
-      }
-    },
-    "piece_set_kosal" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kosal"
-          }
-        }
-      }
-    },
-    "piece_set_merida" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merida"
-          }
-        }
-      }
-    },
-    "piece_set_chessnut" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chessnut"
-          }
-        }
-      }
-    },
-    "piece_set_celtic" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Celtic"
-          }
-        }
-      }
-    },
-    "piece_set_fantasy" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fantasy"
-          }
-        }
-      }
-    },
-    "piece_set_rhosgfx" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "RhosGFX"
-          }
-        }
-      }
-    },
     "settings.cancel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12144,6 +12122,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сповіщення вимкнено"
+          }
+        }
+      }
+    },
+    "settings.pieceSet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piece Set"
+          }
+        }
+      }
+    },
+    "settings.pieceSet.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your preferred chess piece design"
           }
         }
       }
@@ -13930,6 +13930,19 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "День"
+          }
+        }
+      }
+    },
+    "statistics.accuracy.hintsUsed" : {
+      "comment" : "A label displayed next to the number of hints used.",
+      "extractionState" : "extracted_with_value",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hints used"
           }
         }
       }

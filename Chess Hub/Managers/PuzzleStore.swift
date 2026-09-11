@@ -129,6 +129,14 @@ class PuzzleStore {
     private(set) var allTimeCorrectMoves: Int = 0
     private(set) var allTimeTotalMoves: Int = 0
 
+    /// Rolling window of hint usages (kept for ~last 31 days) used to compute
+    /// hints used across recent time windows.
+    private(set) var hintUses: [Date] = []
+
+    /// All-time hint counter kept independently so the "all time" hints stat
+    /// stays accurate even after old entries are pruned from the rolling window.
+    private(set) var allTimeHintsUsed: Int = 0
+
     /// Total number of puzzles solved through the AR view. Counts every
     /// successful completion (including replays), not just unique puzzles.
     private(set) var arSolvedCount: Int = 0
@@ -327,6 +335,32 @@ class PuzzleStore {
         return (correct, total)
     }
 
+    /// Records a single hint usage. Only the first tap of a progressive hint
+    /// chain should invoke this — subsequent taps that just reveal more of the
+    /// same hint don't count as additional uses.
+    func recordHintUsed() {
+        hintUses.append(Date())
+        allTimeHintsUsed += 1
+
+        // Keep the rolling window bounded: prune anything older than 31 days.
+        let cutoff = Date().addingTimeInterval(-86_400 * 31)
+        if let firstFresh = hintUses.firstIndex(where: { $0 >= cutoff }),
+           firstFresh > 0 {
+            hintUses.removeFirst(firstFresh)
+        }
+
+        saveHintUses()
+    }
+
+    /// Returns the number of hints used within the given time range.
+    func hintsUsed(in range: AccuracyTimeRange) -> Int {
+        guard let interval = range.interval else { return allTimeHintsUsed }
+        let cutoff = Date().addingTimeInterval(-interval)
+        return hintUses.reduce(into: 0) { count, date in
+            if date >= cutoff { count += 1 }
+        }
+    }
+
     func toggleFavorite(_ id: String) {
         if favoriteIDs.contains(id) {
             favoriteIDs.remove(id)
@@ -343,9 +377,13 @@ class PuzzleStore {
         moveAttempts.removeAll()
         allTimeCorrectMoves = 0
         allTimeTotalMoves = 0
+        hintUses.removeAll()
+        allTimeHintsUsed = 0
         arSolvedCount = 0
         widgetSolvedCount = 0
         UserDefaults.standard.removeObject(forKey: arSolvedCountKey)
+        UserDefaults.standard.removeObject(forKey: hintUsesKey)
+        UserDefaults.standard.removeObject(forKey: allTimeHintsUsedKey)
         SharedStorage.writeWidgetSolvedCount(0)
         dailyPuzzleSolvedDate = nil
         UserDefaults.standard.removeObject(forKey: dailySolvedDateKey)
@@ -471,6 +509,8 @@ class PuzzleStore {
     private let allTimeCorrectKey = "allTimeCorrectMoves"
     private let allTimeTotalKey = "allTimeTotalMoves"
     private let arSolvedCountKey = "arSolvedCount"
+    private let hintUsesKey = "hintUses"
+    private let allTimeHintsUsedKey = "allTimeHintsUsed"
 
     private func saveProgress() {
         UserDefaults.standard.set(Array(solvedIDs), forKey: solvedKey)
@@ -485,6 +525,13 @@ class PuzzleStore {
         }
         UserDefaults.standard.set(allTimeCorrectMoves, forKey: allTimeCorrectKey)
         UserDefaults.standard.set(allTimeTotalMoves, forKey: allTimeTotalKey)
+    }
+
+    private func saveHintUses() {
+        if let data = try? JSONEncoder().encode(hintUses) {
+            UserDefaults.standard.set(data, forKey: hintUsesKey)
+        }
+        UserDefaults.standard.set(allTimeHintsUsed, forKey: allTimeHintsUsedKey)
     }
 
     private func loadProgress() {
@@ -507,6 +554,12 @@ class PuzzleStore {
         allTimeCorrectMoves = UserDefaults.standard.integer(forKey: allTimeCorrectKey)
         allTimeTotalMoves = UserDefaults.standard.integer(forKey: allTimeTotalKey)
         arSolvedCount = UserDefaults.standard.integer(forKey: arSolvedCountKey)
+
+        if let data = UserDefaults.standard.data(forKey: hintUsesKey),
+           let decoded = try? JSONDecoder().decode([Date].self, from: data) {
+            hintUses = decoded
+        }
+        allTimeHintsUsed = UserDefaults.standard.integer(forKey: allTimeHintsUsedKey)
         widgetSolvedCount = SharedStorage.readWidgetSolvedCount()
 
         // Keep the App Group copies in sync on launch so the widget reflects

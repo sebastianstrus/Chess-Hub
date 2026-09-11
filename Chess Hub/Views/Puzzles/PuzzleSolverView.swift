@@ -17,6 +17,9 @@ struct PuzzleSolverView: View {
     @State private var boardID = UUID()   // force board reset on retry
     @State private var appeared = false
     @State private var tabBarHidden = false
+    /// Whether the hint (source-square highlight) is currently shown for
+    /// the current expected move. Resets whenever the puzzle advances.
+    @State private var showHint: Bool = false
     
     init(puzzle: Puzzle, theme: PuzzleTheme? = nil) {
         self.initialPuzzle = puzzle
@@ -54,7 +57,7 @@ struct PuzzleSolverView: View {
                         .padding(.top, DS.Spacing.md)
 
                     // Board
-                    LiveChessBoardView(puzzle: puzzle) { correct in
+                    LiveChessBoardView(puzzle: puzzle, showHint: $showHint) { correct in
                         handleMoveResult(correct: correct)
                     }
                     .id(boardID)
@@ -98,6 +101,15 @@ struct PuzzleSolverView: View {
             tabBarHidden = false
         }
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    useHint()
+                } label: {
+                    Image(systemName: showHint ? "lightbulb.fill" : "lightbulb")
+                        .foregroundColor(showHint ? DS.Colors.gold : DS.Colors.textSecondary)
+                }
+                .disabled(!hintAvailable || showHint)
+            }
             ToolbarItem(placement: .principal) {
                 VStack(spacing: 1) {
                     Text("Puzzle #\(puzzle.id)")
@@ -243,6 +255,23 @@ struct PuzzleSolverView: View {
         }
     }
 
+    // MARK: - Hint
+
+    /// True while there is still a player move left to hint at in the
+    /// current puzzle position.
+    private var hintAvailable: Bool {
+        let correctMoves = moveHistory.filter { $0.correct }.count
+        return correctMoves * 2 < puzzle.playerMoves.count
+    }
+
+    private func useHint() {
+        guard hintAvailable, !showHint else { return }
+        store.recordHintUsed()
+        withAnimation(.easeInOut(duration: 0.2)) {
+            showHint = true
+        }
+    }
+
     // MARK: - Puzzle Info Panel
 
     private var puzzleInfoPanel: some View {
@@ -368,6 +397,11 @@ struct PuzzleSolverView: View {
         store.recordMoveAttempt(correct: correct)
 
         if correct {
+            // The expected move changes — hide any active hint so the user
+            // starts fresh for the next move.
+            withAnimation(.easeInOut(duration: 0.2)) {
+                showHint = false
+            }
             // Count how many player moves we need (every other move starting from index 0 of playerMoves)
             let totalPlayerMoves = (puzzle.playerMoves.count + 1) / 2
             let correctCount = moveHistory.filter { $0.correct }.count
@@ -401,6 +435,7 @@ struct PuzzleSolverView: View {
     private func resetPuzzle() {
         moveHistory = []
         boardID = UUID()
+        showHint = false
         withAnimation(.easeInOut(duration: 0.3)) {
             solveState = .playing
         }
@@ -410,6 +445,7 @@ struct PuzzleSolverView: View {
         currentPuzzle = nextPuzzle
         moveHistory = []
         boardID = UUID()
+        showHint = false
         withAnimation(.easeInOut(duration: 0.3)) {
             solveState = .playing
         }

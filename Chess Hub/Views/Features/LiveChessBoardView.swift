@@ -264,6 +264,8 @@ struct LiveChessBoardView: View {
 
     let puzzle: Puzzle
     let onMoveResult: (Bool) -> Void
+    /// When true, highlight the source square of the expected player move.
+    @Binding var showHint: Bool
 
     @EnvironmentObject private var appState: AppState
     @State private var state: ChessBoardState
@@ -277,8 +279,13 @@ struct LiveChessBoardView: View {
         let to: Square
     }
 
-    init(puzzle: Puzzle, onMoveResult: @escaping (Bool) -> Void) {
+    init(
+        puzzle: Puzzle,
+        showHint: Binding<Bool> = .constant(false),
+        onMoveResult: @escaping (Bool) -> Void
+    ) {
         self.puzzle       = puzzle
+        self._showHint    = showHint
         self.onMoveResult = onMoveResult
         _state        = State(initialValue: ChessBoardState(fen: puzzle.fen))
         _boardFlipped = State(initialValue: !puzzle.playerIsWhite)
@@ -292,6 +299,7 @@ struct LiveChessBoardView: View {
             ZStack(alignment: .topLeading) {
                 boardLayer(sqSize: sqSize)
                 checkGlowLayer(sqSize: sqSize)
+                hintLayer(sqSize: sqSize)
                 legalMoveLayer(sqSize: sqSize)
                 pieceLayer(sqSize: sqSize)
 
@@ -426,6 +434,55 @@ struct LiveChessBoardView: View {
                 .opacity(isGhost ? 0.20 : 1.0)
                 .position(x: CGFloat(col) * sqSize + sqSize / 2,
                           y: CGFloat(row) * sqSize + sqSize / 2)
+        }
+    }
+
+    // MARK: - Hint layer
+
+    /// The source/destination squares of the expected player move, or nil if
+    /// there is no active player move to hint at (opponent hasn't finished
+    /// setup, or the puzzle is complete).
+    private var hintSquares: (from: Square, to: Square)? {
+        guard state.opponentMoved,
+              state.solutionIndex < puzzle.playerMoves.count else { return nil }
+        let uci = puzzle.playerMoves[state.solutionIndex]
+        guard let parsed = state.parseUCI(uci) else { return nil }
+        return (parsed.from, parsed.to)
+    }
+
+    @ViewBuilder
+    private func hintLayer(sqSize: CGFloat) -> some View {
+        if showHint, let hint = hintSquares {
+            let (fromRow, fromCol) = displayRowCol(hint.from)
+            hintHighlight(sqSize: sqSize)
+                .position(
+                    x: CGFloat(fromCol) * sqSize + sqSize / 2,
+                    y: CGFloat(fromRow) * sqSize + sqSize / 2
+                )
+                .allowsHitTesting(false)
+                .transition(.opacity.animation(.easeInOut(duration: 0.2)))
+        }
+    }
+
+    @ViewBuilder
+    private func hintHighlight(sqSize: CGFloat) -> some View {
+        ZStack {
+            RadialGradient(
+                colors: [
+                    DS.Colors.gold.opacity(0.55),
+                    DS.Colors.gold.opacity(0.30),
+                    DS.Colors.gold.opacity(0.0)
+                ],
+                center: .center,
+                startRadius: sqSize * 0.05,
+                endRadius: sqSize * 0.70
+            )
+            .frame(width: sqSize * 1.4, height: sqSize * 1.4)
+            .blendMode(.plusLighter)
+
+            RoundedRectangle(cornerRadius: sqSize * 0.10)
+                .strokeBorder(DS.Colors.gold.opacity(0.9), lineWidth: sqSize * 0.06)
+                .frame(width: sqSize * 0.92, height: sqSize * 0.92)
         }
     }
 
