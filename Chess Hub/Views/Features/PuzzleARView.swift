@@ -24,6 +24,9 @@ struct PuzzleARView: View {
     @State private var tabBarHidden = false
     @State private var pendingNextPuzzle: Puzzle?
     @State private var dismissedInstructionKeys: Set<String> = []
+    /// Whether the hint (source-square highlight) is currently shown for
+    /// the current expected move. Resets whenever the puzzle advances.
+    @State private var showHint: Bool = false
     @AppStorage("puzzleARLightingEnabled") private var lightingEnabled = false
     @AppStorage("puzzleAR2DMode") private var mode2DEnabled = false
 
@@ -140,6 +143,19 @@ struct PuzzleARView: View {
                 }
                 .glassEffect(.regular, in: .circle)
                 .padding(.leading, 8)
+
+                Button {
+                    useHint()
+                } label: {
+                    Image(systemName: showHint ? "lightbulb.fill" : "lightbulb")
+                        .font(.title2)
+                        .foregroundColor(showHint ? DS.Colors.gold : DS.Colors.textPrimary)
+                        .frame(width: 44, height: 44)
+                }
+                .glassEffect(.regular, in: .circle)
+                .padding(.leading, 8)
+                .disabled(!hintAvailable || showHint)
+                .opacity(hintAvailable ? 1 : 0.6)
 
                 Spacer()
 
@@ -295,6 +311,31 @@ struct PuzzleARView: View {
         .overlay(RoundedRectangle(cornerRadius: DS.Radius.md).strokeBorder(DS.Colors.border, lineWidth: 1))
     }
 
+    // MARK: - Hint
+
+    /// True while the puzzle has an active player move to hint at (board
+    /// is placed, solving is in progress).
+    private var hintAvailable: Bool {
+        boardPlaced && solveState == .playing
+    }
+
+    private func useHint() {
+        guard hintAvailable, !showHint else { return }
+        store.recordHintUsed()
+        withAnimation(.easeInOut(duration: 0.2)) {
+            showHint = true
+        }
+        controller.showHint()
+    }
+
+    private func hideHint() {
+        guard showHint else { return }
+        withAnimation(.easeInOut(duration: 0.2)) {
+            showHint = false
+        }
+        controller.clearHint()
+    }
+
     // MARK: - Wrong flash / reset
 
     private func flashWrong() {
@@ -307,6 +348,7 @@ struct PuzzleARView: View {
             solveState = .playing
             awaitingPromotion = false
             wrongFlash = false
+            showHint = false
         }
         hasRecordedSolve = false
         pendingNextPuzzle = nil
@@ -323,6 +365,12 @@ struct PuzzleARView: View {
 
     private func handleMoveResult(correct: Bool) {
         store.recordMoveAttempt(correct: correct)
+
+        // The expected move changes on a correct move — hide any active hint
+        // so the user starts fresh for the next move.
+        if correct {
+            hideHint()
+        }
 
         if correct {
             // Only mark solved once per puzzle attempt. The scene fires a
@@ -356,6 +404,7 @@ struct PuzzleARView: View {
             solveState = .playing
             awaitingPromotion = false
             dismissedInstructionKeys.removeAll()
+            showHint = false
         }
         hasRecordedSolve = false
         pendingNextPuzzle = nil
@@ -392,6 +441,14 @@ final class ARPuzzleController {
 
     func loadPuzzle(_ puzzle: Puzzle) {
         coordinator?.loadPuzzle(puzzle)
+    }
+
+    func showHint() {
+        coordinator?.showHint()
+    }
+
+    func clearHint() {
+        coordinator?.clearHint()
     }
 }
 
@@ -917,6 +974,14 @@ struct ARBoardContainerView: UIViewRepresentable {
             scene?.loadPuzzle(puzzle)
         }
 
+        func showHint() {
+            scene?.showHint()
+        }
+
+        func clearHint() {
+            scene?.clearHint()
+        }
+
         func setLightingEnabled(_ enabled: Bool) {
             lightingEnabled = enabled
             scene?.setLightingEnabled(enabled)
@@ -963,6 +1028,7 @@ private final class ARChessBoardScene {
     private var legalDestinations: [Square] = []
     private var lastMoveFrom: Square?
     private var lastMoveTo: Square?
+    private var hintSquare: Square?
     private var checkGlowEntity: Entity?
     private var checkGlowSquare: Square?
 
@@ -1008,6 +1074,8 @@ private final class ARChessBoardScene {
     private static let darkSelectedColor  = UIColor(red: 0.733, green: 0.800, blue: 0.267, alpha: 1.0)
     private static let lightLastMoveColor = UIColor(red: 0.804, green: 0.820, blue: 0.431, alpha: 1.0)
     private static let darkLastMoveColor  = UIColor(red: 0.667, green: 0.667, blue: 0.267, alpha: 1.0)
+    private static let lightHintColor     = UIColor(red: 0.98,  green: 0.82,  blue: 0.36,  alpha: 1.0)
+    private static let darkHintColor      = UIColor(red: 0.78,  green: 0.60,  blue: 0.20,  alpha: 1.0)
     private static let indicatorColor     = UIColor(red: 0.87,  green: 0.72,  blue: 0.30,  alpha: 0.9)
 
     // Whether pieces render as flat 2D image planes (true) or 3D USDZ
@@ -1663,13 +1731,16 @@ private final class ARChessBoardScene {
             let oldSelected = selectedSquare
             let oldLastFrom = lastMoveFrom
             let oldLastTo   = lastMoveTo
+            let oldHint     = hintSquare
             selectedSquare = nil
             legalDestinations = []
             lastMoveFrom = nil
             lastMoveTo = nil
+            hintSquare = nil
             if let s = oldSelected { updateSquareColor(s) }
             if let s = oldLastFrom { updateSquareColor(s) }
             if let s = oldLastTo   { updateSquareColor(s) }
+            if let s = oldHint     { updateSquareColor(s) }
 
             // Swap in the new puzzle.
             self.puzzle = newPuzzle
@@ -1755,13 +1826,16 @@ private final class ARChessBoardScene {
         let oldSelected = selectedSquare
         let oldLastFrom = lastMoveFrom
         let oldLastTo   = lastMoveTo
+        let oldHint     = hintSquare
         selectedSquare = nil
         legalDestinations = []
         lastMoveFrom = nil
         lastMoveTo = nil
+        hintSquare = nil
         if let s = oldSelected { updateSquareColor(s) }
         if let s = oldLastFrom { updateSquareColor(s) }
         if let s = oldLastTo   { updateSquareColor(s) }
+        if let s = oldHint     { updateSquareColor(s) }
 
         // Reset chess state
         if let position = Position(fen: puzzle.fen) {
@@ -2170,12 +2244,37 @@ private final class ARChessBoardScene {
         let color: UIColor
         if square == selectedSquare {
             color = isLight ? Self.lightSelectedColor : Self.darkSelectedColor
+        } else if square == hintSquare {
+            color = isLight ? Self.lightHintColor : Self.darkHintColor
         } else if square == lastMoveFrom || square == lastMoveTo {
             color = isLight ? Self.lightLastMoveColor : Self.darkLastMoveColor
         } else {
             color = isLight ? lightSquareColor : darkSquareColor
         }
         entity.model?.materials = [SimpleMaterial(color: color, roughness: 0.5, isMetallic: false)]
+    }
+
+    // MARK: - Hint
+
+    /// Highlights the source square of the current expected player move.
+    /// No-op when the puzzle has no active player move (opponent hasn't
+    /// played yet or puzzle is complete).
+    func showHint() {
+        guard opponentMoved,
+              solveState == .playing,
+              solutionIndex < puzzle.playerMoves.count else { return }
+        let uci = puzzle.playerMoves[solutionIndex]
+        guard let (from, _, _) = Self.parseUCI(uci) else { return }
+        let old = hintSquare
+        hintSquare = from
+        if let s = old, s != from { updateSquareColor(s) }
+        updateSquareColor(from)
+    }
+
+    func clearHint() {
+        guard let old = hintSquare else { return }
+        hintSquare = nil
+        updateSquareColor(old)
     }
 
     // MARK: - Legal move indicators
