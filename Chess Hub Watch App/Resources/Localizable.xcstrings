@@ -2788,9 +2788,6 @@
         }
       }
     },
-    "Black" : {
-
-    },
     "Black to move" : {
       "comment" : "A label displayed in the puzzle solver view indicating that the black player is about to make a move.",
       "extractionState" : "stale",
@@ -19039,9 +19036,6 @@
         }
       }
     },
-    "White" : {
-
-    },
     "White to move" : {
       "comment" : "A label displayed in the status banner of a puzzle solver view.",
       "extractionState" : "stale",
@@ -19186,9 +19180,6 @@
           }
         }
       }
-    },
-    "Wrong" : {
-
     },
     "You have unlimited access." : {
       "comment" : "Status message indicating the user has full, unrestricted access to all features.",
