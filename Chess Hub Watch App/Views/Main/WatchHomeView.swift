@@ -51,7 +51,7 @@ struct WatchHomeView: View {
         }
     }
 
-    private func statCell(title: String, value: String, color: Color) -> some View {
+    private func statCell(title: LocalizedStringKey, value: String, color: Color) -> some View {
         VStack(spacing: 1) {
             Text(value).font(.system(size: 18, weight: .bold, design: .rounded)).foregroundStyle(color)
             Text(title).font(.system(size: 10)).foregroundStyle(DS.Colors.textTertiary)
