@@ -48,6 +48,10 @@ struct WatchPuzzleSolverView: View {
                     onSquareTap: handleTap
                 )
                 .frame(width: size, height: size)
+                .overlay(alignment: .topTrailing) {
+                    controlsOverlay
+                        .padding(4)
+                }
 
                 if pendingPromotion != nil {
                     promotionPicker(size: size)
@@ -56,11 +60,6 @@ struct WatchPuzzleSolverView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
         .navigationTitle(statusTitle)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                trailingToolbarContent
-            }
-        }
         .onAppear(perform: setupIfNeeded)
     }
 
@@ -75,38 +74,56 @@ struct WatchPuzzleSolverView: View {
     }
 
     @ViewBuilder
-    private var trailingToolbarContent: some View {
+    private var controlsOverlay: some View {
         switch state {
         case .playing:
             HStack(spacing: 6) {
+                Text("\(moveIndex / 2 + 1)/\((puzzle.playerMoves.count + 1) / 2)")
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(Color.black.opacity(0.55), in: Capsule())
+
                 Button {
                     store.toggleFavorite(puzzle.id)
                 } label: {
                     Image(systemName: isFav ? "heart.fill" : "heart")
-                        .foregroundStyle(isFav ? DS.Colors.danger : DS.Colors.textSecondary)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(isFav ? DS.Colors.danger : .white)
+                        .frame(width: 22, height: 22)
+                        .background(Color.black.opacity(0.55), in: Circle())
                 }
                 .buttonStyle(.plain)
-
-                Text("\(moveIndex / 2 + 1)/\((puzzle.playerMoves.count + 1) / 2)")
-                    .font(.system(size: 12, weight: .medium, design: .monospaced))
-                    .foregroundStyle(DS.Colors.textSecondary)
             }
         case .solved:
             HStack(spacing: 6) {
                 if let next = store.nextPuzzle(after: puzzle, in: theme) {
                     Button { loadNext(next) } label: {
-                        Image(systemName: "arrow.right").foregroundStyle(DS.Colors.success)
+                        Image(systemName: "arrow.right")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(DS.Colors.success)
+                            .frame(width: 22, height: 22)
+                            .background(Color.black.opacity(0.55), in: Circle())
                     }
                     .buttonStyle(.plain)
                 }
                 Button(action: reset) {
-                    Image(systemName: "arrow.counterclockwise").foregroundStyle(DS.Colors.success)
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(DS.Colors.success)
+                        .frame(width: 22, height: 22)
+                        .background(Color.black.opacity(0.55), in: Circle())
                 }
                 .buttonStyle(.plain)
             }
         case .failed:
             Button(action: reset) {
-                Image(systemName: "arrow.counterclockwise").foregroundStyle(DS.Colors.danger)
+                Image(systemName: "arrow.counterclockwise")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(DS.Colors.danger)
+                    .frame(width: 22, height: 22)
+                    .background(Color.black.opacity(0.55), in: Circle())
             }
             .buttonStyle(.plain)
         }
