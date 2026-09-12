@@ -6,55 +6,73 @@ struct WatchSettingsView: View {
 
     var body: some View {
         List {
-            Section("Board") {
+            Section {
                 Picker(selection: $appState.boardTheme) {
                     ForEach(DS.BoardTheme.allCases) { theme in
                         Text(theme.displayName).tag(theme)
                     }
                 } label: {
-                    Text("Theme")
+                    Text(String(localized: "settings.boardTheme"))
                 }
-            }
 
-            Section("Pieces") {
                 Picker(selection: $appState.pieceSet) {
                     ForEach(DS.PieceSet.allCases) { set in
                         Text(set.displayName).tag(set)
                     }
                 } label: {
-                    Text("Piece Set")
+                    Text(String(localized: "settings.pieceSet"))
                 }
             }
 
-            Section("Gameplay") {
-                Toggle("Sound", isOn: $appState.soundEnabled)
-                Toggle("Success Sound", isOn: $appState.successSoundEnabled)
-                Toggle("Failure Sound", isOn: $appState.failureSoundEnabled)
-                Toggle("Auto Advance", isOn: $appState.autoAdvanceEnabled)
+            Section {
+                Toggle(String(localized: "settings.sound"), isOn: $appState.soundEnabled)
+                if appState.soundEnabled {
+                    Toggle(String(localized: "settings.sound.success"), isOn: $appState.successSoundEnabled)
+                    Toggle(String(localized: "settings.sound.failure"), isOn: $appState.failureSoundEnabled)
+                }
+                Toggle(String(localized: "settings.autoAdvance"), isOn: $appState.autoAdvanceEnabled)
             }
 
-            Section("Progress") {
-                HStack {
-                    Text("Solved")
-                    Spacer()
-                    Text("\(store.totalSolved)")
-                        .foregroundStyle(DS.Colors.textTertiary)
-                        .font(.system(.body, design: .monospaced))
-                }
-                HStack {
-                    Text("Favorites")
-                    Spacer()
-                    Text("\(store.totalFavorites)")
-                        .foregroundStyle(DS.Colors.textTertiary)
-                        .font(.system(.body, design: .monospaced))
-                }
-                Button(role: .destructive) {
-                    store.resetProgress()
+            Section {
+                NavigationLink {
+                    WatchStatisticsView()
                 } label: {
-                    Text("Reset Progress")
+                    Label(String(localized: "settings.statistics"), systemImage: "chart.bar.fill")
+                }
+            }
+
+            Section {
+                HStack {
+                    Image(systemName: "globe")
+                        .foregroundStyle(DS.Colors.gold)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(localized: "settings.language"))
+                            .font(.system(size: 13, weight: .medium))
+                        Text(currentLanguageName)
+                            .font(.system(size: 11))
+                            .foregroundStyle(DS.Colors.textTertiary)
+                    }
                 }
             }
         }
         .navigationTitle("Settings")
+    }
+
+    private var currentLanguageName: String {
+        let languageCode = Locale.current.language.languageCode?.identifier ?? "en"
+        let names: [String: String] = [
+            "en": "English",
+            "de": "Deutsch",
+            "es": "Español",
+            "fr": "Français",
+            "it": "Italiano",
+            "ja": "日本語",
+            "nb": "Norsk Bokmål",
+            "pl": "Polski",
+            "pt": "Português (Brasil)",
+            "sv": "Svenska",
+            "uk": "Українська"
+        ]
+        return names[languageCode] ?? "English"
     }
 }
