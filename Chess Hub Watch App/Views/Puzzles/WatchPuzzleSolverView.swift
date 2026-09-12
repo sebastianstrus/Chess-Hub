@@ -37,33 +37,34 @@ struct WatchPuzzleSolverView: View {
     private var isFav: Bool { store.isFavorite(puzzle.id) }
 
     var body: some View {
-        GeometryReader { geo in
-            let size = min(geo.size.width, geo.size.height)
-            ZStack {
-                WatchChessBoardView(
-                    state: boardState,
-                    flipped: !puzzle.playerIsWhite,
-                    selected: $selected,
-                    legalMoves: legalMoves,
-                    onSquareTap: handleTap
-                )
-                .frame(width: size, height: size)
-                .overlay(alignment: .topTrailing) {
-                    controlsOverlay
-                        .padding(4)
-                }
+        VStack(spacing: 0) {
+            headerRow
+                .frame(height: 30)
 
-                if pendingPromotion != nil {
-                    promotionPicker(size: size)
+            GeometryReader { geo in
+                let size = min(geo.size.width, geo.size.height)
+                ZStack {
+                    WatchChessBoardView(
+                        state: boardState,
+                        flipped: !puzzle.playerIsWhite,
+                        selected: $selected,
+                        legalMoves: legalMoves,
+                        onSquareTap: handleTap
+                    )
+                    .frame(width: size, height: size)
+
+                    if pendingPromotion != nil {
+                        promotionPicker(size: size)
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
-        .navigationTitle(statusTitle)
+        .ignoresSafeArea(edges: [.horizontal, .top, .bottom])
         .onAppear(perform: setupIfNeeded)
     }
 
-    // MARK: - Toolbar / title
+    // MARK: - Header
 
     private var statusTitle: String {
         switch state {
@@ -73,57 +74,74 @@ struct WatchPuzzleSolverView: View {
         }
     }
 
+    private var statusColor: Color {
+        switch state {
+        case .playing: return .white
+        case .solved:  return DS.Colors.success
+        case .failed:  return DS.Colors.danger
+        }
+    }
+
+    // Custom top row that sits in the same visual band as the system back
+    // button and clock. Horizontal insets leave room for those chrome
+    // elements (which the system draws on top). We can't use .toolbar on this
+    // pushed watchOS view — it triggers a PUICStackedNavigationBar assertion.
+    private var headerRow: some View {
+        HStack(spacing: 4) {
+            Text(statusTitle)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(statusColor)
+            Spacer(minLength: 4)
+            controlsOverlay
+        }
+        .padding(.leading, 55)
+        .padding(.trailing, 50)
+    }
+
     @ViewBuilder
     private var controlsOverlay: some View {
         switch state {
         case .playing:
-            HStack(spacing: 6) {
+            HStack(spacing: 4) {
                 Text("\(moveIndex / 2 + 1)/\((puzzle.playerMoves.count + 1) / 2)")
-                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .font(.system(size: 10, weight: .medium, design: .monospaced))
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 3)
-                    .background(Color.black.opacity(0.55), in: Capsule())
 
                 Button {
                     store.toggleFavorite(puzzle.id)
                 } label: {
                     Image(systemName: isFav ? "heart.fill" : "heart")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(isFav ? DS.Colors.danger : .white)
-                        .frame(width: 22, height: 22)
-                        .background(Color.black.opacity(0.55), in: Circle())
+                        .frame(width: 16, height: 16)
                 }
                 .buttonStyle(.plain)
             }
         case .solved:
-            HStack(spacing: 6) {
+            HStack(spacing: 4) {
                 if let next = store.nextPuzzle(after: puzzle, in: theme) {
                     Button { loadNext(next) } label: {
                         Image(systemName: "arrow.right")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(DS.Colors.success)
-                            .frame(width: 22, height: 22)
-                            .background(Color.black.opacity(0.55), in: Circle())
+                            .frame(width: 16, height: 16)
                     }
                     .buttonStyle(.plain)
                 }
                 Button(action: reset) {
                     Image(systemName: "arrow.counterclockwise")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(DS.Colors.success)
-                        .frame(width: 22, height: 22)
-                        .background(Color.black.opacity(0.55), in: Circle())
+                        .frame(width: 16, height: 16)
                 }
                 .buttonStyle(.plain)
             }
         case .failed:
             Button(action: reset) {
                 Image(systemName: "arrow.counterclockwise")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(DS.Colors.danger)
-                    .frame(width: 22, height: 22)
-                    .background(Color.black.opacity(0.55), in: Circle())
+                    .frame(width: 16, height: 16)
             }
             .buttonStyle(.plain)
         }

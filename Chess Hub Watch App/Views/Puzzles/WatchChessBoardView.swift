@@ -279,7 +279,38 @@ struct WatchChessBoardView: View {
                     .position(x: CGFloat(col) * sqSize + sqSize / 2,
                               y: CGFloat(row) * sqSize + sqSize / 2)
             }
+            coordinateLabels(sqSize: sqSize)
         }
+    }
+
+    @ViewBuilder
+    private func coordinateLabels(sqSize: CGFloat) -> some View {
+        let fileLabels = flipped
+            ? ["h","g","f","e","d","c","b","a"]
+            : ["a","b","c","d","e","f","g","h"]
+
+        ZStack(alignment: .topLeading) {
+            ForEach(0..<8, id: \.self) { row in
+                let rank = flipped ? "\(row + 1)" : "\(8 - row)"
+                Text(rank)
+                    .font(.system(size: sqSize * 0.28, weight: .bold))
+                    .foregroundColor(labelColor(row: row, col: 0))
+                    .position(x: sqSize * 0.18,
+                              y: CGFloat(row) * sqSize + sqSize * 0.20)
+            }
+            ForEach(0..<8, id: \.self) { col in
+                Text(fileLabels[col])
+                    .font(.system(size: sqSize * 0.28, weight: .bold))
+                    .foregroundColor(labelColor(row: 7, col: col))
+                    .position(x: CGFloat(col) * sqSize + sqSize * 0.82,
+                              y: 7 * sqSize + sqSize * 0.80)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func labelColor(row: Int, col: Int) -> Color {
+        ((row + col).isMultiple(of: 2) ? appState.boardTheme.darkSquare : appState.boardTheme.lightSquare).opacity(0.75)
     }
 
     // MARK: Legal move dots
