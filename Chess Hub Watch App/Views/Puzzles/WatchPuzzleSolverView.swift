@@ -39,7 +39,7 @@ struct WatchPuzzleSolverView: View {
     var body: some View {
         VStack(spacing: 0) {
             headerRow
-                .frame(height: 30)
+                .frame(height: 44)
 
             GeometryReader { geo in
                 let size = min(geo.size.width, geo.size.height)
