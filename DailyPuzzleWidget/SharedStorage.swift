@@ -16,6 +16,12 @@ enum SharedStorage {
     static let pieceSetKey = "sharedPieceSet"
     static let widgetPuzzleProgressKey = "widgetPuzzleProgress"
     static let widgetSolvedCountKey = "widgetSolvedCount"
+    /// Timestamp of the most recent "solve again" reset triggered from the
+    /// interactive widget's again-button. Tracked separately from
+    /// `dailyPuzzleSolvedDateKey` because a reset must be able to move the
+    /// solved state backward (to unsolved), which a plain "more recent date
+    /// wins" comparison can't express.
+    static let dailyPuzzleResetAtKey = "dailyPuzzleResetAt"
 
     static let deepLinkScheme = "chesshub"
     static let dailyPuzzleDeepLink = URL(string: "chesshub://daily-puzzle")!
@@ -46,6 +52,16 @@ enum SharedStorage {
         } else {
             defaults.removeObject(forKey: dailyPuzzleSolvedDateKey)
         }
+    }
+
+    // MARK: Daily puzzle reset signal
+
+    /// Written when the user taps the again-button to reset today's daily
+    /// puzzle. The app reads this on foreground to revert its own local
+    /// solved state (which a plain date comparison can't do, since a reset
+    /// must move state backward to unsolved).
+    static func writeDailyPuzzleResetAt(_ date: Date) {
+        defaults.set(date, forKey: dailyPuzzleResetAtKey)
     }
 
     static func readBoardTheme() -> String? {
