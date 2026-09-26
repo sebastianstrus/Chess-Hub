@@ -1,0 +1,623 @@
+import Foundation
+import Observation
+
+// MARK: - Solved Filter
+
+enum SolvedFilter: String, CaseIterable, Identifiable {
+    case all
+    case unsolved
+    case solved
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .all:      return String(localized: "All")
+        case .unsolved: return String(localized: "Unsolved")
+        case .solved:   return String(localized: "Solved")
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .all:      return "square.stack.3d.up"
+        case .unsolved: return "circle.dashed"
+        case .solved:   return "checkmark.circle.fill"
+        }
+    }
+}
+
+// MARK: - Accuracy Time Range
+
+enum AccuracyTimeRange: String, CaseIterable, Identifiable {
+    case hour
+    case day
+    case week
+    case month
+    case all
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .hour:  return String(localized: "statistics.accuracy.hour")
+        case .day:   return String(localized: "statistics.accuracy.day")
+        case .week:  return String(localized: "statistics.accuracy.week")
+        case .month: return String(localized: "statistics.accuracy.month")
+        case .all:   return String(localized: "statistics.accuracy.all")
+        }
+    }
+
+    /// Lookback interval in seconds. `nil` means all-time.
+    var interval: TimeInterval? {
+        switch self {
+        case .hour:  return 3_600
+        case .day:   return 86_400
+        case .week:  return 86_400 * 7
+        case .month: return 86_400 * 30
+        case .all:   return nil
+        }
+    }
+}
+
+// MARK: - Move Attempt
+
+struct MoveAttempt: Codable {
+    let date: Date
+    let correct: Bool
+}
+
+// MARK: - Rating Range
+
+enum RatingRange: String, CaseIterable, Identifiable {
+    case all = "All Levels"
+    case easy = "1200-1400"
+    case intermediate = "1400-1600"
+    case advanced = "1600+"
+    
+    var id: String { rawValue }
+    
+    var range: ClosedRange<Int> {
+        switch self {
+        case .all: return 0...9999
+        case .easy: return 1200...1400
+        case .intermediate: return 1400...1600
+        case .advanced: return 1600...9999
+        }
+    }
+    
+    func contains(_ rating: Int) -> Bool {
+        range.contains(rating)
+    }
+    
+    var displayName: String {
+        switch self {
+        case .all: return String(localized: "All Levels")
+        default: return rawValue
+        }
+    }
+    
+    var icon: String {
+        switch self {
+        case .all: return "square.grid.2x2"
+        case .easy: return "star.fill"
+        case .intermediate: return "flame"
+        case .advanced: return "crown.fill"
+        }
+    }
+}
+
+// MARK: - PuzzleStore
+
+@Observable
+class PuzzleStore {
+
+    // MARK: State
+    private(set) var puzzles: [Puzzle] = []
+    private(set) var isLoading = true
+
+    private(set) var solvedIDs: Set<String> = []
+    private(set) var favoriteIDs: Set<String> = []
+    private(set) var recentlySolvedIDs: [String] = []
+
+    /// Rolling window of individual move attempts (kept for ~last 31 days) used
+    /// to compute accuracy across recent time windows.
+    private(set) var moveAttempts: [MoveAttempt] = []
+
+    /// All-time counters kept independently so the "all time" accuracy stays
+    /// accurate even after old attempts are pruned from the rolling window.
+    private(set) var allTimeCorrectMoves: Int = 0
+    private(set) var allTimeTotalMoves: Int = 0
+
+    /// Rolling window of hint usages (kept for ~last 31 days) used to compute
+    /// hints used across recent time windows.
+    private(set) var hintUses: [Date] = []
+
+    /// All-time hint counter kept independently so the "all time" hints stat
+    /// stays accurate even after old entries are pruned from the rolling window.
+    private(set) var allTimeHintsUsed: Int = 0
+
+    /// Total number of puzzles solved through the AR view. Counts every
+    /// successful completion (including replays), not just unique puzzles.
+    private(set) var arSolvedCount: Int = 0
+
+    /// Total number of puzzles solved through the large interactive daily
+    /// puzzle widget. Mirrored from the App Group so widget-side solves
+    /// are reflected without requiring the app to be foregrounded first.
+    private(set) var widgetSolvedCount: Int = 0
+
+    /// The puzzle chosen as today's daily. Cached in memory so views observe
+    /// changes; persisted via App Group storage so the widget stays in sync.
+    private(set) var dailyPuzzle: Puzzle?
+
+    /// Start-of-day date on which today's daily puzzle was solved. `nil`
+    /// means the current daily has not been solved. Tracked separately from
+    /// `solvedIDs` so a puzzle solved in another context (library, rush)
+    /// doesn't make the daily appear pre-solved when the rotation reuses it.
+    private(set) var dailyPuzzleSolvedDate: Date?
+
+    /// Cached total counts per lichess theme key — computed once when puzzles load.
+    private var themeCounts: [String: Int] = [:]
+
+    /// Cached solved counts per lichess theme key. Rebuilt when puzzles load
+    /// and updated incrementally on markSolved / resetProgress so the
+    /// statistics view doesn't re-scan every puzzle per category row.
+    private var solvedThemeCounts: [String: Int] = [:]
+    
+    // Rating filter
+    var ratingFilter: RatingRange = .all
+
+    // Solved filter
+    var solvedFilter: SolvedFilter = .all
+
+    // MARK: Init
+    init() {
+        loadProgress()
+        load()
+    }
+
+    // MARK: - Queries
+
+    func puzzles(forTheme theme: PuzzleTheme) -> [Puzzle] {
+        var filtered: [Puzzle]
+        
+        if theme == .favorites {
+            filtered = puzzles.filter { favoriteIDs.contains($0.id) }
+        } else {
+            filtered = puzzles.filter { $0.themes.contains(theme.lichessKey) }
+        }
+        
+        // Apply rating filter
+        if ratingFilter != .all {
+            filtered = filtered.filter { ratingFilter.contains($0.rating) }
+        }
+
+        // Apply solved filter
+        switch solvedFilter {
+        case .all:
+            break
+        case .unsolved:
+            filtered = filtered.filter { !solvedIDs.contains($0.id) }
+        case .solved:
+            filtered = filtered.filter { solvedIDs.contains($0.id) }
+        }
+
+        return filtered
+    }
+
+    func count(forTheme theme: PuzzleTheme) -> Int {
+        puzzles(forTheme: theme).count
+    }
+    
+    func totalCount(forTheme theme: PuzzleTheme) -> Int {
+        if theme == .favorites {
+            return favoriteIDs.count
+        }
+        return themeCounts[theme.lichessKey] ?? 0
+    }
+
+    func solvedCount(forTheme theme: PuzzleTheme) -> Int {
+        if theme == .favorites {
+            return favoriteIDs.intersection(solvedIDs).count
+        }
+        return solvedThemeCounts[theme.lichessKey] ?? 0
+    }
+
+    var totalPuzzles: Int { puzzles.count }
+    
+    var allFavorites: [Puzzle] {
+        puzzles.filter { favoriteIDs.contains($0.id) }
+    }
+    
+    var recentlySolved: [Puzzle] {
+        let puzzleDict = Dictionary(uniqueKeysWithValues: puzzles.map { ($0.id, $0) })
+        return recentlySolvedIDs.prefix(20).compactMap { puzzleDict[$0] }
+    }
+    
+    func nextPuzzle(after currentPuzzle: Puzzle, in theme: PuzzleTheme?) -> Puzzle? {
+        guard let theme = theme else { return nil }
+        
+        let puzzlesInTheme = puzzles(forTheme: theme)
+        guard let currentIndex = puzzlesInTheme.firstIndex(where: { $0.id == currentPuzzle.id }) else {
+            return puzzlesInTheme.first
+        }
+        
+        // Find next unsolved puzzle in the list
+        let remainingPuzzles = puzzlesInTheme.suffix(from: currentIndex + 1)
+        if let nextUnsolved = remainingPuzzles.first(where: { !solvedIDs.contains($0.id) }) {
+            return nextUnsolved
+        }
+        
+        // If no unsolved puzzles after current, wrap to beginning
+        return puzzlesInTheme.first(where: { !solvedIDs.contains($0.id) })
+    }
+
+    func isSolved(_ id: String) -> Bool { solvedIDs.contains(id) }
+    func isFavorite(_ id: String) -> Bool { favoriteIDs.contains(id) }
+
+    func puzzle(byID id: String) -> Puzzle? {
+        let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return puzzles.first { $0.id.caseInsensitiveCompare(trimmed) == .orderedSame }
+    }
+
+    // MARK: - Mutations
+
+    func markSolved(_ id: String) {
+        let (inserted, _) = solvedIDs.insert(id)
+        if inserted, let puzzle = puzzles.first(where: { $0.id == id }) {
+            for theme in puzzle.themes {
+                solvedThemeCounts[theme, default: 0] += 1
+            }
+        }
+
+        // Remove if already in list (to avoid duplicates)
+        recentlySolvedIDs.removeAll { $0 == id }
+        // Add to beginning of list
+        recentlySolvedIDs.insert(id, at: 0)
+        // Keep only last 100 (we show 20, but store more for safety)
+        if recentlySolvedIDs.count > 100 {
+            recentlySolvedIDs = Array(recentlySolvedIDs.prefix(100))
+        }
+        
+        saveProgress()
+
+        // If the user just solved today's daily puzzle, record today's date
+        // so the "Completed today" state is bound to the daily flow rather
+        // than the global solved set. Also refresh the widget.
+        if let daily = dailyPuzzle, daily.id == id {
+            let today = Calendar.current.startOfDay(for: Date())
+            dailyPuzzleSolvedDate = today
+            UserDefaults.standard.set(today, forKey: dailySolvedDateKey)
+            SharedStorage.writeDailySolvedDate(today)
+            SharedStorage.reloadWidgetTimelines()
+        }
+    }
+
+    /// Marks a puzzle solved and credits it to the AR-mode counter. Every
+    /// successful completion counts — replaying an already-solved puzzle in
+    /// AR still increments the stat since it reflects AR engagement, not
+    /// unique progression.
+    func markSolvedInAR(_ id: String) {
+        arSolvedCount += 1
+        UserDefaults.standard.set(arSolvedCount, forKey: arSolvedCountKey)
+        markSolved(id)
+    }
+
+    func recordMoveAttempt(correct: Bool) {
+        let attempt = MoveAttempt(date: Date(), correct: correct)
+        moveAttempts.append(attempt)
+        allTimeTotalMoves += 1
+        if correct { allTimeCorrectMoves += 1 }
+
+        // Keep the rolling window bounded: prune anything older than 31 days.
+        let cutoff = Date().addingTimeInterval(-86_400 * 31)
+        if let firstFresh = moveAttempts.firstIndex(where: { $0.date >= cutoff }),
+           firstFresh > 0 {
+            moveAttempts.removeFirst(firstFresh)
+        }
+
+        saveMoveAttempts()
+    }
+
+    /// Returns (correctMoves, totalMoves) within the given time range.
+    func accuracy(in range: AccuracyTimeRange) -> (correct: Int, total: Int) {
+        guard let interval = range.interval else {
+            return (allTimeCorrectMoves, allTimeTotalMoves)
+        }
+        let cutoff = Date().addingTimeInterval(-interval)
+        var correct = 0
+        var total = 0
+        for attempt in moveAttempts where attempt.date >= cutoff {
+            total += 1
+            if attempt.correct { correct += 1 }
+        }
+        return (correct, total)
+    }
+
+    /// Records a single hint usage. Only the first tap of a progressive hint
+    /// chain should invoke this — subsequent taps that just reveal more of the
+    /// same hint don't count as additional uses.
+    func recordHintUsed() {
+        hintUses.append(Date())
+        allTimeHintsUsed += 1
+
+        // Keep the rolling window bounded: prune anything older than 31 days.
+        let cutoff = Date().addingTimeInterval(-86_400 * 31)
+        if let firstFresh = hintUses.firstIndex(where: { $0 >= cutoff }),
+           firstFresh > 0 {
+            hintUses.removeFirst(firstFresh)
+        }
+
+        saveHintUses()
+    }
+
+    /// Returns the number of hints used within the given time range.
+    func hintsUsed(in range: AccuracyTimeRange) -> Int {
+        guard let interval = range.interval else { return allTimeHintsUsed }
+        let cutoff = Date().addingTimeInterval(-interval)
+        return hintUses.reduce(into: 0) { count, date in
+            if date >= cutoff { count += 1 }
+        }
+    }
+
+    func toggleFavorite(_ id: String) {
+        if favoriteIDs.contains(id) {
+            favoriteIDs.remove(id)
+        } else {
+            favoriteIDs.insert(id)
+        }
+        saveFavorites()
+    }
+
+    func resetProgress() {
+        solvedIDs.removeAll()
+        solvedThemeCounts.removeAll()
+        recentlySolvedIDs.removeAll()
+        moveAttempts.removeAll()
+        allTimeCorrectMoves = 0
+        allTimeTotalMoves = 0
+        hintUses.removeAll()
+        allTimeHintsUsed = 0
+        arSolvedCount = 0
+        widgetSolvedCount = 0
+        UserDefaults.standard.removeObject(forKey: arSolvedCountKey)
+        UserDefaults.standard.removeObject(forKey: hintUsesKey)
+        UserDefaults.standard.removeObject(forKey: allTimeHintsUsedKey)
+        SharedStorage.writeWidgetSolvedCount(0)
+        dailyPuzzleSolvedDate = nil
+        UserDefaults.standard.removeObject(forKey: dailySolvedDateKey)
+        SharedStorage.writeDailySolvedDate(nil)
+        // Wipe the interactive widget's saved position + solved flag so the
+        // daily puzzle returns to its starting position after a reset.
+        SharedStorage.writeWidgetPuzzleProgress(nil)
+        saveProgress()
+        saveMoveAttempts()
+        SharedStorage.reloadWidgetTimelines()
+    }
+
+    // MARK: - Stats
+
+    var totalSolved: Int { solvedIDs.count }
+    var totalFavorites: Int { favoriteIDs.count }
+    
+    // MARK: - Daily Puzzle
+
+    var isDailyPuzzleSolved: Bool {
+        guard let solved = dailyPuzzleSolvedDate else { return false }
+        return Calendar.current.isDate(solved, inSameDayAs: Date())
+    }
+
+    /// Ensures `dailyPuzzle` reflects today's puzzle. If the cached snapshot
+    /// is from a previous day (or missing), picks a new one — preferring
+    /// puzzles the user has not yet solved, falling back to any puzzle when
+    /// all have been solved — and publishes it to shared storage so the
+    /// widget updates too. Safe to call repeatedly; a no-op when nothing
+    /// needs to change.
+    func refreshDailyPuzzleIfNeeded() {
+        guard !puzzles.isEmpty else { return }
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+
+        // Reuse the stored snapshot if it still represents today.
+        if let snapshot = SharedStorage.readDailyPuzzle(),
+           calendar.isDate(snapshot.date, inSameDayAs: today),
+           let existing = puzzles.first(where: { $0.id == snapshot.id }) {
+            if dailyPuzzle?.id != existing.id {
+                dailyPuzzle = existing
+            }
+            return
+        }
+
+        // A new day (or first launch): pick a new daily.
+        let unsolved = puzzles.filter { !solvedIDs.contains($0.id) }
+        let pool = unsolved.isEmpty ? puzzles : unsolved
+        guard !pool.isEmpty else { return }
+
+        let referenceDate = calendar.date(from: DateComponents(year: 2024, month: 1, day: 1))!
+        let daysSinceReference = calendar.dateComponents([.day], from: referenceDate, to: today).day ?? 0
+        let index = abs(daysSinceReference) % pool.count
+        let selected = pool[index]
+
+        dailyPuzzle = selected
+
+        // A new day starts unsolved regardless of prior state.
+        dailyPuzzleSolvedDate = nil
+        UserDefaults.standard.removeObject(forKey: dailySolvedDateKey)
+        SharedStorage.writeDailySolvedDate(nil)
+
+        let snapshot = DailyPuzzleSnapshot(
+            id: selected.id,
+            fen: selected.fen,
+            rating: selected.rating,
+            playerIsWhite: selected.playerIsWhite,
+            date: today,
+            moves: selected.moves
+        )
+        let previous = SharedStorage.readDailyPuzzle()
+        SharedStorage.writeDailyPuzzle(snapshot)
+        if previous != snapshot {
+            // A new daily puzzle invalidates any prior interactive widget progress.
+            SharedStorage.writeWidgetPuzzleProgress(nil)
+            SharedStorage.reloadWidgetTimelines()
+        }
+    }
+
+    // MARK: - Load JSON
+
+    private func load() {
+        guard let url = Bundle.main.url(forResource: "puzzles", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else {
+            isLoading = false
+            return
+        }
+        let solvedSnapshot = solvedIDs
+        DispatchQueue.global(qos: .userInitiated).async {
+            let decoded = (try? JSONDecoder().decode([Puzzle].self, from: data)) ?? []
+            var counts: [String: Int] = [:]
+            var solvedCounts: [String: Int] = [:]
+            for puzzle in decoded {
+                let isSolved = solvedSnapshot.contains(puzzle.id)
+                for theme in puzzle.themes {
+                    counts[theme, default: 0] += 1
+                    if isSolved {
+                        solvedCounts[theme, default: 0] += 1
+                    }
+                }
+            }
+            DispatchQueue.main.async {
+                self.puzzles = decoded
+                self.themeCounts = counts
+                self.solvedThemeCounts = solvedCounts
+                self.isLoading = false
+                self.refreshDailyPuzzleIfNeeded()
+                // `dailyPuzzle` is only available once the JSON has decoded,
+                // so run sync here too — otherwise a cold launch after a
+                // widget-side completion would never credit the stats.
+                self.syncFromSharedStorage()
+            }
+        }
+    }
+
+    // MARK: - Persistence
+
+    private let solvedKey   = "solvedPuzzleIDs"
+    private let favoritesKey = "favoritePuzzleIDs"
+    private let recentlySolvedKey = "recentlySolvedPuzzleIDs"
+    private let dailySolvedDateKey = "dailyPuzzleSolvedDate"
+    private let moveAttemptsKey = "moveAttempts"
+    private let allTimeCorrectKey = "allTimeCorrectMoves"
+    private let allTimeTotalKey = "allTimeTotalMoves"
+    private let arSolvedCountKey = "arSolvedCount"
+    private let hintUsesKey = "hintUses"
+    private let allTimeHintsUsedKey = "allTimeHintsUsed"
+
+    private func saveProgress() {
+        UserDefaults.standard.set(Array(solvedIDs), forKey: solvedKey)
+        UserDefaults.standard.set(recentlySolvedIDs, forKey: recentlySolvedKey)
+        // Mirror solved IDs into the App Group so the widget can read them.
+        SharedStorage.writeSolvedIDs(solvedIDs)
+    }
+
+    private func saveMoveAttempts() {
+        if let data = try? JSONEncoder().encode(moveAttempts) {
+            UserDefaults.standard.set(data, forKey: moveAttemptsKey)
+        }
+        UserDefaults.standard.set(allTimeCorrectMoves, forKey: allTimeCorrectKey)
+        UserDefaults.standard.set(allTimeTotalMoves, forKey: allTimeTotalKey)
+    }
+
+    private func saveHintUses() {
+        if let data = try? JSONEncoder().encode(hintUses) {
+            UserDefaults.standard.set(data, forKey: hintUsesKey)
+        }
+        UserDefaults.standard.set(allTimeHintsUsed, forKey: allTimeHintsUsedKey)
+    }
+
+    private func loadProgress() {
+        solvedIDs   = Set(UserDefaults.standard.stringArray(forKey: solvedKey) ?? [])
+        favoriteIDs = Set(UserDefaults.standard.stringArray(forKey: favoritesKey) ?? [])
+        recentlySolvedIDs = UserDefaults.standard.stringArray(forKey: recentlySolvedKey) ?? []
+
+        // Take the more recent of local vs App Group. The widget only writes
+        // to the App Group, so ignoring it here would drop a widget-side
+        // completion; blindly overwriting the App Group with the local
+        // value below would clobber it.
+        let localDate = UserDefaults.standard.object(forKey: dailySolvedDateKey) as? Date
+        let widgetDate = SharedStorage.readDailySolvedDate()
+        dailyPuzzleSolvedDate = Self.moreRecent(localDate, widgetDate)
+
+        if let data = UserDefaults.standard.data(forKey: moveAttemptsKey),
+           let decoded = try? JSONDecoder().decode([MoveAttempt].self, from: data) {
+            moveAttempts = decoded
+        }
+        allTimeCorrectMoves = UserDefaults.standard.integer(forKey: allTimeCorrectKey)
+        allTimeTotalMoves = UserDefaults.standard.integer(forKey: allTimeTotalKey)
+        arSolvedCount = UserDefaults.standard.integer(forKey: arSolvedCountKey)
+
+        if let data = UserDefaults.standard.data(forKey: hintUsesKey),
+           let decoded = try? JSONDecoder().decode([Date].self, from: data) {
+            hintUses = decoded
+        }
+        allTimeHintsUsed = UserDefaults.standard.integer(forKey: allTimeHintsUsedKey)
+        widgetSolvedCount = SharedStorage.readWidgetSolvedCount()
+
+        // Keep the App Group copies in sync on launch so the widget reflects
+        // the current solved state even before the user solves anything new.
+        SharedStorage.writeSolvedIDs(solvedIDs)
+        if dailyPuzzleSolvedDate != localDate {
+            UserDefaults.standard.set(dailyPuzzleSolvedDate, forKey: dailySolvedDateKey)
+        }
+        if dailyPuzzleSolvedDate != widgetDate {
+            SharedStorage.writeDailySolvedDate(dailyPuzzleSolvedDate)
+        }
+    }
+
+    private static func moreRecent(_ a: Date?, _ b: Date?) -> Date? {
+        switch (a, b) {
+        case let (a?, b?): return a > b ? a : b
+        case let (a?, nil): return a
+        case let (nil, b?): return b
+        case (nil, nil): return nil
+        }
+    }
+
+    /// Pulls widget-side completion state into the local model. Call when
+    /// the app returns to the foreground and after puzzles finish loading
+    /// so a puzzle solved inside the widget reflects immediately on
+    /// `HomeView` and in the statistics.
+    func syncFromSharedStorage() {
+        // Refresh the widget-solved counter first — it's incremented in the
+        // extension process, so the in-memory value can lag until the app
+        // gets a chance to re-read the App Group value.
+        widgetSolvedCount = SharedStorage.readWidgetSolvedCount()
+
+        guard let widgetDate = SharedStorage.readDailySolvedDate() else { return }
+
+        // Update the local date if the widget's is newer.
+        let localDate = dailyPuzzleSolvedDate
+        if localDate == nil || widgetDate > (localDate ?? .distantPast) {
+            dailyPuzzleSolvedDate = widgetDate
+            UserDefaults.standard.set(widgetDate, forKey: dailySolvedDateKey)
+        }
+
+        // If today's daily was solved inside the widget but hasn't been
+        // credited to the local stats/solved set, do so now. Keying off
+        // `solvedIDs` (not a date comparison) covers cold launch, where
+        // `loadProgress` has already mirrored the widget date into the
+        // local one and a date-based guard would return early.
+        guard Calendar.current.isDate(widgetDate, inSameDayAs: Date()),
+              let daily = dailyPuzzle,
+              !solvedIDs.contains(daily.id) else { return }
+
+        let userMoveCount = (daily.playerMoves.count + 1) / 2
+        for _ in 0..<userMoveCount {
+            recordMoveAttempt(correct: true)
+        }
+        markSolved(daily.id)
+    }
+
+    private func saveFavorites() {
+        UserDefaults.standard.set(Array(favoriteIDs), forKey: favoritesKey)
+    }
+}
