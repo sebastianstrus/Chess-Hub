@@ -64,6 +64,26 @@ struct CancelPromotionIntent: AppIntent {
     }
 }
 
+// MARK: - Reset Daily Puzzle Intent
+//
+// Fired by the again-button shown in the interactive widgets. Wipes the
+// in-progress board state and the "solved today" flag so the daily puzzle
+// can be played again from scratch, and records a reset signal the main
+// app picks up so its own solved state (puzzle library, stats) stays in
+// sync with the widget.
+
+struct ResetDailyPuzzleIntent: AppIntent {
+    static var title: LocalizedStringResource = "Solve Again"
+    static var description = IntentDescription("Resets today's daily puzzle so it can be solved again.")
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        WidgetPuzzleEngine.resetDailyPuzzle()
+        return .result()
+    }
+}
+
 // MARK: - Puzzle Engine
 //
 // Drives the interactive widget's tap state machine and defers all chess
@@ -358,6 +378,18 @@ enum WidgetPuzzleEngine {
         progress.pendingPromotionTo = nil
         progress.selectedSquare = nil
         SharedStorage.writeWidgetPuzzleProgress(progress)
+    }
+
+    /// Resets today's daily puzzle back to its starting position, clearing
+    /// the "solved today" flag so it can be solved again. Records a reset
+    /// timestamp so the main app (and every other widget size) can revert
+    /// their own solved state to match. `loadOrInitProgress()` re-seeds a
+    /// fresh board on the next read since the saved progress is wiped.
+    static func resetDailyPuzzle() {
+        SharedStorage.writeWidgetPuzzleProgress(nil)
+        SharedStorage.writeDailySolvedDate(nil)
+        SharedStorage.writeDailyPuzzleResetAt(Date())
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// True when moving the piece at `from` to `to` in the given FEN is a

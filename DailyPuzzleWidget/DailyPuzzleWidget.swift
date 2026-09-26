@@ -190,9 +190,19 @@ struct DailyPuzzleWidgetEntryView: View {
                 // the board opens the daily puzzle deep link (see largeLayout).
                 largeLayout
             default:
-                mediumLayout
-                    .padding(contentMargins)
-                    .widgetURL(SharedStorage.dailyPuzzleDeepLink)
+                // `.systemExtraLargePortrait` only gained iPhone Home Screen
+                // support in iOS 27, so it can't be a `case` in this switch
+                // on a target with a 26.0 deployment minimum — matching on
+                // it directly would require the whole switch to be
+                // version-gated. Comparing inside `if #available` instead
+                // keeps the small/medium/large cases available on iOS 26.
+                if #available(iOS 27.0, *), family == .systemExtraLargePortrait {
+                    extraLargeLayout
+                } else {
+                    mediumLayout
+                        .padding(contentMargins)
+                        .widgetURL(SharedStorage.dailyPuzzleDeepLink)
+                }
             }
         }
     }
@@ -325,6 +335,7 @@ struct DailyPuzzleWidgetEntryView: View {
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.white.opacity(0.7))
             }
+            resetButton
         }
     }
 
@@ -345,6 +356,136 @@ struct DailyPuzzleWidgetEntryView: View {
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(.white)
             Spacer()
+            resetButton
+        }
+    }
+
+    // MARK: Again button
+    //
+    // Resets today's daily puzzle so it can be solved again — clears the
+    // interactive board back to its starting position and the "solved
+    // today" flag, in this widget, every other widget size, and the app.
+    // Icon-only by design (mirrors the compact header controls elsewhere
+    // in the interactive widgets).
+    private var resetButton: some View {
+        Button(intent: ResetDailyPuzzleIntent()) {
+            Image(systemName: "arrow.counterclockwise")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.75))
+                .frame(width: 22, height: 22)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(String(localized: "Solve again"))
+    }
+
+    // MARK: Extra Large Portrait (interactive, iOS 27+)
+    //
+    // Combines the medium widget's info panel (top) with the large widget's
+    // full-bleed interactive board (bottom) — this size is tall enough to
+    // fit both without cramming either. Available on the iPhone Home Screen
+    // starting in iOS 27; on iOS 26 this family isn't in `supportedFamilies`
+    // so the system never requests this layout there.
+    @available(iOS 27.0, *)
+    private var extraLargeLayout: some View {
+        Group {
+            if let snapshot = entry.snapshot, snapshot.moves != nil {
+                VStack(spacing: 6) {
+                    extraLargeHeader(for: snapshot)
+                        .padding(.horizontal, contentMargins.leading)
+                        .padding(.top, 4)
+                    InteractiveWidgetChessBoard(
+                        snapshot: snapshot,
+                        progress: entry.progress,
+                        theme: entry.theme,
+                        pieceSet: entry.pieceSet,
+                        isSolved: entry.isSolved
+                    )
+                    .aspectRatio(1, contentMode: .fit)
+                    // Constant padding keeps the board frame identical
+                    // between solved/unsolved so pieces don't reposition
+                    // on the final move (see `largeLayout`'s equivalent).
+                    .padding(3)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 4)
+                            .strokeBorder(
+                                LinearGradient(
+                                    colors: [Color.green, Color.green.opacity(0.55)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 2
+                            )
+                            .opacity(entry.isSolved ? 1 : 0)
+                    }
+                    .overlay {
+                        // Once solved, a full-area `Link` opens the daily
+                        // puzzle deep link — see `largeLayout` for why this
+                        // stays out of the view hierarchy until solved.
+                        if entry.isSolved {
+                            Link(destination: SharedStorage.dailyPuzzleDeepLink) {
+                                Rectangle()
+                                    .fill(Color.clear)
+                                    .contentShape(Rectangle())
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 12)
+                }
+            } else {
+                emptyState
+                    .padding(contentMargins)
+                    .widgetURL(SharedStorage.dailyPuzzleDeepLink)
+            }
+        }
+    }
+
+    @available(iOS 27.0, *)
+    private func extraLargeHeader(for snapshot: DailyPuzzleSnapshot) -> some View {
+        let playerMovesCount = (snapshot.moves?.count ?? 0) / 2
+        return HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    Text(String(localized: "DAILY PUZZLE"))
+                        .font(.system(size: 10, weight: .bold))
+                        .tracking(1.2)
+                        .foregroundStyle(Color.widgetGold)
+                    if entry.isSolved {
+                        solvedDot
+                    }
+                }
+                Text(String(localized: "Puzzle #\(snapshot.id)"))
+                    .font(.system(size: 14, weight: .semibold))
+                    .lineLimit(1)
+                    .foregroundStyle(.white)
+                Text(snapshot.playerIsWhite
+                     ? String(localized: "White to move")
+                     : String(localized: "Black to move"))
+                    .font(.system(size: 12))
+                    .foregroundStyle(.white.opacity(0.7))
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 6) {
+                HStack(spacing: 4) {
+                    Image(systemName: "star.fill")
+                        .font(.system(size: 10))
+                    Text("\(snapshot.rating)")
+                        .font(.system(size: 12, weight: .semibold))
+                }
+                .foregroundStyle(Color.widgetGold)
+                if entry.isSolved {
+                    Text(String(localized: "Puzzle solved!"))
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.7))
+                } else {
+                    Text("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+            }
+            resetButton
         }
     }
 
@@ -860,8 +1001,20 @@ struct DailyPuzzleWidget: Widget {
         }
         .configurationDisplayName(Text("Daily Puzzle"))
         .description(Text("Solve today's chess puzzle. Tap to open."))
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies(supportedFamilies)
         .contentMarginsDisabled()
+    }
+
+    /// `.systemExtraLargePortrait` only gained iPhone Home Screen support in
+    /// iOS 27 — declaring it in `supportedFamilies` on iOS 26 would offer a
+    /// size the system can't actually place there, so it's added
+    /// conditionally rather than unconditionally listed.
+    private var supportedFamilies: [WidgetFamily] {
+        var families: [WidgetFamily] = [.systemSmall, .systemMedium, .systemLarge]
+        if #available(iOS 27.0, *) {
+            families.append(.systemExtraLargePortrait)
+        }
+        return families
     }
 }
 
@@ -881,6 +1034,13 @@ struct DailyPuzzleWidget: Widget {
 }
 
 #Preview(as: .systemLarge) {
+    DailyPuzzleWidget()
+} timeline: {
+    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood, pieceSet: .cburnett, progress: nil)
+}
+
+@available(iOS 27.0, *)
+#Preview(as: .systemExtraLargePortrait) {
     DailyPuzzleWidget()
 } timeline: {
     DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood, pieceSet: .cburnett, progress: nil)

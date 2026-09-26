@@ -930,6 +930,15 @@
         }
       }
     },
+    "Resets today's daily puzzle so it can be solved again." : {
+
+    },
+    "Solve again" : {
+
+    },
+    "Solve Again" : {
+
+    },
     "Solve today's chess puzzle. Tap to open." : {
       "comment" : "Widget gallery description.",
       "localizations" : {

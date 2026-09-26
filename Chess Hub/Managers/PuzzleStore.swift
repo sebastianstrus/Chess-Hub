@@ -294,6 +294,28 @@ class PuzzleStore {
         }
     }
 
+    /// Reverts today's daily puzzle back to unsolved, undoing the credit
+    /// `markSolved` gave it (if any) so the puzzle library, favorites, and
+    /// stats all agree with the widget's reset state. Triggered when the
+    /// again-button in the interactive widget resets the daily puzzle.
+    /// Move-accuracy history is left untouched — it's a record of attempts
+    /// actually made, not something a "solve again" reset should erase.
+    private func unmarkDailyPuzzleSolved() {
+        dailyPuzzleSolvedDate = nil
+        UserDefaults.standard.removeObject(forKey: dailySolvedDateKey)
+        SharedStorage.writeDailySolvedDate(nil)
+
+        guard let daily = dailyPuzzle, solvedIDs.contains(daily.id) else { return }
+        solvedIDs.remove(daily.id)
+        for theme in daily.themes {
+            if let count = solvedThemeCounts[theme] {
+                solvedThemeCounts[theme] = max(0, count - 1)
+            }
+        }
+        recentlySolvedIDs.removeAll { $0 == daily.id }
+        saveProgress()
+    }
+
     /// Marks a puzzle solved and credits it to the AR-mode counter. Every
     /// successful completion counts — replaying an already-solved puzzle in
     /// AR still increments the stat since it reflects AR engagement, not
@@ -511,6 +533,7 @@ class PuzzleStore {
     private let arSolvedCountKey = "arSolvedCount"
     private let hintUsesKey = "hintUses"
     private let allTimeHintsUsedKey = "allTimeHintsUsed"
+    private let dailyResetSeenKey = "dailyPuzzleResetSeenAt"
 
     private func saveProgress() {
         UserDefaults.standard.set(Array(solvedIDs), forKey: solvedKey)
@@ -591,6 +614,25 @@ class PuzzleStore {
         // extension process, so the in-memory value can lag until the app
         // gets a chance to re-read the App Group value.
         widgetSolvedCount = SharedStorage.readWidgetSolvedCount()
+
+        // Pick up an explicit "solve again" reset from the interactive
+        // widget's again-button. This is tracked as its own timestamp
+        // (rather than folded into the solved-date comparison below)
+        // because a reset needs to move state backward to unsolved, which
+        // "whichever date is newer wins" can't express.
+        if let resetAt = SharedStorage.readDailyPuzzleResetAt() {
+            let lastSeen = UserDefaults.standard.object(forKey: dailyResetSeenKey) as? Date
+            if lastSeen == nil || resetAt > lastSeen! {
+                UserDefaults.standard.set(resetAt, forKey: dailyResetSeenKey)
+                // Only unsolve if the reset was for *today's* daily — a
+                // stale signal from a previous day (e.g. the app wasn't
+                // opened before the daily rotated) shouldn't touch the
+                // puzzle that's current now.
+                if Calendar.current.isDate(resetAt, inSameDayAs: Date()) {
+                    unmarkDailyPuzzleSolved()
+                }
+            }
+        }
 
         guard let widgetDate = SharedStorage.readDailySolvedDate() else { return }
 
