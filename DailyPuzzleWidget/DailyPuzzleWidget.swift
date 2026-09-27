@@ -368,11 +368,15 @@ struct DailyPuzzleWidgetEntryView: View {
     // Icon-only by design (mirrors the compact header controls elsewhere
     // in the interactive widgets).
     private var resetButton: some View {
+        resetButton(iconSize: 12, dimension: 22)
+    }
+
+    private func resetButton(iconSize: CGFloat, dimension: CGFloat) -> some View {
         Button(intent: ResetDailyPuzzleIntent()) {
             Image(systemName: "arrow.counterclockwise")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: iconSize, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.75))
-                .frame(width: 22, height: 22)
+                .frame(width: dimension, height: dimension)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -390,10 +394,10 @@ struct DailyPuzzleWidgetEntryView: View {
     private var extraLargeLayout: some View {
         Group {
             if let snapshot = entry.snapshot, snapshot.moves != nil {
-                VStack(spacing: 6) {
+                VStack(spacing: 10) {
                     extraLargeHeader(for: snapshot)
                         .padding(.horizontal, contentMargins.leading)
-                        .padding(.top, 4)
+                        .padding(.top, 20)
                     InteractiveWidgetChessBoard(
                         snapshot: snapshot,
                         progress: entry.progress,
@@ -446,46 +450,46 @@ struct DailyPuzzleWidgetEntryView: View {
     private func extraLargeHeader(for snapshot: DailyPuzzleSnapshot) -> some View {
         let playerMovesCount = (snapshot.moves?.count ?? 0) / 2
         return HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
                     Text(String(localized: "DAILY PUZZLE"))
-                        .font(.system(size: 10, weight: .bold))
-                        .tracking(1.2)
+                        .font(.system(size: 13, weight: .bold))
+                        .tracking(1.4)
                         .foregroundStyle(Color.widgetGold)
                     if entry.isSolved {
                         solvedDot
                     }
                 }
                 Text(String(localized: "Puzzle #\(snapshot.id)"))
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 20, weight: .semibold))
                     .lineLimit(1)
                     .foregroundStyle(.white)
                 Text(snapshot.playerIsWhite
                      ? String(localized: "White to move")
                      : String(localized: "Black to move"))
-                    .font(.system(size: 12))
+                    .font(.system(size: 16))
                     .foregroundStyle(.white.opacity(0.7))
             }
             Spacer()
-            VStack(alignment: .trailing, spacing: 6) {
-                HStack(spacing: 4) {
+            VStack(alignment: .trailing, spacing: 8) {
+                HStack(spacing: 5) {
                     Image(systemName: "star.fill")
-                        .font(.system(size: 10))
+                        .font(.system(size: 13))
                     Text("\(snapshot.rating)")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 16, weight: .semibold))
                 }
                 .foregroundStyle(Color.widgetGold)
                 if entry.isSolved {
                     Text(String(localized: "Puzzle solved!"))
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(.white.opacity(0.7))
                 } else {
                     Text("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(.white.opacity(0.7))
                 }
             }
-            resetButton
+            resetButton(iconSize: 18, dimension: 34)
         }
     }
 
