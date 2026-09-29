@@ -3,9 +3,25 @@ import SwiftUI
 struct WatchSettingsView: View {
     @EnvironmentObject private var appState: AppState
     @Environment(PuzzleStore.self) private var store
+    @Environment(SubscriptionManager.self) private var subs
 
     var body: some View {
         List {
+            Section {
+                HStack(spacing: 8) {
+                    Image(systemName: subs.isPremium ? "crown.fill" : "lock.fill")
+                        .foregroundStyle(DS.Colors.gold)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(subs.isPremium ? String(localized: "premium.status.active") : String(localized: "premium.status.free"))
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(DS.Colors.textPrimary)
+                        Text(subs.isPremium ? String(localized: "premium.status.activeSubtitle") : String(localized: "premium.status.freeSubtitle"))
+                            .font(.system(size: 10))
+                            .foregroundStyle(DS.Colors.textTertiary)
+                    }
+                }
+            }
+
             Section {
                 Picker(selection: $appState.boardTheme) {
                     ForEach(DS.BoardTheme.allCases) { theme in
