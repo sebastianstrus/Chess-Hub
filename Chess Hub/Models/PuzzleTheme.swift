@@ -23,6 +23,10 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
     case deflection     = "Deflection"
     case endgame        = "Endgame"
 
+    // Game phase
+    case opening        = "Opening"
+    case middlegame     = "Middlegame"
+
     // Special
     case favorites      = "Favorites"
 
@@ -49,6 +53,8 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .hangingPiece:     return "hangingPiece"
         case .deflection:       return "deflection"
         case .endgame:          return "endgame"
+        case .opening:          return "opening"
+        case .middlegame:       return "middlegame"
         case .favorites:        return ""
         }
     }
@@ -68,6 +74,8 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .hangingPiece:     return "exclamationmark.triangle.fill"
         case .deflection:       return "arrow.uturn.right"
         case .endgame:          return "flag.fill"
+        case .opening:          return "book.fill"
+        case .middlegame:       return "square.grid.3x3.fill"
         case .favorites:        return "heart.fill"
         }
     }
@@ -87,6 +95,8 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .hangingPiece:     return [Color(hex: "#E0A040"), Color(hex: "#906000")]
         case .deflection:       return [Color(hex: "#80C0B0"), Color(hex: "#307868")]
         case .endgame:          return [Color(hex: "#90A8C0"), Color(hex: "#486078")]
+        case .opening:          return [Color(hex: "#D9B382"), Color(hex: "#8F6B3A")]
+        case .middlegame:       return [Color(hex: "#8E97C9"), Color(hex: "#454E8A")]
         case .favorites:        return [Color(hex: "#E07080"), Color(hex: "#A03050")]
         }
     }
@@ -107,6 +117,8 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .skewer:           difficultyKey = "Advanced"
         case .discoveredAttack: difficultyKey = "Advanced"
         case .endgame:          difficultyKey = "Variable"
+        case .opening:          difficultyKey = "Variable"
+        case .middlegame:       difficultyKey = "Variable"
         case .favorites:        difficultyKey = "Your picks"
         }
         return String(localized: String.LocalizationValue(difficultyKey))
@@ -128,6 +140,8 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .hangingPiece:     descriptionKey = "Capture an undefended piece."
         case .deflection:       descriptionKey = "Lure a defending piece away from its duty."
         case .endgame:          descriptionKey = "Convert a technical advantage in the endgame."
+        case .opening:          descriptionKey = "Seize the initiative in the opening phase."
+        case .middlegame:       descriptionKey = "Navigate tactical complications in the middlegame."
         case .favorites:        descriptionKey = "Puzzles you've marked as favorites."
         }
         return String(localized: String.LocalizationValue(descriptionKey))
