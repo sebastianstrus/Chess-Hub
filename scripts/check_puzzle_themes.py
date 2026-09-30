@@ -8,23 +8,21 @@ import sys
 from collections import Counter
 
 # Keep in sync with PuzzleTheme.lichessKey (Chess Hub/Chess Hub/Models/PuzzleTheme.swift).
-# otherEndgame/otherMiddlegame are synthetic (not real Lichess tags) and are
-# subsets of endgame/middlegame, so they're intentionally excluded here.
-CATEGORY_KEYS = {
+# There is no standalone "Endgame" / "Middlegame" category anymore — every
+# endgame/middlegame puzzle is covered either by a specific tag below or by
+# the synthetic otherEndgame/otherMiddlegame catch-all (see
+# PuzzleTheme.specificTacticalKeys / PuzzleStore.effectiveThemeKeys(for:)).
+SPECIFIC_KEYS = {
     "mateIn1", "mateIn2", "mateIn3", "mateIn4", "mateIn5",
     "fork", "pin", "skewer", "discoveredAttack", "discoveredCheck", "doubleCheck",
     "sacrifice", "backRankMate", "hangingPiece", "deflection", "attraction",
     "clearance", "intermezzo", "trappedPiece", "capturingDefender", "zugzwang",
     "quietMove", "defensiveMove", "advancedPawn", "promotion", "kingsideAttack",
     "queensideAttack", "exposedKing", "attackingF2F7", "operaMate", "pillsburysMate",
-    "endgame", "pawnEndgame", "rookEndgame", "bishopEndgame", "knightEndgame",
-    "queenEndgame", "queenRookEndgame", "opening", "middlegame",
+    "pawnEndgame", "rookEndgame", "bishopEndgame", "knightEndgame",
+    "queenEndgame", "queenRookEndgame",
 }
-
-# Real categories only (excludes the three phase umbrellas) — used to compute
-# the "Other Endgame" / "Other Middlegame" exclusive counts, matching
-# PuzzleTheme.specificTacticalKeys / PuzzleStore.effectiveThemeKeys(for:).
-SPECIFIC_KEYS = CATEGORY_KEYS - {"endgame", "middlegame", "opening"}
+PHASE_KEYS = {"opening"}  # "endgame"/"middlegame" are handled via the Other-bucket logic below
 
 
 def main():
@@ -40,22 +38,27 @@ def main():
 
     for p in puzzles:
         themes = set(p.get("themes", []))
-        if themes.isdisjoint(CATEGORY_KEYS):
+        is_specific = not themes.isdisjoint(SPECIFIC_KEYS)
+        is_opening = not themes.isdisjoint(PHASE_KEYS)
+        covered = is_specific or is_opening
+
+        if "endgame" in themes and not is_specific:
+            other_endgame += 1
+            covered = True
+        if "middlegame" in themes and not is_specific:
+            other_middlegame += 1
+            covered = True
+
+        if not covered:
             uncategorized.append(p["id"])
             for t in themes:
                 missing_theme_counter[t] += 1
 
-        is_specific = not themes.isdisjoint(SPECIFIC_KEYS)
-        if not is_specific:
-            if "endgame" in themes:
-                other_endgame += 1
-            if "middlegame" in themes:
-                other_middlegame += 1
-
     print(f"Total puzzles: {total}")
-    print(f"Categories: {len(CATEGORY_KEYS)} real + otherEndgame + otherMiddlegame + favorites")
+    print(f"Categories: {len(SPECIFIC_KEYS)} specific + opening + otherEndgame + otherMiddlegame + favorites"
+          f" = {len(SPECIFIC_KEYS) + 4}")
     print(f"Uncategorized puzzles (no match to any category): {len(uncategorized)}")
-    print(f"Other Endgame (endgame, no other specific tag):    {other_endgame}")
+    print(f"Other Endgame (endgame, no other specific tag):       {other_endgame}")
     print(f"Other Middlegame (middlegame, no other specific tag): {other_middlegame}")
     if uncategorized:
         print(f"Sample IDs: {uncategorized[:20]}")

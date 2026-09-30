@@ -42,7 +42,6 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
     case pillsburysMate   = "Pillsbury's Mate"
 
     // Endgame
-    case endgame          = "Endgame"
     case pawnEndgame      = "Pawn Endgame"
     case rookEndgame      = "Rook Endgame"
     case bishopEndgame    = "Bishop Endgame"
@@ -53,7 +52,6 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
 
     // Game phase
     case opening          = "Opening"
-    case middlegame       = "Middlegame"
     case otherMiddlegame  = "Other Middlegame"
 
     // Special
@@ -100,7 +98,6 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .attackingF2F7:    return "attackingF2F7"
         case .operaMate:        return "operaMate"
         case .pillsburysMate:   return "pillsburysMate"
-        case .endgame:          return "endgame"
         case .pawnEndgame:      return "pawnEndgame"
         case .rookEndgame:      return "rookEndgame"
         case .bishopEndgame:    return "bishopEndgame"
@@ -109,7 +106,6 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .queenRookEndgame: return "queenRookEndgame"
         case .otherEndgame:     return "otherEndgame"
         case .opening:          return "opening"
-        case .middlegame:       return "middlegame"
         case .otherMiddlegame:  return "otherMiddlegame"
         case .favorites:        return ""
         }
@@ -148,7 +144,6 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .attackingF2F7:    return "bolt.square.fill"
         case .operaMate:        return "theatermasks.fill"
         case .pillsburysMate:   return "flag.checkered"
-        case .endgame:          return "flag.fill"
         case .pawnEndgame:      return "arrowtriangle.up.fill"
         case .rookEndgame:      return "building.columns.fill"
         case .bishopEndgame:    return "triangle.fill"
@@ -157,7 +152,6 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .queenRookEndgame: return "square.stack.fill"
         case .otherEndgame:     return "questionmark.diamond.fill"
         case .opening:          return "book.fill"
-        case .middlegame:       return "square.grid.3x3.fill"
         case .otherMiddlegame:  return "questionmark.square.fill"
         case .favorites:        return "heart.fill"
         }
@@ -196,7 +190,6 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .attackingF2F7:    return [Color(hex: "#E0906A"), Color(hex: "#90502A")]
         case .operaMate:        return [Color(hex: "#C08060"), Color(hex: "#7A4030")]
         case .pillsburysMate:   return [Color(hex: "#A090C0"), Color(hex: "#5A4A80")]
-        case .endgame:          return [Color(hex: "#90A8C0"), Color(hex: "#486078")]
         case .pawnEndgame:      return [Color(hex: "#B8C8A0"), Color(hex: "#607850")]
         case .rookEndgame:      return [Color(hex: "#B0A888"), Color(hex: "#6A5A38")]
         case .bishopEndgame:    return [Color(hex: "#C0A8D0"), Color(hex: "#6A4A80")]
@@ -205,7 +198,6 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .queenRookEndgame: return [Color(hex: "#C0A0A8"), Color(hex: "#705058")]
         case .otherEndgame:     return [Color(hex: "#A0A8B0"), Color(hex: "#585F68")]
         case .opening:          return [Color(hex: "#D9B382"), Color(hex: "#8F6B3A")]
-        case .middlegame:       return [Color(hex: "#8E97C9"), Color(hex: "#454E8A")]
         case .otherMiddlegame:  return [Color(hex: "#A8A0B0"), Color(hex: "#5C5468")]
         case .favorites:        return [Color(hex: "#E07080"), Color(hex: "#A03050")]
         }
@@ -245,7 +237,6 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .attackingF2F7:    difficultyKey = "Intermediate"
         case .operaMate:        difficultyKey = "Advanced"
         case .pillsburysMate:   difficultyKey = "Advanced"
-        case .endgame:          difficultyKey = "Variable"
         case .pawnEndgame:      difficultyKey = "Variable"
         case .rookEndgame:      difficultyKey = "Variable"
         case .bishopEndgame:    difficultyKey = "Variable"
@@ -254,7 +245,6 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .queenRookEndgame: difficultyKey = "Variable"
         case .otherEndgame:     difficultyKey = "Variable"
         case .opening:          difficultyKey = "Variable"
-        case .middlegame:       difficultyKey = "Variable"
         case .otherMiddlegame:  difficultyKey = "Variable"
         case .favorites:        difficultyKey = "Your picks"
         }
@@ -295,7 +285,6 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .attackingF2F7:    descriptionKey = "Target the weak f2/f7 pawn early in the game."
         case .operaMate:        descriptionKey = "A classic back-rank mate with the king pinned by a bishop."
         case .pillsburysMate:   descriptionKey = "A knight-and-rook checkmate pattern on the back rank."
-        case .endgame:          descriptionKey = "Convert a technical advantage in the endgame."
         case .pawnEndgame:      descriptionKey = "Convert a pure pawn ending with precise technique."
         case .rookEndgame:      descriptionKey = "Master rook endings, the most common type of endgame."
         case .bishopEndgame:    descriptionKey = "Navigate an endgame decided by bishops."
@@ -304,7 +293,6 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .queenRookEndgame: descriptionKey = "Coordinate queen and rook in a heavy-piece endgame."
         case .otherEndgame:     descriptionKey = "Endgame puzzles that don't fit a more specific pattern below."
         case .opening:          descriptionKey = "Seize the initiative in the opening phase."
-        case .middlegame:       descriptionKey = "Navigate tactical complications in the middlegame."
         case .otherMiddlegame:  descriptionKey = "Middlegame puzzles that don't fit a more specific pattern below."
         case .favorites:        descriptionKey = "Puzzles you've marked as favorites."
         }
@@ -326,7 +314,7 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
     /// which endgame/middlegame puzzles fall into Other Endgame / Other
     /// Middlegame rather than a more specific category.
     static var specificTacticalKeys: Set<String> {
-        let excluded: Set<PuzzleTheme> = [.endgame, .middlegame, .opening, .otherEndgame, .otherMiddlegame, .favorites]
+        let excluded: Set<PuzzleTheme> = [.opening, .otherEndgame, .otherMiddlegame, .favorites]
         return Set(allCases.filter { !excluded.contains($0) }.map(\.lichessKey))
     }
 
