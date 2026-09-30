@@ -52,7 +52,7 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
 
     // Game phase
     case opening          = "Opening"
-    case otherMiddlegame  = "Other Middlegame"
+    case otherMiddlegame  = "Middlegame"
 
     // Special
     case favorites        = "Favorites"
