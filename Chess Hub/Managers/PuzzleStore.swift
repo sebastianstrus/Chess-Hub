@@ -71,18 +71,20 @@ struct MoveAttempt: Codable {
 
 enum RatingRange: String, CaseIterable, Identifiable {
     case all = "All Levels"
-    case easy = "1200-1400"
-    case intermediate = "1400-1600"
-    case advanced = "1600+"
+    case intermediate = "1200-1600"
+    case advanced = "1600-2000"
+    case expert = "2000-2400"
+    case master = "2400+"
     
     var id: String { rawValue }
     
     var range: ClosedRange<Int> {
         switch self {
         case .all: return 0...9999
-        case .easy: return 1200...1400
-        case .intermediate: return 1400...1600
-        case .advanced: return 1600...9999
+        case .intermediate: return 1200...1600
+        case .advanced: return 1600...2000
+        case .expert: return 2000...2400
+        case .master: return 2400...9999
         }
     }
     
@@ -100,9 +102,10 @@ enum RatingRange: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .all: return "square.grid.2x2"
-        case .easy: return "star.fill"
-        case .intermediate: return "flame"
-        case .advanced: return "crown.fill"
+        case .intermediate: return "star.fill"
+        case .advanced: return "flame"
+        case .expert: return "flame.fill"
+        case .master: return "crown.fill"
         }
     }
 }
