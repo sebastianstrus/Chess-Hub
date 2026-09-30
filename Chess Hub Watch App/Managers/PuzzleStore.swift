@@ -176,13 +176,35 @@ class PuzzleStore {
         load()
     }
 
+    /// Theme keys a puzzle counts toward, including the synthetic
+    /// "otherEndgame" / "otherMiddlegame" catch-all keys when the puzzle is
+    /// tagged with that phase but has no more specific recognized motif.
+    /// Used to keep `themeCounts` / `solvedThemeCounts` in sync with the
+    /// exclusive filtering `puzzles(forTheme:)` applies for those two cases.
+    private static func effectiveThemeKeys(for puzzle: Puzzle) -> [String] {
+        var keys = puzzle.themes
+        let specificKeys = PuzzleTheme.specificTacticalKeys
+        let isSpecific = !Set(keys).isDisjoint(with: specificKeys)
+        if !isSpecific {
+            if keys.contains("endgame") { keys.append("otherEndgame") }
+            if keys.contains("middlegame") { keys.append("otherMiddlegame") }
+        }
+        return keys
+    }
+
     // MARK: - Queries
 
     func puzzles(forTheme theme: PuzzleTheme) -> [Puzzle] {
         var filtered: [Puzzle]
-        
+
         if theme == .favorites {
             filtered = puzzles.filter { favoriteIDs.contains($0.id) }
+        } else if theme == .otherEndgame || theme == .otherMiddlegame {
+            let phaseKey = theme == .otherEndgame ? "endgame" : "middlegame"
+            let specificKeys = PuzzleTheme.specificTacticalKeys
+            filtered = puzzles.filter {
+                $0.themes.contains(phaseKey) && Set($0.themes).isDisjoint(with: specificKeys)
+            }
         } else {
             filtered = puzzles.filter { $0.themes.contains(theme.lichessKey) }
         }
@@ -266,7 +288,7 @@ class PuzzleStore {
     func markSolved(_ id: String) {
         let (inserted, _) = solvedIDs.insert(id)
         if inserted, let puzzle = puzzles.first(where: { $0.id == id }) {
-            for theme in puzzle.themes {
+            for theme in Self.effectiveThemeKeys(for: puzzle) {
                 solvedThemeCounts[theme, default: 0] += 1
             }
         }
@@ -478,7 +500,7 @@ class PuzzleStore {
             var solvedCounts: [String: Int] = [:]
             for puzzle in decoded {
                 let isSolved = solvedSnapshot.contains(puzzle.id)
-                for theme in puzzle.themes {
+                for theme in Self.effectiveThemeKeys(for: puzzle) {
                     counts[theme, default: 0] += 1
                     if isSolved {
                         solvedCounts[theme, default: 0] += 1
