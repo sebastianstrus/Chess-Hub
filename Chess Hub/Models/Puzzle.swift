@@ -9,7 +9,6 @@ struct Puzzle: Codable, Identifiable, Equatable {
     let rating: Int
     let popularity: Int
     let themes: [String]
-    let gameUrl: String
 
     // moves[0] = opponent's move played automatically to set up the position
     // moves[1...] = alternating player / opponent moves; player plays odd indices (1,3,5…)
