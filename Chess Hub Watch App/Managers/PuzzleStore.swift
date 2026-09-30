@@ -169,6 +169,12 @@ class PuzzleStore {
     /// counters stay device-local by design.
     private let connectivity = WatchConnectivityManager.shared
 
+    /// Timestamp of the most recent local "reset progress". Broadcast
+    /// alongside solved/favorite state so the paired device can tell a
+    /// reset apart from an ordinary sync and wipe its own shared solved
+    /// state too, instead of re-merging the old solved set back in.
+    private var sharedStatsResetAt: Date?
+
     // Rating filter
     var ratingFilter: RatingRange = .all
 
@@ -440,6 +446,11 @@ class PuzzleStore {
         // Wipe the interactive widget's saved position + solved flag so the
         // daily puzzle returns to its starting position after a reset.
         SharedStorage.writeWidgetPuzzleProgress(nil)
+        // Stamp and broadcast a reset timestamp so the paired device wipes
+        // its shared solved state too, instead of re-merging the old
+        // solved set back in on its next sync.
+        sharedStatsResetAt = Date()
+        UserDefaults.standard.set(sharedStatsResetAt, forKey: sharedStatsResetAtKey)
         saveProgress()
         saveMoveAttempts()
         SharedStorage.reloadWidgetTimelines()
@@ -557,6 +568,7 @@ class PuzzleStore {
     private let arSolvedCountKey = "arSolvedCount"
     private let hintUsesKey = "hintUses"
     private let allTimeHintsUsedKey = "allTimeHintsUsed"
+    private let sharedStatsResetAtKey = "sharedStatsResetAt"
 
     private func saveProgress() {
         UserDefaults.standard.set(Array(solvedIDs), forKey: solvedKey)
@@ -585,6 +597,7 @@ class PuzzleStore {
         solvedIDs   = Set(UserDefaults.standard.stringArray(forKey: solvedKey) ?? [])
         favoriteIDs = Set(UserDefaults.standard.stringArray(forKey: favoritesKey) ?? [])
         recentlySolvedIDs = UserDefaults.standard.stringArray(forKey: recentlySolvedKey) ?? []
+        sharedStatsResetAt = UserDefaults.standard.object(forKey: sharedStatsResetAtKey) as? Date
 
         // Take the more recent of local vs App Group. The widget only writes
         // to the App Group, so ignoring it here would drop a widget-side
@@ -672,7 +685,7 @@ class PuzzleStore {
     // MARK: - Watch Connectivity
 
     private func broadcastSharedStats() {
-        connectivity.send(solvedIDs: solvedIDs, recentlySolvedIDs: recentlySolvedIDs, favoriteIDs: favoriteIDs)
+        connectivity.send(solvedIDs: solvedIDs, recentlySolvedIDs: recentlySolvedIDs, favoriteIDs: favoriteIDs, resetAt: sharedStatsResetAt)
     }
 
     /// Merges a snapshot pushed by the paired device. Solved puzzles and
@@ -683,6 +696,21 @@ class PuzzleStore {
     /// in (in the sender's order), so it doesn't reorder solves this
     /// device already knows about.
     private func mergeRemoteContext(_ context: [String: Any]) {
+        // A reset on the paired device needs to move shared state
+        // *backward* (back to unsolved), which "keep whichever side has
+        // more" can't express — so it's tracked as its own timestamp,
+        // mirroring how the interactive widget's "solve again" reset is
+        // handled via `dailyPuzzleResetAtKey` in `SharedStorage`.
+        if let remoteResetAt = context[WatchConnectivityManager.resetAtKey] as? Date,
+           sharedStatsResetAt == nil || remoteResetAt > sharedStatsResetAt! {
+            sharedStatsResetAt = remoteResetAt
+            UserDefaults.standard.set(remoteResetAt, forKey: sharedStatsResetAtKey)
+            solvedIDs.removeAll()
+            solvedThemeCounts.removeAll()
+            recentlySolvedIDs.removeAll()
+            saveProgress()
+        }
+
         let remoteSolved = Set(context[WatchConnectivityManager.solvedIDsKey] as? [String] ?? [])
         let remoteFavorites = Set(context[WatchConnectivityManager.favoriteIDsKey] as? [String] ?? [])
         let remoteRecent = context[WatchConnectivityManager.recentlySolvedIDsKey] as? [String] ?? []

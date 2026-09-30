@@ -21,6 +21,7 @@ final class WatchConnectivityManager: NSObject {
     static let solvedIDsKey = "solvedIDs"
     static let recentlySolvedIDsKey = "recentlySolvedIDs"
     static let favoriteIDsKey = "favoriteIDs"
+    static let resetAtKey = "resetAt"
 
     /// Invoked whenever the paired device pushes an updated context.
     /// Delivered on a background queue by `WCSession` — callers must hop
@@ -37,14 +38,15 @@ final class WatchConnectivityManager: NSObject {
         #endif
     }
 
-    func send(solvedIDs: Set<String>, recentlySolvedIDs: [String], favoriteIDs: Set<String>) {
+    func send(solvedIDs: Set<String>, recentlySolvedIDs: [String], favoriteIDs: Set<String>, resetAt: Date?) {
         #if canImport(WatchConnectivity)
         guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
-        let context: [String: Any] = [
+        var context: [String: Any] = [
             Self.solvedIDsKey: Array(solvedIDs),
             Self.recentlySolvedIDsKey: recentlySolvedIDs,
             Self.favoriteIDsKey: Array(favoriteIDs)
         ]
+        context[Self.resetAtKey] = resetAt
         try? WCSession.default.updateApplicationContext(context)
         #endif
     }
