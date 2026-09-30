@@ -74,31 +74,33 @@ enum RatingRange: String, CaseIterable, Identifiable {
     case intermediate = "1200-1600"
     case advanced = "1600-2000"
     case expert = "2000-2400"
-    case master = "2400+"
-    
+    case master = "2400-2800"
+    case grandmaster = "2800+"
+
     var id: String { rawValue }
-    
+
     var range: ClosedRange<Int> {
         switch self {
         case .all: return 0...9999
         case .intermediate: return 1200...1600
         case .advanced: return 1600...2000
         case .expert: return 2000...2400
-        case .master: return 2400...9999
+        case .master: return 2400...2800
+        case .grandmaster: return 2800...9999
         }
     }
-    
+
     func contains(_ rating: Int) -> Bool {
         range.contains(rating)
     }
-    
+
     var displayName: String {
         switch self {
         case .all: return String(localized: "All Levels")
         default: return rawValue
         }
     }
-    
+
     var icon: String {
         switch self {
         case .all: return "square.grid.2x2"
@@ -106,6 +108,7 @@ enum RatingRange: String, CaseIterable, Identifiable {
         case .advanced: return "flame"
         case .expert: return "flame.fill"
         case .master: return "crown.fill"
+        case .grandmaster: return "trophy.fill"
         }
     }
 }
