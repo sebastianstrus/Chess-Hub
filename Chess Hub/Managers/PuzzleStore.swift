@@ -172,7 +172,12 @@ class PuzzleStore {
     /// and updated incrementally on markSolved / resetProgress so the
     /// statistics view doesn't re-scan every puzzle per category row.
     private var solvedThemeCounts: [String: Int] = [:]
-    
+
+    /// Bridges solved puzzles, recently-solved order, and favorites with
+    /// the paired iPhone/Watch app. Move accuracy, hints, and AR/widget
+    /// counters stay device-local by design.
+    private let connectivity = WatchConnectivityManager.shared
+
     // Rating filter
     var ratingFilter: RatingRange = .all
 
@@ -183,6 +188,14 @@ class PuzzleStore {
     init() {
         loadProgress()
         load()
+
+        connectivity.onReceiveContext = { [weak self] context in
+            DispatchQueue.main.async {
+                self?.mergeRemoteContext(context)
+            }
+        }
+        connectivity.activate()
+        broadcastSharedStats()
     }
 
     /// Theme keys a puzzle counts toward, including the synthetic
@@ -199,6 +212,20 @@ class PuzzleStore {
             if keys.contains("middlegame") { keys.append("otherMiddlegame") }
         }
         return keys
+    }
+
+    /// Rebuilds `solvedThemeCounts` from scratch against the current
+    /// `puzzles` and `solvedIDs`. Used after a Watch Connectivity merge
+    /// (rather than incrementing counts one theme at a time) so a batch
+    /// of newly-merged solves can't double count.
+    private func recomputeSolvedThemeCounts() {
+        var counts: [String: Int] = [:]
+        for puzzle in puzzles where solvedIDs.contains(puzzle.id) {
+            for theme in Self.effectiveThemeKeys(for: puzzle) {
+                counts[theme, default: 0] += 1
+            }
+        }
+        solvedThemeCounts = counts
     }
 
     // MARK: - Queries
@@ -524,24 +551,21 @@ class PuzzleStore {
             isLoading = false
             return
         }
-        let solvedSnapshot = solvedIDs
         DispatchQueue.global(qos: .userInitiated).async {
             let decoded = (try? JSONDecoder().decode([Puzzle].self, from: data)) ?? []
             var counts: [String: Int] = [:]
-            var solvedCounts: [String: Int] = [:]
             for puzzle in decoded {
-                let isSolved = solvedSnapshot.contains(puzzle.id)
                 for theme in Self.effectiveThemeKeys(for: puzzle) {
                     counts[theme, default: 0] += 1
-                    if isSolved {
-                        solvedCounts[theme, default: 0] += 1
-                    }
                 }
             }
             DispatchQueue.main.async {
                 self.puzzles = decoded
                 self.themeCounts = counts
-                self.solvedThemeCounts = solvedCounts
+                // Recomputed against the current `solvedIDs` (rather than a
+                // snapshot captured before this async decode started) so a
+                // Watch Connectivity merge that lands mid-load isn't lost.
+                self.recomputeSolvedThemeCounts()
                 self.isLoading = false
                 self.refreshDailyPuzzleIfNeeded()
                 // `dailyPuzzle` is only available once the JSON has decoded,
@@ -571,6 +595,7 @@ class PuzzleStore {
         UserDefaults.standard.set(recentlySolvedIDs, forKey: recentlySolvedKey)
         // Mirror solved IDs into the App Group so the widget can read them.
         SharedStorage.writeSolvedIDs(solvedIDs)
+        broadcastSharedStats()
     }
 
     private func saveMoveAttempts() {
@@ -692,5 +717,48 @@ class PuzzleStore {
 
     private func saveFavorites() {
         UserDefaults.standard.set(Array(favoriteIDs), forKey: favoritesKey)
+        broadcastSharedStats()
+    }
+
+    // MARK: - Watch Connectivity
+
+    private func broadcastSharedStats() {
+        connectivity.send(solvedIDs: solvedIDs, recentlySolvedIDs: recentlySolvedIDs, favoriteIDs: favoriteIDs)
+    }
+
+    /// Merges a snapshot pushed by the paired device. Solved puzzles and
+    /// favorites are merged as a set union — once solved or favorited on
+    /// either device, it stays that way on both — so there's no "newest
+    /// wins" conflict to resolve. `recentlySolvedIDs` gets the same
+    /// treatment: only puzzles genuinely new to this device are spliced
+    /// in (in the sender's order), so it doesn't reorder solves this
+    /// device already knows about.
+    private func mergeRemoteContext(_ context: [String: Any]) {
+        let remoteSolved = Set(context[WatchConnectivityManager.solvedIDsKey] as? [String] ?? [])
+        let remoteFavorites = Set(context[WatchConnectivityManager.favoriteIDsKey] as? [String] ?? [])
+        let remoteRecent = context[WatchConnectivityManager.recentlySolvedIDsKey] as? [String] ?? []
+
+        let newlySolved = remoteSolved.subtracting(solvedIDs)
+        let newlyFavorited = remoteFavorites.subtracting(favoriteIDs)
+        guard !newlySolved.isEmpty || !newlyFavorited.isEmpty else { return }
+
+        if !newlySolved.isEmpty {
+            solvedIDs.formUnion(newlySolved)
+            recomputeSolvedThemeCounts()
+
+            for id in remoteRecent.reversed() where newlySolved.contains(id) {
+                recentlySolvedIDs.removeAll { $0 == id }
+                recentlySolvedIDs.insert(id, at: 0)
+            }
+            if recentlySolvedIDs.count > 100 {
+                recentlySolvedIDs = Array(recentlySolvedIDs.prefix(100))
+            }
+            saveProgress()
+        }
+
+        if !newlyFavorited.isEmpty {
+            favoriteIDs.formUnion(newlyFavorited)
+            saveFavorites()
+        }
     }
 }
