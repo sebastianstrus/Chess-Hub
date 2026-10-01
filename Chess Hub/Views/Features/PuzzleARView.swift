@@ -455,6 +455,25 @@ final class ARPuzzleController {
 
 // MARK: - ARView Container
 
+/// Builds the AR world-tracking configuration. Plane detection is only
+/// needed before the board is placed — ARKit keeps scanning the whole
+/// camera feed for new surfaces as long as it's enabled, which is wasted
+/// GPU/CPU work once the board has a fixed anchor, so callers disable it
+/// right after placement.
+private func makeARWorldTrackingConfiguration(planeDetectionEnabled: Bool) -> ARWorldTrackingConfiguration {
+    let config = ARWorldTrackingConfiguration()
+    config.planeDetection = planeDetectionEnabled ? [.horizontal] : []
+    config.environmentTexturing = .automatic
+
+    if ARWorldTrackingConfiguration.supportsFrameSemantics(.personSegmentationWithDepth) {
+        config.frameSemantics.insert(.personSegmentationWithDepth)
+    } else if ARWorldTrackingConfiguration.supportsFrameSemantics(.personSegmentation) {
+        config.frameSemantics.insert(.personSegmentation)
+    }
+
+    return config
+}
+
 struct ARBoardContainerView: UIViewRepresentable {
     let puzzle: Puzzle
     let boardTheme: DS.BoardTheme
@@ -492,15 +511,7 @@ struct ARBoardContainerView: UIViewRepresentable {
     func makeUIView(context: Context) -> ARView {
         let arView = ARView(frame: .zero, cameraMode: .ar, automaticallyConfigureSession: false)
 
-        let config = ARWorldTrackingConfiguration()
-        config.planeDetection = [.horizontal]
-        config.environmentTexturing = .automatic
-
-        if ARWorldTrackingConfiguration.supportsFrameSemantics(.personSegmentationWithDepth) {
-            config.frameSemantics.insert(.personSegmentationWithDepth)
-        } else if ARWorldTrackingConfiguration.supportsFrameSemantics(.personSegmentation) {
-            config.frameSemantics.insert(.personSegmentation)
-        }
+        let config = makeARWorldTrackingConfiguration(planeDetectionEnabled: true)
 
         arView.renderOptions = [
             .disableDepthOfField
@@ -901,6 +912,14 @@ struct ARBoardContainerView: UIViewRepresentable {
         private func placeBoard(at transform: simd_float4x4, in arView: ARView) {
             boardAnchor?.removeFromParent()
             clearAllPlaneVisualizations()
+
+            // The board has a fixed anchor now — stop ARKit from continuing
+            // to scan the camera feed for new planes. `options: []` keeps
+            // world tracking and the just-created anchor intact.
+            arView.session.run(
+                makeARWorldTrackingConfiguration(planeDetectionEnabled: false),
+                options: []
+            )
 
             // Anchor stays fixed at the raycast hit and is never rotated,
             // scaled, or translated. All user-driven transforms go on the
