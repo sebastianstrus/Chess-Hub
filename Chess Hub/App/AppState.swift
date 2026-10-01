@@ -59,6 +59,16 @@ class AppState: ObservableObject {
     /// daily puzzle over whatever is currently on screen.
     @Published var showDailyPuzzle: Bool = false
 
+    /// Set when the user triggers the "Open Augmented Reality" App Intent
+    /// via Siri or the Shortcuts app. `RootView` observes this and presents
+    /// an AR puzzle over whatever is currently on screen.
+    @Published var showARPuzzle: Bool = false
+
+    /// Set when the user triggers the "Open Puzzle Rush" App Intent via Siri
+    /// or the Shortcuts app. `RootView` observes this and presents Puzzle
+    /// Rush over whatever is currently on screen.
+    @Published var showPuzzleRush: Bool = false
+
     func handleDeepLink(_ url: URL) {
         guard url.scheme == SharedStorage.deepLinkScheme else { return }
         // Accept both chesshub://daily-puzzle and chesshub:///daily-puzzle
@@ -191,6 +201,24 @@ class AppState: ObservableObject {
         ) { [weak self] _ in
             self?.showDailyPuzzle = true
         }
+
+        // Route the "Open Augmented Reality" App Intent (Siri / Shortcuts).
+        NotificationCenter.default.addObserver(
+            forName: .openARPuzzleIntent,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.showARPuzzle = true
+        }
+
+        // Route the "Open Puzzle Rush" App Intent (Siri / Shortcuts).
+        NotificationCenter.default.addObserver(
+            forName: .openPuzzleRushIntent,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.showPuzzleRush = true
+        }
     }
 }
 
@@ -222,6 +250,12 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.5), value: appState.hasSeenOnboarding)
         .fullScreenCover(isPresented: $appState.showDailyPuzzle) {
             DailyPuzzleDeepLinkDestination()
+        }
+        .fullScreenCover(isPresented: $appState.showARPuzzle) {
+            ARPuzzleDeepLinkDestination()
+        }
+        .fullScreenCover(isPresented: $appState.showPuzzleRush) {
+            PuzzleRushDeepLinkDestination()
         }
     }
 }
@@ -260,5 +294,52 @@ struct DailyPuzzleDeepLinkDestination: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - AR Puzzle Deep Link Destination
+
+/// Presented modally when the user triggers the "Open Augmented Reality"
+/// App Intent via Siri or the Shortcuts app. Picks a random unsolved
+/// puzzle (same selection logic as `ARPuzzleCard`) once the store has
+/// finished loading, then shows it in AR. `PuzzleARView` manages its own
+/// dismiss control, so no extra chrome is needed here.
+struct ARPuzzleDeepLinkDestination: View {
+    @Environment(PuzzleStore.self) private var store
+    @State private var puzzle: Puzzle?
+
+    var body: some View {
+        Group {
+            if let puzzle {
+                PuzzleARView(puzzle: puzzle)
+            } else {
+                ZStack {
+                    DS.Colors.background.ignoresSafeArea()
+                    ProgressView()
+                        .tint(DS.Colors.gold)
+                }
+            }
+        }
+        .onAppear { pickPuzzleIfNeeded() }
+        .onChange(of: store.puzzles.count) { _, _ in pickPuzzleIfNeeded() }
+    }
+
+    private func pickPuzzleIfNeeded() {
+        guard puzzle == nil else { return }
+        let unsolved = store.puzzles.filter { !store.isSolved($0.id) }
+        puzzle = unsolved.randomElement() ?? store.puzzles.randomElement()
+    }
+}
+
+// MARK: - Puzzle Rush Deep Link Destination
+
+/// Presented modally when the user triggers the "Open Puzzle Rush" App
+/// Intent via Siri or the Shortcuts app. `PuzzleRushView` manages its own
+/// navigation stack and dismiss control, so it can be shown as-is.
+struct PuzzleRushDeepLinkDestination: View {
+    @Environment(PuzzleStore.self) private var store
+
+    var body: some View {
+        PuzzleRushView(store: store)
     }
 }

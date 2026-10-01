@@ -40,5 +40,25 @@ struct ChessHubAppShortcuts: AppShortcutsProvider {
             shortTitle: "Open Daily Puzzle",
             systemImageName: "puzzlepiece.fill"
         )
+        AppShortcut(
+            intent: OpenARPuzzleIntent(),
+            phrases: [
+                "Open Augmented Reality in \(.applicationName)",
+                "Augmented Reality in \(.applicationName)",
+                "\(.applicationName) Augmented Reality"
+            ],
+            shortTitle: "Open Augmented Reality",
+            systemImageName: "arkit"
+        )
+        AppShortcut(
+            intent: OpenPuzzleRushIntent(),
+            phrases: [
+                "Open Puzzle Rush in \(.applicationName)",
+                "Puzzle Rush in \(.applicationName)",
+                "\(.applicationName) Puzzle Rush"
+            ],
+            shortTitle: "Open Puzzle Rush",
+            systemImageName: "bolt.fill"
+        )
     }
 }
