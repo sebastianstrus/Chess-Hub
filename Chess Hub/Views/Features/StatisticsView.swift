@@ -1,9 +1,11 @@
 import SwiftUI
+import Charts
 
 struct StatisticsView: View {
     @Environment(PuzzleStore.self) private var store
     @State private var showResetConfirmation = false
     @State private var accuracyRange: AccuracyTimeRange = .day
+    @State private var activityGranularity: ActivityGranularity = .day
 
     var body: some View {
         ZStack {
@@ -15,6 +17,11 @@ struct StatisticsView: View {
                         solved: store.totalSolved,
                         total: store.totalPuzzles,
                         favorites: store.totalFavorites
+                    )
+
+                    ActivityCard(
+                        granularity: $activityGranularity,
+                        buckets: store.activity(granularity: activityGranularity)
                     )
 
                     AccuracyCard(
@@ -191,6 +198,112 @@ private struct OverallProgressCard: View {
             RoundedRectangle(cornerRadius: DS.Radius.lg)
                 .strokeBorder(DS.Colors.border, lineWidth: 1)
         )
+    }
+}
+
+// MARK: - Activity Card
+
+private struct ActivityCard: View {
+    @Binding var granularity: ActivityGranularity
+    let buckets: [ActivityBucket]
+
+    private var currentCount: Int { buckets.last?.count ?? 0 }
+
+    private var periodLabel: String {
+        switch granularity {
+        case .day:   return String(localized: "statistics.activity.today", defaultValue: "Today")
+        case .week:  return String(localized: "statistics.activity.thisWeek", defaultValue: "This week")
+        case .month: return String(localized: "statistics.activity.thisMonth", defaultValue: "This month")
+        }
+    }
+
+    private var axisFormat: Date.FormatStyle {
+        switch granularity {
+        case .day, .week: return .dateTime.day().month(.abbreviated)
+        case .month:      return .dateTime.month(.abbreviated)
+        }
+    }
+
+    private var visibleDomainLength: TimeInterval {
+        switch granularity {
+        case .day:   return 86_400 * 7
+        case .week:  return 86_400 * 7 * 8
+        case .month: return 86_400 * 30 * 6
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.md) {
+            HStack {
+                Text(String(localized: "statistics.activity", defaultValue: "Activity"))
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(DS.Colors.textSecondary)
+                Spacer()
+            }
+            .padding(.horizontal, DS.Spacing.xs)
+
+            VStack(spacing: DS.Spacing.md) {
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(periodLabel)
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundColor(DS.Colors.textSecondary)
+                        Text("\(currentCount)")
+                            .font(.system(size: 24, weight: .bold, design: .rounded))
+                            .foregroundColor(DS.Colors.textPrimary)
+                        Text(String(localized: "statistics.puzzlesSolved"))
+                            .font(.system(size: 12))
+                            .foregroundColor(DS.Colors.textTertiary)
+                    }
+                    Spacer()
+                }
+
+                if buckets.isEmpty {
+                    Text(String(localized: "statistics.activity.empty", defaultValue: "Solve a puzzle to start tracking your activity."))
+                        .font(.system(size: 13))
+                        .foregroundColor(DS.Colors.textTertiary)
+                        .frame(maxWidth: .infinity, minHeight: 140)
+                } else {
+                    Chart(buckets) { bucket in
+                        BarMark(
+                            x: .value("Date", bucket.date, unit: granularity.calendarComponent),
+                            y: .value("Solved", bucket.count)
+                        )
+                        .foregroundStyle(
+                            LinearGradient(colors: [DS.Colors.goldLight, DS.Colors.gold], startPoint: .top, endPoint: .bottom)
+                        )
+                        .cornerRadius(4)
+                    }
+                    .chartXAxis {
+                        AxisMarks(values: .stride(by: granularity.calendarComponent)) { _ in
+                            AxisGridLine().foregroundStyle(DS.Colors.border.opacity(0.4))
+                            AxisValueLabel(format: axisFormat)
+                                .foregroundStyle(DS.Colors.textTertiary)
+                        }
+                    }
+                    .chartYAxis(.hidden)
+                    .chartScrollableAxes(.horizontal)
+                    .chartXVisibleDomain(length: visibleDomainLength)
+                    .chartScrollPosition(initialX: buckets.last?.date ?? Date())
+                    .frame(height: 140)
+                    .animation(.easeInOut(duration: 0.3), value: granularity)
+                }
+
+                Picker("", selection: $granularity) {
+                    ForEach(ActivityGranularity.allCases) { option in
+                        Text(option.displayName).tag(option)
+                    }
+                }
+                .pickerStyle(.segmented)
+            }
+            .padding(DS.Spacing.md)
+            .background(DS.Colors.surfaceElevated)
+            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.lg))
+            .overlay(
+                RoundedRectangle(cornerRadius: DS.Radius.lg)
+                    .strokeBorder(DS.Colors.border, lineWidth: 1)
+            )
+        }
     }
 }
 

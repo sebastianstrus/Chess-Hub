@@ -60,6 +60,42 @@ enum AccuracyTimeRange: String, CaseIterable, Identifiable {
     }
 }
 
+// MARK: - Activity Granularity
+
+enum ActivityGranularity: String, CaseIterable, Identifiable {
+    case day
+    case week
+    case month
+
+    var id: String { rawValue }
+
+    /// Reuses the existing accuracy-range strings since both pickers show
+    /// the same plain "Day" / "Week" / "Month" words.
+    var displayName: String {
+        switch self {
+        case .day:   return String(localized: "statistics.accuracy.day")
+        case .week:  return String(localized: "statistics.accuracy.week")
+        case .month: return String(localized: "statistics.accuracy.month")
+        }
+    }
+
+    var calendarComponent: Calendar.Component {
+        switch self {
+        case .day:   return .day
+        case .week:  return .weekOfYear
+        case .month: return .month
+        }
+    }
+}
+
+// MARK: - Activity Bucket
+
+struct ActivityBucket: Identifiable {
+    let id: Date
+    let date: Date
+    let count: Int
+}
+
 // MARK: - Move Attempt
 
 struct MoveAttempt: Codable {
@@ -128,6 +164,13 @@ class PuzzleStore {
     private(set) var solvedIDs: Set<String> = []
     private(set) var favoriteIDs: Set<String> = []
     private(set) var recentlySolvedIDs: [String] = []
+
+    /// Per-day count of puzzles solved for the first time, keyed by a
+    /// "yyyy-MM-dd" day string in the device's current calendar. Unlike
+    /// `moveAttempts`/`hintUses`, this is never pruned — it backs the
+    /// activity chart, which lets the user scroll arbitrarily far back
+    /// through their entire solving history.
+    private(set) var dailySolvedCounts: [String: Int] = [:]
 
     /// Rolling window of individual move attempts (kept for ~last 31 days) used
     /// to compute accuracy across recent time windows.
@@ -209,6 +252,19 @@ class PuzzleStore {
     /// tagged with that phase but has no more specific recognized motif.
     /// Used to keep `themeCounts` / `solvedThemeCounts` in sync with the
     /// exclusive filtering `puzzles(forTheme:)` applies for those two cases.
+    private static let dayKeyFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = .current
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+
+    private static func dayKey(for date: Date) -> String {
+        dayKeyFormatter.string(from: date)
+    }
+
     private static func effectiveThemeKeys(for puzzle: Puzzle) -> [String] {
         var keys = puzzle.themes
         let specificKeys = PuzzleTheme.specificTacticalKeys
@@ -334,6 +390,9 @@ class PuzzleStore {
                 solvedThemeCounts[theme, default: 0] += 1
             }
         }
+        if inserted {
+            dailySolvedCounts[Self.dayKey(for: Date()), default: 0] += 1
+        }
 
         // Remove if already in list (to avoid duplicates)
         recentlySolvedIDs.removeAll { $0 == id }
@@ -447,6 +506,44 @@ class PuzzleStore {
         }
     }
 
+    /// Returns zero-filled activity buckets for the given granularity,
+    /// spanning from the first recorded solve to today (oldest first) so
+    /// the activity chart can scroll back through the user's entire
+    /// history rather than a fixed recent window.
+    func activity(granularity: ActivityGranularity) -> [ActivityBucket] {
+        let calendar = Calendar.current
+        let entries: [(date: Date, count: Int)] = dailySolvedCounts.compactMap { key, count in
+            Self.dayKeyFormatter.date(from: key).map { ($0, count) }
+        }
+        guard let first = entries.map(\.date).min() else { return [] }
+        let today = calendar.startOfDay(for: Date())
+
+        func bucketStart(for date: Date) -> Date {
+            switch granularity {
+            case .day:
+                return calendar.startOfDay(for: date)
+            case .week:
+                return calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: date))!
+            case .month:
+                return calendar.date(from: calendar.dateComponents([.year, .month], from: date))!
+            }
+        }
+
+        var counts: [Date: Int] = [:]
+        for entry in entries {
+            counts[bucketStart(for: entry.date), default: 0] += entry.count
+        }
+
+        var buckets: [ActivityBucket] = []
+        var cursor = bucketStart(for: first)
+        let end = bucketStart(for: today)
+        while cursor <= end {
+            buckets.append(ActivityBucket(id: cursor, date: cursor, count: counts[cursor] ?? 0))
+            cursor = calendar.date(byAdding: granularity.calendarComponent, value: 1, to: cursor)!
+        }
+        return buckets
+    }
+
     func toggleFavorite(_ id: String) {
         if favoriteIDs.contains(id) {
             favoriteIDs.remove(id)
@@ -460,6 +557,7 @@ class PuzzleStore {
         solvedIDs.removeAll()
         solvedThemeCounts.removeAll()
         recentlySolvedIDs.removeAll()
+        dailySolvedCounts.removeAll()
         moveAttempts.removeAll()
         allTimeCorrectMoves = 0
         allTimeTotalMoves = 0
@@ -592,6 +690,7 @@ class PuzzleStore {
     private let solvedKey   = "solvedPuzzleIDs"
     private let favoritesKey = "favoritePuzzleIDs"
     private let recentlySolvedKey = "recentlySolvedPuzzleIDs"
+    private let dailySolvedCountsKey = "dailySolvedCounts"
     private let dailySolvedDateKey = "dailyPuzzleSolvedDate"
     private let moveAttemptsKey = "moveAttempts"
     private let allTimeCorrectKey = "allTimeCorrectMoves"
@@ -605,6 +704,9 @@ class PuzzleStore {
     private func saveProgress() {
         UserDefaults.standard.set(Array(solvedIDs), forKey: solvedKey)
         UserDefaults.standard.set(recentlySolvedIDs, forKey: recentlySolvedKey)
+        if let data = try? JSONEncoder().encode(dailySolvedCounts) {
+            UserDefaults.standard.set(data, forKey: dailySolvedCountsKey)
+        }
         // Mirror solved IDs into the App Group so the widget can read them.
         SharedStorage.writeSolvedIDs(solvedIDs)
         broadcastSharedStats()
@@ -629,6 +731,11 @@ class PuzzleStore {
         solvedIDs   = Set(UserDefaults.standard.stringArray(forKey: solvedKey) ?? [])
         favoriteIDs = Set(UserDefaults.standard.stringArray(forKey: favoritesKey) ?? [])
         recentlySolvedIDs = UserDefaults.standard.stringArray(forKey: recentlySolvedKey) ?? []
+
+        if let data = UserDefaults.standard.data(forKey: dailySolvedCountsKey),
+           let decoded = try? JSONDecoder().decode([String: Int].self, from: data) {
+            dailySolvedCounts = decoded
+        }
 
         // Take the more recent of local vs App Group. The widget only writes
         // to the App Group, so ignoring it here would drop a widget-side
@@ -772,6 +879,10 @@ class PuzzleStore {
         if !newlySolved.isEmpty {
             solvedIDs.formUnion(newlySolved)
             recomputeSolvedThemeCounts()
+            // The paired device doesn't transmit per-solve dates, so these
+            // are attributed to today (the day the merge happens) rather
+            // than whenever they were actually solved on the other device.
+            dailySolvedCounts[Self.dayKey(for: Date()), default: 0] += newlySolved.count
 
             for id in remoteRecent.reversed() where newlySolved.contains(id) {
                 recentlySolvedIDs.removeAll { $0 == id }
