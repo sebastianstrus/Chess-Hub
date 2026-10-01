@@ -2,6 +2,7 @@ import SwiftUI
 import ARKit
 import RealityKit
 import ChessKit
+import Combine
 
 // MARK: - Puzzle AR View
 
@@ -2035,12 +2036,16 @@ private final class ARChessBoardScene {
         }
 
         let destPos = Self.squarePosition(file: to.fileIndex, rank: to.rankIndex, y: Self.pieceBaseY)
-        piece.move(
-            to: Transform(translation: destPos),
-            relativeTo: boardContainer,
-            duration: duration,
-            timingFunction: .easeInOut
-        )
+        if info.kind == .knight {
+            animateKnightHop(piece, to: destPos, duration: duration)
+        } else {
+            piece.move(
+                to: Transform(translation: destPos),
+                relativeTo: boardContainer,
+                duration: duration,
+                timingFunction: .easeInOut
+            )
+        }
 
         pieces[from] = nil
         pieceInfo[from] = nil
@@ -2064,6 +2069,39 @@ private final class ARChessBoardScene {
         } else {
             pieces[to] = piece
             pieceInfo[to] = info
+        }
+    }
+
+    /// Knights don't glide across the board like the other pieces — in real
+    /// chess they leap. This drives the move along a convex parabolic arc
+    /// instead of `Entity.move`'s flat interpolation: horizontal position
+    /// eases in/out as usual, while height follows `4h·p·(1-p)`, a true
+    /// parabola in terms of that same horizontal progress `p`, so the hop
+    /// reads as one continuous projectile curve rather than two straight
+    /// segments glued together.
+    private func animateKnightHop(_ piece: Entity, to destination: SIMD3<Float>, duration: TimeInterval) {
+        let start = piece.position(relativeTo: boardContainer)
+        guard let scene = piece.scene, duration > 0 else {
+            piece.transform.translation = destination
+            return
+        }
+
+        let arcHeight = Self.squareSize * 0.8
+        var elapsed: TimeInterval = 0
+        var subscription: (any Cancellable)?
+        subscription = scene.subscribe(to: SceneEvents.Update.self) { event in
+            elapsed += event.deltaTime
+            let t = Float(min(elapsed / duration, 1))
+            let p = t * t * (3 - 2 * t) // smoothstep ease-in-out
+
+            var position = start + (destination - start) * p
+            position.y += arcHeight * 4 * p * (1 - p)
+            piece.transform.translation = position
+
+            if t >= 1 {
+                subscription?.cancel()
+                subscription = nil
+            }
         }
     }
 
