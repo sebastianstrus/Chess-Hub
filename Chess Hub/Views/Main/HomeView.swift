@@ -264,7 +264,7 @@ struct CategoryCard: View {
     private var decorativePiece: String {
         let pieces: [(color: String, type: String)] = [
             ("w","P"), ("w","N"), ("w","B"), ("w","R"),
-            ("b","Q"), ("b","K"), ("b","P"), ("b","N")
+            ("b","N"), ("b","K"), ("b","Q"), ("b","R")
         ]
         let piece = pieces[index % pieces.count]
         return appState.pieceSet.assetName(colorChar: piece.color, typeChar: piece.type)
