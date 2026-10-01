@@ -217,7 +217,7 @@ struct CategoryCard: View {
                         .frame(width: 56, height: 56)
                         .foregroundColor(theme.gradient[0].opacity(0.15))
                         .rotationEffect(.degrees(-10))
-                        .offset(x: -8, y: 26)
+                        .offset(x: -8, y: 16)
                 };
                 
                 Spacer()
