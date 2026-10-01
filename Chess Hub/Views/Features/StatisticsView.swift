@@ -209,6 +209,14 @@ private struct ActivityCard: View {
 
     private var currentCount: Int { buckets.last?.count ?? 0 }
 
+    /// Headroom above the tallest bar so its value annotation doesn't get
+    /// clipped against the top of the plot area.
+    private var yDomainUpperBound: Int {
+        let maxCount = buckets.map(\.count).max() ?? 0
+        guard maxCount > 0 else { return 1 }
+        return Int(ceil(Double(maxCount) * 1.3))
+    }
+
     private var periodLabel: String {
         switch granularity {
         case .day:   return String(localized: "statistics.activity.today", defaultValue: "Today")
@@ -273,6 +281,13 @@ private struct ActivityCard: View {
                             LinearGradient(colors: [DS.Colors.goldLight, DS.Colors.gold], startPoint: .top, endPoint: .bottom)
                         )
                         .cornerRadius(4)
+                        .annotation(position: .top, spacing: 4) {
+                            if bucket.count > 0 {
+                                Text("\(bucket.count)")
+                                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                                    .foregroundColor(DS.Colors.textPrimary)
+                            }
+                        }
                     }
                     .chartXAxis {
                         AxisMarks(values: .stride(by: granularity.calendarComponent)) { _ in
@@ -282,6 +297,7 @@ private struct ActivityCard: View {
                         }
                     }
                     .chartYAxis(.hidden)
+                    .chartYScale(domain: 0...yDomainUpperBound)
                     .chartScrollableAxes(.horizontal)
                     .chartXVisibleDomain(length: visibleDomainLength)
                     .chartScrollPosition(initialX: buckets.last?.date ?? Date())
