@@ -2055,7 +2055,7 @@ private final class ARChessBoardScene {
         }
 
         let destPos = Self.squarePosition(file: to.fileIndex, rank: to.rankIndex, y: Self.pieceBaseY)
-        if info.kind == .knight {
+        if info.kind == .knight && !is2DMode {
             animateKnightHop(piece, to: destPos, duration: duration)
         } else {
             piece.move(
@@ -2105,7 +2105,7 @@ private final class ARChessBoardScene {
             return
         }
 
-        let arcHeight = Self.squareSize * 0.8
+        let arcHeight = Self.squareSize * 1.6
         var elapsed: TimeInterval = 0
         var subscription: (any Cancellable)?
         subscription = scene.subscribe(to: SceneEvents.Update.self) { event in
