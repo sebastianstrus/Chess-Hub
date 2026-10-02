@@ -8,6 +8,7 @@
 import WidgetKit
 import SwiftUI
 import AppIntents
+import UIKit
 
 // MARK: - Timeline Provider
 
@@ -122,7 +123,8 @@ struct DailyPuzzleEntry: TimelineEntry {
         rating: 1500,
         playerIsWhite: true,
         date: Date(),
-        moves: nil
+        moves: nil,
+        themes: ["fork", "middlegame", "advantage"]
     )
 }
 
@@ -434,10 +436,25 @@ struct DailyPuzzleWidgetEntryView: View {
                             }
                         }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    // Width-only flexibility — no `maxHeight: .infinity`
+                    // here, otherwise this row would swallow all leftover
+                    // vertical space and push `themesRow` far below the
+                    // board instead of right after it.
+                    .frame(maxWidth: .infinity)
                     .padding(.horizontal, 12)
-                    .padding(.bottom, 12)
+
+                    if let themes = snapshot.themes, !themes.isEmpty {
+                        themesRow(themes)
+                            .padding(.horizontal, 12)
+                    }
+
+                    solveInAppLink
+                        .padding(.horizontal, 12)
+                        .padding(.bottom, 12)
+
+                    Spacer(minLength: 0)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             } else {
                 emptyState
                     .padding(contentMargins)
@@ -446,50 +463,175 @@ struct DailyPuzzleWidgetEntryView: View {
         }
     }
 
+    // MARK: Themes row (extra large only)
+    //
+    // Unlike `PuzzleSolverView.themesRow` (which wraps capsules onto as many
+    // rows as needed), this card has a fixed height budget, so themes are
+    // kept to a single row. Since capsule widths vary with each theme's
+    // label, how many fit can't be known ahead of time — `themesFitting`
+    // measures the actual text width of each label against the card's
+    // available width and truncates with a "+N" capsule once more themes
+    // would overflow.
+
+    @available(iOS 27.0, *)
+    private func themesRow(_ themes: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(String(localized: "Themes"))
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Color.widgetTextSecondary)
+
+            GeometryReader { geo in
+                let fitting = Self.themesFitting(themes, in: geo.size.width)
+                HStack(spacing: 6) {
+                    ForEach(fitting.shown, id: \.self) { theme in
+                        themeCapsule(theme.camelCaseToWords())
+                    }
+                    if fitting.remaining > 0 {
+                        themeCapsule("+\(fitting.remaining)")
+                    }
+                }
+            }
+            .frame(height: 22)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.widgetSurfaceElevated)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.widgetBorder, lineWidth: 1))
+    }
+
+    @available(iOS 27.0, *)
+    private func themeCapsule(_ label: String) -> some View {
+        Text(label)
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(Color.widgetTextTertiary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Color.widgetSurfaceElevated)
+            .clipShape(Capsule())
+            .overlay(Capsule().strokeBorder(Color.widgetBorder, lineWidth: 1))
+            .fixedSize()
+    }
+
+    /// Picks the prefix of `themes` whose capsules fit within `width` on a
+    /// single row, reserving room for a trailing "+N" capsule whenever
+    /// themes are left over so that indicator itself never overflows.
+    @available(iOS 27.0, *)
+    private static func themesFitting(_ themes: [String], in width: CGFloat) -> (shown: [String], remaining: Int) {
+        let spacing: CGFloat = 6
+        var shown: [String] = []
+        var usedWidth: CGFloat = 0
+
+        for (index, theme) in themes.enumerated() {
+            let capsuleWidth = Self.capsuleWidth(for: theme.camelCaseToWords())
+            let remainingAfterThis = themes.count - index - 1
+            let reserveForBadge = remainingAfterThis > 0
+                ? spacing + Self.capsuleWidth(for: "+\(remainingAfterThis)")
+                : 0
+            let prefixSpacing = shown.isEmpty ? 0 : spacing
+            let projectedWidth = usedWidth + prefixSpacing + capsuleWidth
+
+            guard projectedWidth + reserveForBadge <= width else { break }
+            shown.append(theme)
+            usedWidth = projectedWidth
+        }
+
+        return (shown, themes.count - shown.count)
+    }
+
+    /// Measures a capsule's rendered width for the theme label font plus
+    /// its fixed horizontal padding (8pt leading + 8pt trailing).
+    private static func capsuleWidth(for label: String) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: 11, weight: .medium)
+        let textWidth = (label as NSString).size(withAttributes: [.font: font]).width
+        return ceil(textWidth) + 16
+    }
+
+    // MARK: Solve in app (extra large only)
+    //
+    // Always-visible deep link so the user can jump into the full app from
+    // the extra-large widget even before the puzzle is solved, reusing the
+    // same `dailyPuzzleDeepLink` the solved-state board overlay and the
+    // small/medium `widgetURL` already open.
+    @available(iOS 27.0, *)
+    private var solveInAppLink: some View {
+        Link(destination: SharedStorage.dailyPuzzleDeepLink) {
+            HStack(spacing: 6) {
+                Image(systemName: "arrow.up.forward.app")
+                    .font(.system(size: 12, weight: .semibold))
+                Text(String(localized: "Solve in App"))
+                    .font(.system(size: 13, weight: .semibold))
+            }
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .background(Color.widgetGold.opacity(0.85))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+        }
+    }
+
     @available(iOS 27.0, *)
     private func extraLargeHeader(for snapshot: DailyPuzzleSnapshot) -> some View {
         let playerMovesCount = (snapshot.moves?.count ?? 0) / 2
-        return HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    Text(String(localized: "DAILY PUZZLE"))
-                        .font(.system(size: 13, weight: .bold))
-                        .tracking(1.4)
-                        .foregroundStyle(Color.widgetGold)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) {
+                        Text(String(localized: "DAILY PUZZLE"))
+                            .font(.system(size: 13, weight: .bold))
+                            .tracking(1.4)
+                            .foregroundStyle(Color.widgetGold)
+                        if entry.isSolved {
+                            solvedDot
+                        }
+                    }
+                    Text(String(localized: "Puzzle #\(snapshot.id)"))
+                        .font(.system(size: 20, weight: .semibold))
+                        .lineLimit(1)
+                        .foregroundStyle(.white)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 8) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 13))
+                        Text("\(snapshot.rating)")
+                            .font(.system(size: 16, weight: .semibold))
+                    }
+                    .foregroundStyle(Color.widgetGold)
                     if entry.isSolved {
-                        solvedDot
+                        Text(String(localized: "Puzzle solved!"))
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.7))
                     }
                 }
-                Text(String(localized: "Puzzle #\(snapshot.id)"))
-                    .font(.system(size: 20, weight: .semibold))
-                    .lineLimit(1)
-                    .foregroundStyle(.white)
+                resetButton(iconSize: 18, dimension: 34)
+            }
+            // A full-width sibling row (not nested in the column above) so
+            // the trailing Spacer can push "Find N moves" all the way to
+            // the right edge instead of wrapping inside the narrow left
+            // column.
+            HStack(spacing: 6) {
                 Text(snapshot.playerIsWhite
                      ? String(localized: "White to move")
                      : String(localized: "Black to move"))
                     .font(.system(size: 16))
+                    .lineLimit(1)
                     .foregroundStyle(.white.opacity(0.7))
-            }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 8) {
-                HStack(spacing: 5) {
-                    Image(systemName: "star.fill")
-                        .font(.system(size: 13))
-                    Text("\(snapshot.rating)")
-                        .font(.system(size: 16, weight: .semibold))
-                }
-                .foregroundStyle(Color.widgetGold)
-                if entry.isSolved {
-                    Text(String(localized: "Puzzle solved!"))
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.7))
-                } else {
-                    Text("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.7))
+                if !entry.isSolved {
+                    Spacer()
+                    HStack(spacing: 4) {
+                        Image(systemName: "arrow.right.circle.fill")
+                            .font(.system(size: 13))
+                            .foregroundStyle(Color.widgetGold)
+                        Text("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.7))
+                    }
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                 }
             }
-            resetButton(iconSize: 18, dimension: 34)
         }
     }
 
@@ -984,6 +1126,42 @@ struct WidgetChessBoard: View {
 extension Color {
     /// Matches the gold accent used across the app.
     static let widgetGold = Color(red: 0.83, green: 0.68, blue: 0.21)
+    /// Matches `DS.Colors.surfaceElevated` (#18181F).
+    static let widgetSurfaceElevated = Color(red: 0.094, green: 0.094, blue: 0.122)
+    /// Matches `DS.Colors.border` (#2A2A35).
+    static let widgetBorder = Color(red: 0.165, green: 0.165, blue: 0.208)
+    /// Matches `DS.Colors.textSecondary` (#8A8790).
+    static let widgetTextSecondary = Color(red: 0.541, green: 0.529, blue: 0.565)
+    /// Matches `DS.Colors.textTertiary` (#555260).
+    static let widgetTextTertiary = Color(red: 0.333, green: 0.322, blue: 0.376)
+}
+
+// MARK: - String helpers
+
+extension String {
+    func camelCaseToWords() -> String {
+        var result = ""
+        var previous: Unicode.Scalar?
+        for scalar in unicodeScalars {
+            if let prev = previous {
+                let prevIsLower = CharacterSet.lowercaseLetters.contains(prev)
+                let prevIsLetter = CharacterSet.letters.contains(prev)
+                let prevIsDigit = CharacterSet.decimalDigits.contains(prev)
+                let currIsUpper = CharacterSet.uppercaseLetters.contains(scalar)
+                let currIsLetter = CharacterSet.letters.contains(scalar)
+                let currIsDigit = CharacterSet.decimalDigits.contains(scalar)
+
+                if (prevIsLower && currIsUpper)
+                    || (prevIsLetter && currIsDigit)
+                    || (prevIsDigit && currIsLetter) {
+                    result += " "
+                }
+            }
+            result += String(scalar)
+            previous = scalar
+        }
+        return result.capitalized
+    }
 }
 
 // MARK: - Widget Configuration

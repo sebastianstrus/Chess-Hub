@@ -641,7 +641,8 @@ class PuzzleStore {
             rating: selected.rating,
             playerIsWhite: selected.playerIsWhite,
             date: today,
-            moves: selected.moves
+            moves: selected.moves,
+            themes: selected.themes
         )
         let previous = SharedStorage.readDailyPuzzle()
         SharedStorage.writeDailyPuzzle(snapshot)

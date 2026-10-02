@@ -109,6 +109,9 @@ struct DailyPuzzleSnapshot: Codable, Equatable {
     /// Full UCI move list including the opponent's setup move at index 0.
     /// Optional so older snapshots decoded from App Group storage still work.
     var moves: [String]?
+    /// Raw Lichess theme tags (e.g. "mateIn2", "rookEndgame"). Optional so
+    /// older snapshots decoded from App Group storage still work.
+    var themes: [String]?
 }
 
 /// Mutable state written by the interactive daily-puzzle widget as the user
