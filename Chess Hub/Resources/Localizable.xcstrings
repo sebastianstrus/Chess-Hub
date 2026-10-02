@@ -5596,8 +5596,8 @@
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zagadki z końcówki, które nie odpowiadają żadnemu bardziej konkretnemu wzorcowi poniżej."
+            "state" : "machine_translated",
+            "value" : "Zadania z końcówki, które nie odpowiadają żadnemu bardziej konkretnemu wzorcowi poniżej."
           }
         },
         "pt-BR" : {
@@ -9414,8 +9414,8 @@
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zagadki z gry środkowej, które nie odpowiadają żadnemu bardziej konkretnemu wzorcowi poniżej."
+            "state" : "machine_translated",
+            "value" : "Zadania z gry środkowej, które nie odpowiadają żadnemu bardziej konkretnemu wzorcowi poniżej."
           }
         },
         "pt-BR" : {
@@ -10888,8 +10888,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir l'énigme du jour"
+            "state" : "machine_translated",
+            "value" : "Ouvrir le puzzle du jour"
           }
         },
         "it" : {
@@ -10912,8 +10912,8 @@
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otwórz zagadkę dnia"
+            "state" : "machine_translated",
+            "value" : "Otwórz zadanie dnia"
           }
         },
         "pt-BR" : {
@@ -11037,8 +11037,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvre l'énigme d'échecs du jour."
+            "state" : "machine_translated",
+            "value" : "Ouvre le puzzle d'échecs du jour."
           }
         },
         "it" : {
@@ -11061,8 +11061,8 @@
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otwiera dzisiejszą szachową zagadkę dnia."
+            "state" : "machine_translated",
+            "value" : "Otwiera dzisiejsze szachowe zadanie dnia."
           }
         },
         "pt-BR" : {

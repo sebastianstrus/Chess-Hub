@@ -95,8 +95,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "${applicationName} énigme du jour"
+            "state" : "machine_translated",
+            "value" : "${applicationName} puzzle du jour"
           }
         },
         "it" : {
@@ -119,8 +119,8 @@
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "${applicationName} zagadka dnia"
+            "state" : "machine_translated",
+            "value" : "${applicationName} zadanie dnia"
           }
         },
         "pt-BR" : {
@@ -308,8 +308,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Énigme du jour dans ${applicationName}"
+            "state" : "machine_translated",
+            "value" : "Puzzle du jour dans ${applicationName}"
           }
         },
         "it" : {
@@ -332,8 +332,8 @@
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zagadka dnia w ${applicationName}"
+            "state" : "machine_translated",
+            "value" : "Zadanie dnia w ${applicationName}"
           }
         },
         "pt-BR" : {
@@ -450,8 +450,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir énigme du jour dans ${applicationName}"
+            "state" : "machine_translated",
+            "value" : "Ouvrir puzzle du jour dans ${applicationName}"
           }
         },
         "it" : {
@@ -474,8 +474,8 @@
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otwórz zagadkę dnia w ${applicationName}"
+            "state" : "machine_translated",
+            "value" : "Otwórz zadanie dnia w ${applicationName}"
           }
         },
         "pt-BR" : {
@@ -641,5 +641,5 @@
       }
     }
   },
-  "version" : "1.0"
+  "version" : "1.3"
 }
