@@ -267,7 +267,6 @@ struct CategoryListRow: View {
                 }
                 Text(theme.description).font(.system(size: 13)).foregroundColor(DS.Colors.textTertiary).lineLimit(1)
             }
-            Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text("\(count)").font(.system(size: 18, weight: .bold, design: .rounded))
                     .foregroundColor(isLocked ? DS.Colors.textSecondary : theme.gradient[0])
@@ -300,8 +299,7 @@ struct PremiumBadge: View {
                 .tracking(0.8)
         }
         .foregroundColor(DS.Colors.gold)
-        .padding(.leading, 5)
-        .padding(.trailing, 2)
+        .padding(.horizontal, 6)
         .padding(.vertical, 2)
         .background(DS.Colors.gold.opacity(0.12))
         .clipShape(Capsule())
