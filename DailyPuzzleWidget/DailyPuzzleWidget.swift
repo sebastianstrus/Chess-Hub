@@ -484,7 +484,7 @@ struct DailyPuzzleWidgetEntryView: View {
                 let fitting = Self.themesFitting(themes, in: geo.size.width)
                 HStack(spacing: 6) {
                     ForEach(fitting.shown, id: \.self) { theme in
-                        themeCapsule(theme.camelCaseToWords())
+                        themeCapsule(theme.localizedPuzzleThemeName)
                     }
                     if fitting.remaining > 0 {
                         themeCapsule("+\(fitting.remaining)")
@@ -523,7 +523,7 @@ struct DailyPuzzleWidgetEntryView: View {
         var usedWidth: CGFloat = 0
 
         for (index, theme) in themes.enumerated() {
-            let capsuleWidth = Self.capsuleWidth(for: theme.camelCaseToWords())
+            let capsuleWidth = Self.capsuleWidth(for: theme.localizedPuzzleThemeName)
             let remainingAfterThis = themes.count - index - 1
             let reserveForBadge = remainingAfterThis > 0
                 ? spacing + Self.capsuleWidth(for: "+\(remainingAfterThis)")
@@ -1162,6 +1162,93 @@ extension String {
         }
         return result.capitalized
     }
+
+    /// Localized, human-readable name for a raw puzzle theme tag (as found in
+    /// `DailyPuzzleSnapshot.themes`). Mirrors the main app's
+    /// `PuzzleTheme`/`rawThemeTagDisplayNames` mapping in
+    /// Chess Hub/Models/PuzzleTheme.swift — kept in sync manually since this
+    /// widget extension target can't see that file's types directly. Falls
+    /// back to `camelCaseToWords()` for any tag not yet in the table.
+    var localizedPuzzleThemeName: String {
+        let key = Self.puzzleThemeTagDisplayNames[self] ?? camelCaseToWords()
+        return String(localized: String.LocalizationValue(key))
+    }
+
+    private static let puzzleThemeTagDisplayNames: [String: String] = [
+        "advancedPawn":      "Advanced Pawn",
+        "advantage":         "Advantage",
+        "anastasiaMate":     "Anastasia's Mate",
+        "arabianMate":       "Arabian Mate",
+        "attackingF2F7":     "Attacking f2/f7",
+        "attraction":        "Attraction",
+        "backRankMate":      "Back Rank Mate",
+        "balestraMate":      "Balestra Mate",
+        "bishopEndgame":     "Bishop Endgame",
+        "blindSwineMate":    "Blind Swine Mate",
+        "bodenMate":         "Boden's Mate",
+        "capturingDefender": "Capturing the Defender",
+        "castling":          "Castling",
+        "clearance":         "Clearance",
+        "collinearMove":     "Collinear Move",
+        "cornerMate":        "Corner Mate",
+        "crushing":          "Crushing",
+        "defensiveMove":     "Defensive Move",
+        "deflection":        "Deflection",
+        "discoveredAttack":  "Discovered Attack",
+        "discoveredCheck":   "Discovered Check",
+        "doubleBishopMate":  "Double Bishop Mate",
+        "doubleCheck":       "Double Check",
+        "dovetailMate":      "Dovetail Mate",
+        "enPassant":         "En Passant",
+        "endgame":           "Endgame",
+        "epauletteMate":     "Epaulette Mate",
+        "equality":          "Equality",
+        "exposedKing":       "Exposed King",
+        "fork":              "Fork",
+        "hangingPiece":      "Hanging Piece",
+        "hookMate":          "Hook Mate",
+        "interference":      "Interference",
+        "intermezzo":        "Intermezzo",
+        "killBoxMate":       "Kill Box Mate",
+        "kingsideAttack":    "Kingside Attack",
+        "knightEndgame":     "Knight Endgame",
+        "long":              "Long",
+        "master":            "Master Game",
+        "masterVsMaster":    "Master vs Master",
+        "mate":              "Checkmate",
+        "mateIn1":           "Mate in 1",
+        "mateIn2":           "Mate in 2",
+        "mateIn3":           "Mate in 3",
+        "mateIn4":           "Mate in 4",
+        "mateIn5":           "Mate in 5",
+        "middlegame":        "Middlegame",
+        "morphysMate":       "Morphy's Mate",
+        "oneMove":           "One Move",
+        "opening":           "Opening",
+        "operaMate":         "Opera Mate",
+        "pawnEndgame":       "Pawn Endgame",
+        "pillsburysMate":    "Pillsbury's Mate",
+        "pin":               "Pin",
+        "promotion":         "Promotion",
+        "queenEndgame":      "Queen Endgame",
+        "queenRookEndgame":  "Queen & Rook Endgame",
+        "queensideAttack":   "Queenside Attack",
+        "quietMove":         "Quiet Move",
+        "rookEndgame":       "Rook Endgame",
+        "sacrifice":         "Sacrifice",
+        "short":             "Short",
+        "skewer":            "Skewer",
+        "smotheredMate":     "Smothered Mate",
+        "superGM":           "Super GM",
+        "swallowstailMate":  "Swallow's Tail Mate",
+        "trappedPiece":      "Trapped Piece",
+        "triangleMate":      "Triangle Mate",
+        "underPromotion":    "Underpromotion",
+        "veryLong":          "Very Long",
+        "vukovicMate":       "Vukovic Mate",
+        "xRayAttack":        "X-Ray Attack",
+        "zugzwang":          "Zugzwang",
+    ]
 }
 
 // MARK: - Widget Configuration
