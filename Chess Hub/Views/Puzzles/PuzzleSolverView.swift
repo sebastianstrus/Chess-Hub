@@ -368,7 +368,7 @@ struct PuzzleSolverView: View {
 
             FlowLayout(spacing: DS.Spacing.sm) {
                 ForEach(puzzle.themes, id: \.self) { theme in
-                    Text(theme.camelCaseToWords())
+                    Text(theme.localizedPuzzleThemeName)
                         .font(.system(size: 12, weight: .medium))
                         .foregroundColor(DS.Colors.textTertiary)
                         .padding(.horizontal, 10)

@@ -59,6 +59,14 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Looks up the case whose `lichessKey` matches the given raw puzzle tag.
+    init?(lichessKey: String) {
+        guard let match = Self.allCases.first(where: { $0.lichessKey == lichessKey }) else {
+            return nil
+        }
+        self = match
+    }
+
     /// Localized display name
     var localizedName: String {
         String(localized: String.LocalizationValue(rawValue))
@@ -328,4 +336,61 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
             return true
         }
     }
+}
+
+// MARK: - Raw puzzle tag localization
+
+extension String {
+
+    /// Localized, human-readable name for a raw puzzle theme tag (as found in
+    /// `Puzzle.themes`). Puzzle data carries many more tags than the curated
+    /// `PuzzleTheme` cases shown in the UI's category grid, so tags that don't
+    /// map to a case fall back to `Self.rawThemeTagDisplayNames` below.
+    var localizedPuzzleThemeName: String {
+        if let theme = PuzzleTheme(lichessKey: self) {
+            return theme.localizedName
+        }
+        let key = Self.rawThemeTagDisplayNames[self] ?? camelCaseToWords()
+        return String(localized: String.LocalizationValue(key))
+    }
+
+    /// English display names for puzzle tags that have no corresponding
+    /// `PuzzleTheme` case. Keep in sync with the tag vocabulary in puzzles.json.
+    private static let rawThemeTagDisplayNames: [String: String] = [
+        "advantage":       "Advantage",
+        "crushing":        "Crushing",
+        "equality":        "Equality",
+        "master":          "Master Game",
+        "masterVsMaster":  "Master vs Master",
+        "superGM":         "Super GM",
+        "short":           "Short",
+        "long":            "Long",
+        "veryLong":        "Very Long",
+        "oneMove":         "One Move",
+        "castling":        "Castling",
+        "enPassant":       "En Passant",
+        "interference":    "Interference",
+        "collinearMove":   "Collinear Move",
+        "underPromotion":  "Underpromotion",
+        "mate":            "Checkmate",
+        "hookMate":        "Hook Mate",
+        "anastasiaMate":   "Anastasia's Mate",
+        "arabianMate":     "Arabian Mate",
+        "balestraMate":    "Balestra Mate",
+        "blindSwineMate":  "Blind Swine Mate",
+        "bodenMate":       "Boden's Mate",
+        "cornerMate":      "Corner Mate",
+        "doubleBishopMate": "Double Bishop Mate",
+        "dovetailMate":    "Dovetail Mate",
+        "epauletteMate":   "Epaulette Mate",
+        "killBoxMate":     "Kill Box Mate",
+        "morphysMate":     "Morphy's Mate",
+        "smotheredMate":   "Smothered Mate",
+        "swallowstailMate": "Swallow's Tail Mate",
+        "triangleMate":    "Triangle Mate",
+        "vukovicMate":     "Vukovic Mate",
+        "endgame":         "Endgame",
+        "middlegame":      "Middlegame",
+        "xRayAttack":      "X-Ray Attack",
+    ]
 }
