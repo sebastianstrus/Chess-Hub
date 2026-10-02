@@ -276,7 +276,16 @@ struct WatchPuzzleSolverView: View {
         let expected = puzzle.playerMoves[moveIndex]
         guard let (eFrom, eTo, ePromo) = boardState.parseUCI(expected) else { return }
 
-        let matches = (from == eFrom && to == eTo && promotion == ePromo)
+        let matchesExpected = (from == eFrom && to == eTo && promotion == ePromo)
+        // Accept any legal checkmating move on the final ply of a mate puzzle,
+        // since some Lichess mate puzzles have multiple mating moves ("cooks")
+        // but only record one line. Mirrors `LiveChessBoardView`'s behavior.
+        let isAlternateMate = !matchesExpected
+            && moveIndex == puzzle.playerMoves.count - 1
+            && puzzle.themes.contains("mate")
+            && moveDeliversCheckmate(from: from, to: to, promotion: promotion)
+
+        let matches = matchesExpected || isAlternateMate
         store.recordMoveAttempt(correct: matches)
 
         if matches {
@@ -321,5 +330,15 @@ struct WatchPuzzleSolverView: View {
             legalMoves = []
             SoundManager.shared.playFailure()
         }
+    }
+
+    private func moveDeliversCheckmate(from: Square, to: Square, promotion: Piece.Kind? = nil) -> Bool {
+        var scratch = boardState.board
+        guard let move = scratch.move(pieceAt: from, to: to) else { return false }
+        if let promotion, case .promotion = scratch.state {
+            scratch.completePromotion(of: move, to: promotion)
+        }
+        if case .checkmate = scratch.state { return true }
+        return false
     }
 }

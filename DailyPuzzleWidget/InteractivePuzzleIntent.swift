@@ -213,7 +213,16 @@ enum WidgetPuzzleEngine {
         let expectedFrom = String(expected.prefix(2))
         let expectedTo = String(expected.dropFirst(2).prefix(2))
 
-        if selected == expectedFrom && square == expectedTo {
+        let matchesExpected = (selected == expectedFrom && square == expectedTo)
+        // Accept any legal checkmating move on the final ply of a mate puzzle,
+        // since some Lichess mate puzzles have multiple mating moves ("cooks")
+        // but only record one line. Mirrors `LiveChessBoardView`'s behavior.
+        let isAlternateMate = !matchesExpected
+            && progress.solutionIndex == playerMoves.count - 1
+            && snapshot.themes?.contains("mate") == true
+            && moveDeliversCheckmate(from: selected, to: square, in: progress.currentFEN)
+
+        if matchesExpected || isAlternateMate {
             // Promotion move — show the picker instead of auto-completing.
             // The actual move is deferred to `completePromotion(kind:)`.
             if isPromotionMove(from: selected, to: square, in: progress.currentFEN) {
@@ -313,7 +322,10 @@ enum WidgetPuzzleEngine {
 
     /// Completes a pending pawn promotion with the given piece kind. If the
     /// chosen piece doesn't match the puzzle's expected promotion, we treat
-    /// it as a wrong move — matching `LiveChessBoardView`'s behavior.
+    /// it as a wrong move — matching `LiveChessBoardView`'s behavior. An
+    /// exception applies on the final ply of a mate puzzle: any promotion
+    /// choice that delivers checkmate is accepted, since some Lichess mate
+    /// puzzles have multiple mating moves ("cooks") but only record one line.
     /// Returns `true` when an opponent response is queued (see `handleTap`).
     @discardableResult
     static func completePromotion(kind: String) -> Bool {
@@ -340,8 +352,14 @@ enum WidgetPuzzleEngine {
         progress.pendingPromotionFrom = nil
         progress.pendingPromotionTo = nil
 
+        let matchesExpected = (from == expectedFrom && to == expectedTo && chosen == expectedPromo)
+        let isAlternateMate = !matchesExpected
+            && progress.solutionIndex == playerMoves.count - 1
+            && snapshot.themes?.contains("mate") == true
+            && moveDeliversCheckmate(from: from, to: to, promotion: chosen.first, in: progress.currentFEN)
+
         var hasFollowup = false
-        if from == expectedFrom && to == expectedTo && chosen == expectedPromo {
+        if matchesExpected || isAlternateMate {
             let preMoveBoard = parsePlacement(progress.currentFEN)
             let isCapture = preMoveBoard[to] != nil
             WidgetSoundPlayer.playMove(isCapture: isCapture, isCastle: false)
@@ -413,6 +431,21 @@ enum WidgetPuzzleEngine {
               Character(String(piece).lowercased()) == "p",
               let rank = Int(String(to.suffix(1))) else { return false }
         return piece.isUppercase ? (rank == 8) : (rank == 1)
+    }
+
+    /// True when moving the piece at `from` to `to` (with an optional
+    /// promotion piece) delivers checkmate in the given FEN. Mirrors
+    /// `LiveChessBoardView.moveDeliversCheckmate`, used to accept alternate
+    /// mating moves on the final ply of a mate puzzle.
+    static func moveDeliversCheckmate(from: String, to: String, promotion: Character? = nil, in fen: String) -> Bool {
+        guard let position = Position(fen: fen) else { return false }
+        var board = Board(position: position)
+        guard let move = board.move(pieceAt: Square(from), to: Square(to)) else { return false }
+        if let promotion, let kind = promotionKind(from: promotion), case .promotion = board.state {
+            board.completePromotion(of: move, to: kind)
+        }
+        if case .checkmate = board.state { return true }
+        return false
     }
 
     // MARK: Piece identity tracking

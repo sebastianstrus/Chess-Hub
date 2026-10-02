@@ -1,21 +1,4 @@
 [
-    {
-        "id": "0Crw1",
-        "fen": "r4r2/2p2p1k/p2p1b2/1p2p3/4P3/1P6/1PP1NKR1/R7 b - - 1 29",
-        "moves": [
-          "f8g8",
-          "a1h1",
-          "f6h4",
-          "h1h4"
-        ],
-        "rating": 1244,
-        "popularity": 98,
-        "themes": [
-          "endgame",
-          "mate",
-          "mateIn2",
-          "short"
-        ],
-        "gameUrl": "https://lichess.org/5iD6uYAh/black#58"
-      }
+    {"id": "bx7vz", "fen": "r1b2rk1/pppp1Bp1/2n4p/4p1NQ/3bP3/8/PPP3qP/R1BK3R b - - 0 11", "moves": ["f8f7", "h5f7", "g8h8", "f7e8"], "rating": 921, "popularity": 87, "themes": ["kingsideAttack", "mate", "mateIn2", "middlegame", "short"]},
+
 ]
