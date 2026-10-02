@@ -2705,7 +2705,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grundreihenmatt"
+            "value" : "Grundreihen-Matt"
           }
         },
         "en" : {
@@ -5052,7 +5052,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verteidigungszug"
+            "value" : "Verteidigungs-Zug"
           }
         },
         "en" : {
@@ -8161,7 +8161,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Springerendspiel"
+            "value" : "Springer-Endspiel"
           }
         },
         "en" : {
