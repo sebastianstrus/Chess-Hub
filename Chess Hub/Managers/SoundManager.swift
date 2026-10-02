@@ -42,12 +42,27 @@ final class SoundManager {
     
     /// Configure audio session to play sounds
     private func configureAudioSession() {
+        let audioSession = AVAudioSession.sharedInstance()
         do {
-            let audioSession = AVAudioSession.sharedInstance()
             try audioSession.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
-            try audioSession.setActive(true)
         } catch {
             print("⚠️ Failed to configure audio session: \(error.localizedDescription)")
+        }
+        
+        if #available(iOS 27.0, *) {
+            audioSession.activate(options: []) { _, error in
+                if let error {
+                    print("⚠️ Failed to activate audio session: \(error.localizedDescription)")
+                }
+            }
+        } else {
+            DispatchQueue.global(qos: .userInitiated).async {
+                do {
+                    try audioSession.setActive(true)
+                } catch {
+                    print("⚠️ Failed to activate audio session: \(error.localizedDescription)")
+                }
+            }
         }
     }
     
@@ -89,8 +104,11 @@ final class SoundManager {
         
         do {
             let player = try AVAudioPlayer(contentsOf: soundURL)
-            player.prepareToPlay()
             audioPlayers[name] = player
+            // prepareToPlay() activates the audio session synchronously, so keep it off the main thread.
+            DispatchQueue.global(qos: .userInitiated).async {
+                player.prepareToPlay()
+            }
         } catch {
             print("⚠️ Failed to load sound: \(name) - \(error.localizedDescription)")
         }

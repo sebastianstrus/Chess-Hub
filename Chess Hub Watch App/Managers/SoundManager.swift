@@ -27,8 +27,11 @@ final class SoundManager {
         guard let soundURL = url else { return }
         do {
             let player = try AVAudioPlayer(contentsOf: soundURL)
-            player.prepareToPlay()
             audioPlayers[name] = player
+            // prepareToPlay() activates the audio session synchronously, so keep it off the main thread.
+            DispatchQueue.global(qos: .userInitiated).async {
+                player.prepareToPlay()
+            }
         } catch {}
     }
 
