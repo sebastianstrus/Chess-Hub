@@ -300,7 +300,8 @@ struct PremiumBadge: View {
                 .tracking(0.8)
         }
         .foregroundColor(DS.Colors.gold)
-        .padding(.horizontal, 6)
+        .padding(.leading, 5)
+        .padding(.trailing, 2)
         .padding(.vertical, 2)
         .background(DS.Colors.gold.opacity(0.12))
         .clipShape(Capsule())
