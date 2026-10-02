@@ -290,10 +290,17 @@ private struct ActivityCard: View {
                         }
                     }
                     .chartXAxis {
-                        AxisMarks(values: .stride(by: granularity.calendarComponent)) { _ in
+                        AxisMarks(values: .stride(by: granularity.calendarComponent)) { value in
                             AxisGridLine().foregroundStyle(DS.Colors.border.opacity(0.4))
-                            AxisValueLabel(format: axisFormat)
-                                .foregroundStyle(DS.Colors.textTertiary)
+                            AxisValueLabel(centered: true) {
+                                if let date = value.as(Date.self) {
+                                    Text(date, format: axisFormat)
+                                        .font(.system(size: 10))
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.7)
+                                        .foregroundColor(DS.Colors.textTertiary)
+                                }
+                            }
                         }
                     }
                     .chartYAxis(.hidden)
