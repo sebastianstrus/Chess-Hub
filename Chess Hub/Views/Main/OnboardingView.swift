@@ -28,7 +28,7 @@ struct OnboardingView: View {
             subtitle: String(localized: "Your Tactical Training Ground"),
             description: String(localized: "Sharpen your chess mind with hundreds of carefully curated puzzles across all skill levels."),
             accentColor: DS.Colors.gold,
-            features: [String(localized: "50K+ puzzles"), String(localized: "5 difficulty categories"), String(localized: "Track your progress")]
+            features: [String(localized: "100K+ puzzles"), String(localized: "5 difficulty categories"), String(localized: "Track your progress")]
         ),
         OnboardingPage(
             piece: "♞",

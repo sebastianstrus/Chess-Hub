@@ -1767,73 +1767,73 @@
         }
       }
     },
-    "50K+ puzzles" : {
+    "100K+ puzzles" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "50.000+ Aufgaben"
+            "value" : "100.000+ Aufgaben"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "50K+ puzzles"
+            "value" : "100K+ puzzles"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Más de 50 mil problemas"
+            "value" : "Más de 100 mil problemas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus de 50 000 problèmes"
+            "value" : "Plus de 100 000 problèmes"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oltre 50.000 problemi"
+            "value" : "Oltre 100.000 problemi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "5万問以上の問題"
+            "value" : "10万問以上の問題"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "50 000+ oppgaver"
+            "value" : "100 000+ oppgaver"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "50 000+ zadań"
+            "value" : "100 000+ zadań"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mais de 50 mil desafios"
+            "value" : "Mais de 100 mil desafios"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "50 000+ uppgifter"
+            "value" : "100 000+ uppgifter"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "50 000+ задач"
+            "value" : "100 000+ задач"
           }
         }
       }
