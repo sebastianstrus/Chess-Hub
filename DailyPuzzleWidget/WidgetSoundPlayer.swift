@@ -1,94 +1,83 @@
-import AVFoundation
+import AudioToolbox
 import Foundation
+import os
+
+private let soundLog = Logger(subsystem: "com.sebastianstrus.chesspuzzles.widget", category: "WidgetSoundPlayer")
 
 // MARK: - Widget Sound Player
 //
-// Plays chess move sounds from inside the widget extension process. The
-// audio files are bundled into the widget target (see `DailyPuzzleWidget/Sounds/`)
-// so they can be loaded without going through the containing app. Called
-// synchronously from the interactive puzzle intents just before they return
-// their `IntentResult` — the widget extension stays alive long enough for
-// the short MP3 clips (< 1 s) to play through the shared audio session.
+// Plays chess move sounds from inside the widget extension process using
+// System Sound Services (`AudioServicesPlaySystemSound`) rather than
+// AVAudioPlayer. A widget extension's process is never considered
+// "foreground", and AVAudioSession refuses to activate from the background
+// (`AVAudioSessionErrorCode.cannotStartPlaying`, confirmed on-device
+// regardless of category) — this undocumented-but-common restriction is
+// apparently enforced more consistently than it used to be. System Sound
+// Services plays short UI sound effects without touching the audio session
+// at all, so it works from this sandboxed context. Its tradeoff: no
+// programmatic volume control, so each bundled `.wav` has its relative
+// loudness (matching the old AVAudioPlayer.volume values) baked into the
+// waveform itself, and files must be `.caf`/`.aif`/`.wav` (not `.mp3`).
+//
+// There is no `delay` parameter here on purpose: `DispatchQueue.asyncAfter`
+// timers scheduled from inside an App Intent do NOT reliably fire once
+// `perform()` returns — the extension process freezes almost immediately and
+// only resumes (running any overdue timers instantly) the next time the
+// system wakes it for an unrelated reason, such as the next tap. Callers
+// that need to pace a sound relative to a move's animation must `await
+// Task.sleep(...)` themselves from inside a still-running `perform()` (which
+// the OS guarantees stays alive) and then call these functions immediately
+// — never schedule a deferred call that outlives `perform()`.
 
 enum WidgetSoundPlayer {
 
-    /// Keep a strong reference to any player we start so it isn't
-    /// deallocated (and cut off) the instant the intent returns.
-    private static var activePlayers: [AVAudioPlayer] = []
-    private static let queue = DispatchQueue(label: "widget.sound.player")
-    private static var audioSessionConfigured = false
+    private static var loadedSounds: [String: SystemSoundID] = [:]
 
     /// Plays the sound bundled with the widget under the given base name.
-    /// Silently no-ops if the sound isn't available or playback fails —
-    /// missing audio should never break the interactive move flow.
-    /// `delay` defers the start so a follow-up opponent-move sound doesn't
-    /// stomp on the user's move sound.
-    static func play(_ name: String, volume: Float = 1.0, delay: TimeInterval = 0) {
-        guard let url = Bundle.main.url(forResource: name, withExtension: "mp3", subdirectory: "Sounds")
-                ?? Bundle.main.url(forResource: name, withExtension: "mp3") else {
+    /// Silently no-ops if the sound isn't available — missing audio should
+    /// never break the interactive move flow.
+    static func play(_ name: String) {
+        guard let soundID = soundID(for: name) else {
+            soundLog.error("play(\(name, privacy: .public)): resource not found in bundle")
             return
         }
-
-        let start: () -> Void = {
-            configureAudioSessionIfNeeded()
-            do {
-                let player = try AVAudioPlayer(contentsOf: url)
-                player.volume = volume
-                player.prepareToPlay()
-                guard player.play() else { return }
-                activePlayers.append(player)
-                // Drop the reference once playback completes so the player
-                // can be released rather than pinned for the extension's
-                // lifetime.
-                let duration = max(player.duration, 0.1)
-                DispatchQueue.global().asyncAfter(deadline: .now() + duration + 0.1) {
-                    queue.async {
-                        activePlayers.removeAll { $0 === player }
-                    }
-                }
-            } catch {
-                // Ignore playback errors — the widget should still work
-                // silently if the audio subsystem is unavailable.
-            }
-        }
-
-        if delay > 0 {
-            queue.asyncAfter(deadline: .now() + delay, execute: start)
-        } else {
-            queue.async(execute: start)
-        }
+        AudioServicesPlaySystemSound(soundID)
     }
 
     // MARK: Convenience wrappers matching the main-app SoundManager
 
-    static func playMove(isCapture: Bool = false, isCastle: Bool = false, delay: TimeInterval = 0) {
+    static func playMove(isCapture: Bool = false, isCastle: Bool = false) {
         if isCastle {
-            play("castle", volume: 0.7, delay: delay)
+            play("castle")
         } else if isCapture {
-            play("capture", volume: 0.8, delay: delay)
+            play("capture")
         } else {
-            play("move", volume: 0.6, delay: delay)
+            play("move")
         }
     }
 
-    static func playSuccess(delay: TimeInterval = 0) {
-        play("success", volume: 0.3, delay: delay)
+    static func playSuccess() {
+        play("success")
     }
 
     static func playFailure() {
-        play("failure", volume: 0.1)
+        play("failure")
     }
 
-    private static func configureAudioSessionIfNeeded() {
-        guard !audioSessionConfigured else { return }
-        audioSessionConfigured = true
-        do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
-            try session.setActive(true)
-        } catch {
-            // Extension may not have audio session permission — playback
-            // will still be attempted; failure is silently ignored.
+    private static func soundID(for name: String) -> SystemSoundID? {
+        if let cached = loadedSounds[name] {
+            return cached
         }
+        guard let url = Bundle.main.url(forResource: name, withExtension: "wav", subdirectory: "Sounds")
+                ?? Bundle.main.url(forResource: name, withExtension: "wav") else {
+            return nil
+        }
+        var soundID: SystemSoundID = 0
+        guard AudioServicesCreateSystemSoundID(url as CFURL, &soundID) == noErr else {
+            soundLog.error("soundID(\(name, privacy: .public)): failed to create system sound")
+            return nil
+        }
+        loadedSounds[name] = soundID
+        return soundID
     }
 }
