@@ -46,6 +46,16 @@ enum SharedStorage {
         return Calendar.current.isDate(solved, inSameDayAs: Date())
     }
 
+    /// Raw timestamp of the most recent daily-puzzle solve, regardless of
+    /// which day it happened on. Used by the widget's timeline provider to
+    /// detect a *freshly* solved puzzle (as opposed to one solved earlier
+    /// and merely being redisplayed), which needs a short-lived follow-up
+    /// timeline entry so the extension process wakes up again in time for
+    /// the delayed success sound to fire (see `Provider.getTimeline`).
+    static func readDailySolvedDate() -> Date? {
+        defaults.object(forKey: dailyPuzzleSolvedDateKey) as? Date
+    }
+
     static func writeDailySolvedDate(_ date: Date?) {
         if let date {
             defaults.set(date, forKey: dailyPuzzleSolvedDateKey)
