@@ -103,31 +103,29 @@ enum WidgetPuzzleEngine {
     /// the opponent's queued response and fires its sound too — then plays
     /// the success chime if either move just solved the puzzle.
     ///
-    /// Move sounds play synchronously from inside this still-running
-    /// `perform()` call — deliberately not deferred to a timer. A Home
-    /// Screen widget's move animation can't start until `perform()` returns
-    /// and WidgetKit renders the new timeline entry, so a sound can never
-    /// truly play *after* that animation without being scheduled for after
-    /// `perform()` returns — and a timer scheduled for "later" only fires if
-    /// the widget extension process is still running when its deadline
-    /// arrives. In practice the process gets suspended almost immediately
-    /// after `perform()` returns, so a deferred move sound doesn't just land
-    /// a bit late: it sits frozen until some *unrelated* future tap happens
-    /// to wake the process, firing the overdue sound at the wrong moment
-    /// entirely — confirmed by on-device testing.
-    ///
-    /// A pause *before* firing a sound can't narrow the sound-vs-animation
-    /// gap: both the sound and the subsequent animation (which only starts
-    /// once `perform()` returns) are anchored to the same event, so delaying
-    /// before firing-and-returning shifts them together, preserving the same
-    /// relative gap while adding pure latency. The gap itself comes from
-    /// WidgetKit's own reload/render pipeline *after* `perform()` returns —
-    /// time this code has no visibility into while staying reliable (see the
-    /// note above `sequence`). The only delay worth keeping is the one
-    /// *between* the two move sounds, which exists purely so
-    /// `AudioServicesPlaySystemSound` doesn't cut the first one off.
-    private static let interSoundGap: UInt64 = 220_000_000
-
+    /// Move sounds play immediately, synchronously, from inside this still-
+    /// running `perform()` call. Several approaches to defer them closer to
+    /// the move's on-screen animation were tried and rejected, each
+    /// confirmed by on-device testing to make things worse, not better:
+    ///   - `DispatchQueue.asyncAfter` after `perform()` returns: the widget
+    ///     extension process gets suspended almost immediately on return, so
+    ///     the deferred sound doesn't play late — it sits frozen until some
+    ///     *unrelated* future tap wakes the process, firing at the wrong
+    ///     moment entirely.
+    ///   - `await Task.sleep` before playing (but still before returning):
+    ///     the animation can't start until `perform()` returns, so delaying
+    ///     before return pushes the animation back by the same amount —
+    ///     the sound-to-animation gap never actually shrinks, only overall
+    ///     latency grows.
+    ///   - Explicitly calling `WidgetCenter.reloadTimelines` before sleeping,
+    ///     hoping the reload/render would run concurrently with the sleep:
+    ///     in practice this just added the sleep's latency on top without
+    ///     closing the gap either.
+    /// Reliable sound delivery and sound-after-animation timing are
+    /// mutually exclusive in this architecture — playing immediately is the
+    /// best available trade-off. The success chime still uses `await
+    /// Task.sleep`, which is fine since it only needs to trail the move
+    /// sound by a short buffer, not sync to an animation.
     static func sequence(_ outcome: MoveOutcome) async {
         if let sound = outcome.pendingMoveSound {
             WidgetSoundPlayer.playMove(isCapture: sound.isCapture, isCastle: sound.isCastle)
@@ -139,7 +137,10 @@ enum WidgetPuzzleEngine {
             return
         }
 
-        try? await Task.sleep(nanoseconds: interSoundGap)
+        // `AudioServicesPlaySystemSound` can't reliably play two sounds back
+        // to back with no gap — firing the opponent's sound immediately
+        // after the user's cuts the first one off instead of layering it.
+        //try? await Task.sleep(nanoseconds: 000_500_000)
 
         let followup = applyOpponentResponseIfNeeded()
         if let sound = followup.pendingMoveSound {
