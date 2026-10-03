@@ -21,8 +21,8 @@ struct TapSquareIntent: AppIntent {
     init(square: String) { self.square = square }
 
     func perform() async throws -> some IntentResult {
-        WidgetPuzzleEngine.handleTap(on: square)
-        WidgetPuzzleEngine.applyOpponentResponseIfNeeded()
+        let outcome = WidgetPuzzleEngine.handleTap(on: square)
+        await WidgetPuzzleEngine.sequence(outcome)
         return .result()
     }
 }
@@ -43,8 +43,8 @@ struct PromoteIntent: AppIntent {
     init(kind: String) { self.kind = kind }
 
     func perform() async throws -> some IntentResult {
-        WidgetPuzzleEngine.completePromotion(kind: kind)
-        WidgetPuzzleEngine.applyOpponentResponseIfNeeded()
+        let outcome = WidgetPuzzleEngine.completePromotion(kind: kind)
+        await WidgetPuzzleEngine.sequence(outcome)
         return .result()
     }
 }
@@ -91,6 +91,47 @@ struct ResetDailyPuzzleIntent: AppIntent {
 // so the widget matches the app's `LiveChessBoardView` behavior exactly.
 
 enum WidgetPuzzleEngine {
+
+    /// Describes what a state-mutating call did, so the calling intent knows
+    /// how to pace the rest of `perform()`.
+    struct MoveOutcome {
+        var pendingMoveSound: (isCapture: Bool, isCastle: Bool)? = nil
+        var hasFollowup = false
+        var justSolved = false
+    }
+
+    /// Plays a `MoveOutcome`'s sounds in order, awaiting short delays
+    /// in-between from inside the still-running `perform()` call. This has
+    /// to happen here rather than via a deferred timer because the widget
+    /// extension process can be suspended moments after `perform()`
+    /// returns — any `DispatchQueue.asyncAfter` scheduled for "later" risks
+    /// never firing until something else happens to wake the process (the
+    /// next tap), which is why the success chime previously either went
+    /// missing or played late. Awaiting here guarantees delivery at the
+    /// cost of extending `perform()`'s return by the same amount.
+    static func sequence(_ outcome: MoveOutcome) async {
+        if let sound = outcome.pendingMoveSound {
+            WidgetSoundPlayer.playMove(isCapture: sound.isCapture, isCastle: sound.isCastle)
+        }
+
+        if outcome.hasFollowup {
+            // Mirrors the provider's 0.32s intermediate→final entry gap,
+            // plus a little room for the first sound to finish before the
+            // next one starts.
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            let followup = applyOpponentResponseIfNeeded()
+            if let sound = followup.pendingMoveSound {
+                WidgetSoundPlayer.playMove(isCapture: sound.isCapture, isCastle: sound.isCastle)
+            }
+            if followup.justSolved {
+                try? await Task.sleep(nanoseconds: 350_000_000)
+                WidgetSoundPlayer.playSuccess()
+            }
+        } else if outcome.justSolved {
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            WidgetSoundPlayer.playSuccess()
+        }
+    }
 
     /// Load current progress, or seed a fresh one from the daily snapshot
     /// by applying the opponent's setup move so the player is on move.
@@ -157,16 +198,15 @@ enum WidgetPuzzleEngine {
                        to: after)
     }
 
-    /// Handles a square tap. Applies at most the user's move; the caller is
-    /// expected to call `applyOpponentResponseIfNeeded()` after a short
-    /// delay so the two moves animate sequentially. Returns `true` when an
-    /// opponent response is pending.
+    /// Handles a square tap. Applies at most the user's move; the caller
+    /// (`sequence`) handles pacing any follow-up opponent response or
+    /// success chime.
     @discardableResult
-    static func handleTap(on square: String) -> Bool {
+    static func handleTap(on square: String) -> MoveOutcome {
         guard let (initial, snapshot) = loadOrInitProgress(),
-              let allMoves = snapshot.moves else { return false }
+              let allMoves = snapshot.moves else { return MoveOutcome() }
         var progress = initial
-        if progress.solved { return false }
+        if progress.solved { return MoveOutcome() }
 
         // If a promotion picker is already up, treat any square tap as a
         // cancel — mirrors the "tap outside picker cancels" behavior in
@@ -176,7 +216,7 @@ enum WidgetPuzzleEngine {
             progress.pendingPromotionTo = nil
             progress.selectedSquare = nil
             SharedStorage.writeWidgetPuzzleProgress(progress)
-            return false
+            return MoveOutcome()
         }
 
         let playerMoves = Array(allMoves.dropFirst())
@@ -190,25 +230,25 @@ enum WidgetPuzzleEngine {
                 progress.selectedSquare = square
                 SharedStorage.writeWidgetPuzzleProgress(progress)
             }
-            return false
+            return MoveOutcome()
         }
 
         // Case 2: tapping the currently-selected square deselects it.
         if selected == square {
             progress.selectedSquare = nil
             SharedStorage.writeWidgetPuzzleProgress(progress)
-            return false
+            return MoveOutcome()
         }
 
         // Case 3: tapping another own piece changes the selection.
         if let piece = pieceAtSquare, pieceColor(piece) == playerColorChar {
             progress.selectedSquare = square
             SharedStorage.writeWidgetPuzzleProgress(progress)
-            return false
+            return MoveOutcome()
         }
 
         // Case 4: attempt a move from `selected` to `square`.
-        guard progress.solutionIndex < playerMoves.count else { return false }
+        guard progress.solutionIndex < playerMoves.count else { return MoveOutcome() }
         let expected = playerMoves[progress.solutionIndex]
         let expectedFrom = String(expected.prefix(2))
         let expectedTo = String(expected.dropFirst(2).prefix(2))
@@ -229,12 +269,11 @@ enum WidgetPuzzleEngine {
                 progress.pendingPromotionFrom = selected
                 progress.pendingPromotionTo = square
                 SharedStorage.writeWidgetPuzzleProgress(progress)
-                return false
+                return MoveOutcome()
             }
 
             let isCapture = pieceAtSquare != nil
             let isCastle = isCastleMove(from: selected, to: square, in: progress.currentFEN)
-            WidgetSoundPlayer.playMove(isCapture: isCapture, isCastle: isCastle)
 
             clearIntermediate(&progress)
             applyAndTrack(uci: "\(selected)\(square)", into: &progress)
@@ -248,18 +287,21 @@ enum WidgetPuzzleEngine {
             progress.solutionIndex += 1
 
             let hasFollowup = progress.solutionIndex < playerMoves.count
+            var justSolved = false
 
             if progress.solutionIndex >= playerMoves.count {
                 progress.solved = true
+                justSolved = true
                 SharedStorage.writeDailySolvedDate(Date())
                 SharedStorage.incrementWidgetSolvedCount()
-                // Slight delay so success sound follows the move sound
-                // instead of overlapping it.
-                WidgetSoundPlayer.playSuccess(delay: 0.35)
             }
 
             SharedStorage.writeWidgetPuzzleProgress(progress)
-            return hasFollowup
+            return MoveOutcome(
+                pendingMoveSound: (isCapture: isCapture, isCastle: isCastle),
+                hasFollowup: hasFollowup,
+                justSolved: justSolved
+            )
         }
 
         // Wrong destination — just clear selection. No red flash in widgets
@@ -267,21 +309,22 @@ enum WidgetPuzzleEngine {
         WidgetSoundPlayer.playFailure()
         progress.selectedSquare = nil
         SharedStorage.writeWidgetPuzzleProgress(progress)
-        return false
+        return MoveOutcome()
     }
 
     /// Applies the opponent's queued response move (the ply immediately
     /// after the user's last move). No-op if there's nothing queued.
-    static func applyOpponentResponseIfNeeded() {
+    @discardableResult
+    static func applyOpponentResponseIfNeeded() -> MoveOutcome {
         guard let (initial, snapshot) = loadOrInitProgress(),
-              let allMoves = snapshot.moves else { return }
+              let allMoves = snapshot.moves else { return MoveOutcome() }
         var progress = initial
-        if progress.solved { return }
+        if progress.solved { return MoveOutcome() }
         let playerMoves = Array(allMoves.dropFirst())
         // Opponent responses live at odd indices — a normal user move bumps
         // `solutionIndex` by one, leaving it pointing at the opponent ply.
         guard progress.solutionIndex < playerMoves.count,
-              progress.solutionIndex.isMultiple(of: 2) == false else { return }
+              progress.solutionIndex.isMultiple(of: 2) == false else { return MoveOutcome() }
 
         // Snapshot the post-user-move state so the widget can render it as
         // its own timeline entry. Without this the user's piece gets removed
@@ -299,11 +342,6 @@ enum WidgetPuzzleEngine {
         let preMoveBoard = parsePlacement(progress.currentFEN)
         let isCapture = preMoveBoard[toSq] != nil
         let isCastle = isCastleMove(from: fromSq, to: toSq, in: progress.currentFEN)
-        // Delay the opponent's sound so it lines up with the ~0.32s gap the
-        // provider inserts between the intermediate and final timeline
-        // entries — otherwise both move sounds would fire back-to-back
-        // while the user's move is still animating.
-        WidgetSoundPlayer.playMove(isCapture: isCapture, isCastle: isCastle, delay: 0.32)
 
         applyAndTrack(uci: oppUCI, into: &progress)
         progress.lastMoveFrom = fromSq
@@ -311,13 +349,16 @@ enum WidgetPuzzleEngine {
         progress.opponentMoveTo = toSq
         progress.solutionIndex += 1
 
+        var justSolved = false
         if progress.solutionIndex >= playerMoves.count {
             progress.solved = true
+            justSolved = true
             SharedStorage.writeDailySolvedDate(Date())
             SharedStorage.incrementWidgetSolvedCount()
         }
 
         SharedStorage.writeWidgetPuzzleProgress(progress)
+        return MoveOutcome(pendingMoveSound: (isCapture: isCapture, isCastle: isCastle), justSolved: justSolved)
     }
 
     /// Completes a pending pawn promotion with the given piece kind. If the
@@ -326,19 +367,18 @@ enum WidgetPuzzleEngine {
     /// exception applies on the final ply of a mate puzzle: any promotion
     /// choice that delivers checkmate is accepted, since some Lichess mate
     /// puzzles have multiple mating moves ("cooks") but only record one line.
-    /// Returns `true` when an opponent response is queued (see `handleTap`).
     @discardableResult
-    static func completePromotion(kind: String) -> Bool {
+    static func completePromotion(kind: String) -> MoveOutcome {
         guard let (initial, snapshot) = loadOrInitProgress(),
-              let allMoves = snapshot.moves else { return false }
+              let allMoves = snapshot.moves else { return MoveOutcome() }
         var progress = initial
-        if progress.solved { return false }
+        if progress.solved { return MoveOutcome() }
 
         guard let from = progress.pendingPromotionFrom,
-              let to = progress.pendingPromotionTo else { return false }
+              let to = progress.pendingPromotionTo else { return MoveOutcome() }
 
         let playerMoves = Array(allMoves.dropFirst())
-        guard progress.solutionIndex < playerMoves.count else { return false }
+        guard progress.solutionIndex < playerMoves.count else { return MoveOutcome() }
         let expected = playerMoves[progress.solutionIndex]
         let expectedFrom = String(expected.prefix(2))
         let expectedTo = String(expected.dropFirst(2).prefix(2))
@@ -359,10 +399,12 @@ enum WidgetPuzzleEngine {
             && moveDeliversCheckmate(from: from, to: to, promotion: chosen.first, in: progress.currentFEN)
 
         var hasFollowup = false
+        var justSolved = false
+        var pendingMoveSound: (isCapture: Bool, isCastle: Bool)?
         if matchesExpected || isAlternateMate {
             let preMoveBoard = parsePlacement(progress.currentFEN)
             let isCapture = preMoveBoard[to] != nil
-            WidgetSoundPlayer.playMove(isCapture: isCapture, isCastle: false)
+            pendingMoveSound = (isCapture: isCapture, isCastle: false)
 
             clearIntermediate(&progress)
             applyAndTrack(uci: "\(from)\(to)\(chosen)", into: &progress)
@@ -376,9 +418,9 @@ enum WidgetPuzzleEngine {
 
             if progress.solutionIndex >= playerMoves.count {
                 progress.solved = true
+                justSolved = true
                 SharedStorage.writeDailySolvedDate(Date())
                 SharedStorage.incrementWidgetSolvedCount()
-                WidgetSoundPlayer.playSuccess(delay: 0.35)
             }
         } else {
             WidgetSoundPlayer.playFailure()
@@ -386,7 +428,7 @@ enum WidgetPuzzleEngine {
         }
 
         SharedStorage.writeWidgetPuzzleProgress(progress)
-        return hasFollowup
+        return MoveOutcome(pendingMoveSound: pendingMoveSound, hasFollowup: hasFollowup, justSolved: justSolved)
     }
 
     /// Dismisses the promotion picker without making a move.

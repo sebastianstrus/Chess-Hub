@@ -17,46 +17,46 @@ private let soundLog = Logger(subsystem: "com.sebastianstrus.chesspuzzles.widget
 // at all, so it works from this sandboxed context. Its tradeoff: no
 // programmatic volume control, and files must be `.caf`/`.aif`/`.wav` (not
 // `.mp3`).
+//
+// There is no `delay` parameter here on purpose: `DispatchQueue.asyncAfter`
+// timers scheduled from inside an App Intent do NOT reliably fire once
+// `perform()` returns — the extension process freezes almost immediately and
+// only resumes (running any overdue timers instantly) the next time the
+// system wakes it for an unrelated reason, such as the next tap. Callers
+// that need to pace a sound relative to a move's animation must `await
+// Task.sleep(...)` themselves from inside a still-running `perform()` (which
+// the OS guarantees stays alive) and then call these functions immediately
+// — never schedule a deferred call that outlives `perform()`.
 
 enum WidgetSoundPlayer {
 
     private static var loadedSounds: [String: SystemSoundID] = [:]
-    private static let queue = DispatchQueue(label: "widget.sound.player")
 
     /// Plays the sound bundled with the widget under the given base name.
     /// Silently no-ops if the sound isn't available — missing audio should
-    /// never break the interactive move flow. `delay` defers the start so a
-    /// follow-up opponent-move sound doesn't stomp on the user's move sound.
-    static func play(_ name: String, delay: TimeInterval = 0) {
-        let start: () -> Void = {
-            guard let soundID = soundID(for: name) else {
-                soundLog.error("play(\(name, privacy: .public)): resource not found in bundle")
-                return
-            }
-            AudioServicesPlaySystemSound(soundID)
+    /// never break the interactive move flow.
+    static func play(_ name: String) {
+        guard let soundID = soundID(for: name) else {
+            soundLog.error("play(\(name, privacy: .public)): resource not found in bundle")
+            return
         }
-
-        if delay > 0 {
-            queue.asyncAfter(deadline: .now() + delay, execute: start)
-        } else {
-            queue.async(execute: start)
-        }
+        AudioServicesPlaySystemSound(soundID)
     }
 
     // MARK: Convenience wrappers matching the main-app SoundManager
 
-    static func playMove(isCapture: Bool = false, isCastle: Bool = false, delay: TimeInterval = 0) {
+    static func playMove(isCapture: Bool = false, isCastle: Bool = false) {
         if isCastle {
-            play("castle", delay: delay)
+            play("castle")
         } else if isCapture {
-            play("capture", delay: delay)
+            play("capture")
         } else {
-            play("move", delay: delay)
+            play("move")
         }
     }
 
-    static func playSuccess(delay: TimeInterval = 0) {
-        play("success", delay: delay)
+    static func playSuccess() {
+        play("success")
     }
 
     static func playFailure() {
