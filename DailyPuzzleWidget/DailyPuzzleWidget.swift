@@ -31,11 +31,15 @@ struct Provider: TimelineProvider {
             matchingPolicy: .nextTime
         ) ?? Date().addingTimeInterval(60 * 60)
 
-        // When the last intent applied both a user move and an opponent
-        // response, emit an extra "user-move-only" entry first so SwiftUI
-        // can animate that move on its own — otherwise a captured piece
-        // gets dropped from the ID map before the widget re-renders and
-        // its animation disappears with it.
+        // WidgetKit only ever re-renders a widget once per `perform()` call
+        // (a second `reloadTimelines` call made while `perform()` is still
+        // running does NOT produce a separate, earlier-visible render — by
+        // the time the system gets around to fetching the timeline, it just
+        // sees whatever the latest state is). So two *sequential* animations
+        // out of one tap can only come from a single `getTimeline` call that
+        // hands WidgetKit two dated entries up front, letting its own
+        // renderer pace the transition between them independently of this
+        // extension's process.
         if let intermediate = intermediateEntry(from: finalEntry) {
             let sequencedFinal = DailyPuzzleEntry(
                 date: intermediate.date.addingTimeInterval(0.32),

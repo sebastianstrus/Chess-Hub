@@ -46,16 +46,6 @@ enum SharedStorage {
         return Calendar.current.isDate(solved, inSameDayAs: Date())
     }
 
-    /// Raw timestamp of the most recent daily-puzzle solve, regardless of
-    /// which day it happened on. Used by the widget's timeline provider to
-    /// detect a *freshly* solved puzzle (as opposed to one solved earlier
-    /// and merely being redisplayed), which needs a short-lived follow-up
-    /// timeline entry so the extension process wakes up again in time for
-    /// the delayed success sound to fire (see `Provider.getTimeline`).
-    static func readDailySolvedDate() -> Date? {
-        defaults.object(forKey: dailyPuzzleSolvedDateKey) as? Date
-    }
-
     static func writeDailySolvedDate(_ date: Date?) {
         if let date {
             defaults.set(date, forKey: dailyPuzzleSolvedDateKey)
@@ -154,10 +144,11 @@ struct WidgetPuzzleProgress: Codable, Equatable {
     var opponentMoveTo: String? = nil
     /// Snapshot of the board **after the user's move but before the opponent
     /// response** was applied. When present, the timeline provider emits an
-    /// extra entry rendering this state so the user's move can animate as
-    /// its own render step — otherwise a captured piece would disappear
-    /// with no animation because its ID is dropped by the opponent's
-    /// capture in the same intent.
+    /// extra entry rendering this state so the user's move animates as its
+    /// own step before the opponent's — WidgetKit only ever re-renders once
+    /// per `perform()` call, so this dated-entry mechanism (not a second
+    /// `reloadTimelines` call) is the only way to get two sequential
+    /// animations out of a single tap.
     var intermediateFEN: String? = nil
     var intermediatePieceIDBySquare: [String: Int]? = nil
     var intermediateLastMoveFrom: String? = nil
