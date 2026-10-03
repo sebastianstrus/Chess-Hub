@@ -96,38 +96,56 @@ enum WidgetPuzzleEngine {
     /// how to pace the rest of `perform()`.
     struct MoveOutcome {
         var pendingMoveSound: (isCapture: Bool, isCastle: Bool)? = nil
-        var hasFollowup = false
         var justSolved = false
     }
 
-    /// Plays a `MoveOutcome`'s sounds in order, awaiting short delays
-    /// in-between from inside the still-running `perform()` call. This has
-    /// to happen here rather than via a deferred timer because the widget
-    /// extension process can be suspended moments after `perform()`
-    /// returns — any `DispatchQueue.asyncAfter` scheduled for "later" risks
-    /// never firing until something else happens to wake the process (the
-    /// next tap), which is why the success chime previously either went
-    /// missing or played late. Awaiting here guarantees delivery at the
-    /// cost of extending `perform()`'s return by the same amount.
+    /// Fires a `MoveOutcome`'s move sound and, if nothing solved yet, applies
+    /// the opponent's queued response and fires its sound too — then plays
+    /// the success chime if either move just solved the puzzle.
+    ///
+    /// Move sounds play synchronously from inside this still-running
+    /// `perform()` call — deliberately not deferred to a timer. A Home
+    /// Screen widget's move animation can't start until `perform()` returns
+    /// and WidgetKit renders the new timeline entry, so a sound can never
+    /// truly play *after* that animation without being scheduled for after
+    /// `perform()` returns — and a timer scheduled for "later" only fires if
+    /// the widget extension process is still running when its deadline
+    /// arrives. In practice the process gets suspended almost immediately
+    /// after `perform()` returns, so a deferred move sound doesn't just land
+    /// a bit late: it sits frozen until some *unrelated* future tap happens
+    /// to wake the process, firing the overdue sound at the wrong moment
+    /// entirely — confirmed by on-device testing.
+    ///
+    /// A pause *before* firing a sound can't narrow the sound-vs-animation
+    /// gap: both the sound and the subsequent animation (which only starts
+    /// once `perform()` returns) are anchored to the same event, so delaying
+    /// before firing-and-returning shifts them together, preserving the same
+    /// relative gap while adding pure latency. The gap itself comes from
+    /// WidgetKit's own reload/render pipeline *after* `perform()` returns —
+    /// time this code has no visibility into while staying reliable (see the
+    /// note above `sequence`). The only delay worth keeping is the one
+    /// *between* the two move sounds, which exists purely so
+    /// `AudioServicesPlaySystemSound` doesn't cut the first one off.
+    private static let interSoundGap: UInt64 = 220_000_000
+
     static func sequence(_ outcome: MoveOutcome) async {
         if let sound = outcome.pendingMoveSound {
             WidgetSoundPlayer.playMove(isCapture: sound.isCapture, isCastle: sound.isCastle)
         }
 
-        if outcome.hasFollowup {
-            // Mirrors the provider's 0.32s intermediate→final entry gap,
-            // plus a little room for the first sound to finish before the
-            // next one starts.
-            try? await Task.sleep(nanoseconds: 450_000_000)
-            let followup = applyOpponentResponseIfNeeded()
-            if let sound = followup.pendingMoveSound {
-                WidgetSoundPlayer.playMove(isCapture: sound.isCapture, isCastle: sound.isCastle)
-            }
-            if followup.justSolved {
-                try? await Task.sleep(nanoseconds: 350_000_000)
-                WidgetSoundPlayer.playSuccess()
-            }
-        } else if outcome.justSolved {
+        if outcome.justSolved {
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            WidgetSoundPlayer.playSuccess()
+            return
+        }
+
+        try? await Task.sleep(nanoseconds: interSoundGap)
+
+        let followup = applyOpponentResponseIfNeeded()
+        if let sound = followup.pendingMoveSound {
+            WidgetSoundPlayer.playMove(isCapture: sound.isCapture, isCastle: sound.isCastle)
+        }
+        if followup.justSolved {
             try? await Task.sleep(nanoseconds: 350_000_000)
             WidgetSoundPlayer.playSuccess()
         }
@@ -286,7 +304,6 @@ enum WidgetPuzzleEngine {
             progress.selectedSquare = nil
             progress.solutionIndex += 1
 
-            let hasFollowup = progress.solutionIndex < playerMoves.count
             var justSolved = false
 
             if progress.solutionIndex >= playerMoves.count {
@@ -299,7 +316,6 @@ enum WidgetPuzzleEngine {
             SharedStorage.writeWidgetPuzzleProgress(progress)
             return MoveOutcome(
                 pendingMoveSound: (isCapture: isCapture, isCastle: isCastle),
-                hasFollowup: hasFollowup,
                 justSolved: justSolved
             )
         }
@@ -398,7 +414,6 @@ enum WidgetPuzzleEngine {
             && snapshot.themes?.contains("mate") == true
             && moveDeliversCheckmate(from: from, to: to, promotion: chosen.first, in: progress.currentFEN)
 
-        var hasFollowup = false
         var justSolved = false
         var pendingMoveSound: (isCapture: Bool, isCastle: Bool)?
         if matchesExpected || isAlternateMate {
@@ -414,8 +429,6 @@ enum WidgetPuzzleEngine {
             progress.selectedSquare = nil
             progress.solutionIndex += 1
 
-            hasFollowup = progress.solutionIndex < playerMoves.count
-
             if progress.solutionIndex >= playerMoves.count {
                 progress.solved = true
                 justSolved = true
@@ -428,7 +441,7 @@ enum WidgetPuzzleEngine {
         }
 
         SharedStorage.writeWidgetPuzzleProgress(progress)
-        return MoveOutcome(pendingMoveSound: pendingMoveSound, hasFollowup: hasFollowup, justSolved: justSolved)
+        return MoveOutcome(pendingMoveSound: pendingMoveSound, justSolved: justSolved)
     }
 
     /// Dismisses the promotion picker without making a move.

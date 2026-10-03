@@ -22,8 +22,10 @@ private let soundLog = Logger(subsystem: "com.sebastianstrus.chesspuzzles.widget
 // timers scheduled from inside an App Intent do NOT reliably fire once
 // `perform()` returns — the extension process freezes almost immediately and
 // only resumes (running any overdue timers instantly) the next time the
-// system wakes it for an unrelated reason, such as the next tap. Callers
-// that need to pace a sound relative to a move's animation must `await
+// system wakes it for an unrelated reason, such as the next tap — confirmed
+// by on-device testing, where a deferred move sound ended up firing on a
+// completely unrelated later tap instead of near its own move. Callers that
+// need to pace a sound (e.g. trailing it after another sound) must `await
 // Task.sleep(...)` themselves from inside a still-running `perform()` (which
 // the OS guarantees stays alive) and then call these functions immediately
 // — never schedule a deferred call that outlives `perform()`.
