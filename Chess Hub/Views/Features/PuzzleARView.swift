@@ -1106,11 +1106,6 @@ private final class ARChessBoardScene {
     // scene starts in the correct representation.
     private var is2DMode: Bool = false
 
-    // Tracks whether the virtual AR lights are on. 2D pieces use unlit
-    // materials that ignore scene lighting, so this state is baked into
-    // their tint so they feel as dim as 3D pieces when the lights are off.
-    private var lightingEnabled: Bool = false
-
     // Active piece set for 2D rendering. Updates trigger a material refresh
     // so pieces reflect the new set without needing to leave AR.
     private var pieceSet: DS.PieceSet
@@ -1263,9 +1258,6 @@ private final class ARChessBoardScene {
     // When disabled, only ARKit's automatic environment lighting is used,
     // which matches the real-world illumination more faithfully.
     func setLightingEnabled(_ enabled: Bool) {
-        lightingEnabled = enabled
-        defer { refresh2DPieceMaterialsForLighting() }
-
         if enabled {
             guard keyLight == nil else { return }
 
@@ -1434,7 +1426,7 @@ private final class ARChessBoardScene {
     private func makePieceContainer(kind: Piece.Kind, color: Piece.Color) -> Entity {
         let rawEntity: Entity
         if is2DMode {
-            rawEntity = Chess2DPieceEntityFactory.loadPiece(kind: kind, color: color, pieceSet: pieceSet, lightingEnabled: lightingEnabled)
+            rawEntity = Chess2DPieceEntityFactory.loadPiece(kind: kind, color: color, pieceSet: pieceSet)
             rawEntity.orientation = Self.pieceOrientation2D(playerIsWhite: puzzle.playerIsWhite)
             // Lift the flat plane clearly above the legal-move indicator
             // Y (boardHeight + 0.0015). A sub-millimeter gap z-fights with
@@ -1453,10 +1445,10 @@ private final class ARChessBoardScene {
 
     private static let piece2DLift: Float = 0.002
 
-    /// Reapplies the unlit material of every 2D piece so their tint
-    /// matches the current AR lighting state. No-op in 3D mode, where
-    /// USDZ materials respond to scene lights on their own.
-    private func refresh2DPieceMaterialsForLighting() {
+    /// Reapplies the material of every 2D piece, e.g. after the active
+    /// piece set changes. No-op in 3D mode, where USDZ materials are
+    /// untouched by this.
+    private func refresh2DPieceMaterials() {
         guard is2DMode else { return }
         for (square, container) in pieces {
             guard let info = pieceInfo[square],
@@ -1466,8 +1458,7 @@ private final class ARChessBoardScene {
                 Chess2DPieceEntityFactory.makeMaterial(
                     kind: info.kind,
                     color: info.color,
-                    pieceSet: pieceSet,
-                    lightingEnabled: lightingEnabled
+                    pieceSet: pieceSet
                 )
             ]
             modelEntity.model = modelComponent
@@ -1479,7 +1470,7 @@ private final class ARChessBoardScene {
     func setPieceSet(_ newSet: DS.PieceSet) {
         guard newSet != pieceSet else { return }
         pieceSet = newSet
-        refresh2DPieceMaterialsForLighting()
+        refresh2DPieceMaterials()
     }
 
     // MARK: - Public interface
@@ -2877,31 +2868,33 @@ enum Chess2DPieceEntityFactory {
     private static let rasterSize: CGFloat = 512
 
     @MainActor
-    static func loadPiece(kind: Piece.Kind, color: Piece.Color, pieceSet: DS.PieceSet, lightingEnabled: Bool) -> Entity {
+    static func loadPiece(kind: Piece.Kind, color: Piece.Color, pieceSet: DS.PieceSet) -> Entity {
         let mesh = cachedMesh()
-        let material = makeMaterial(kind: kind, color: color, pieceSet: pieceSet, lightingEnabled: lightingEnabled)
+        let material = makeMaterial(kind: kind, color: color, pieceSet: pieceSet)
         return ModelEntity(mesh: mesh, materials: [material])
     }
 
-    /// Unlit pieces don't respond to scene lights, so we bake the AR
-    /// lighting state into the tint: full white when the virtual lights
-    /// are on, a darker gray when they're off, so 2D pieces feel as dim
-    /// as the surrounding 3D scene instead of looking self-illuminated.
+    /// A lit, physically based material — the same kind the board squares
+    /// and 3D pieces use — so the flat chip responds to the scene's real
+    /// and virtual lights on its own instead of needing its brightness
+    /// baked in manually. This is what makes it darken correctly when the
+    /// AR lights are switched off.
     @MainActor
-    static func makeMaterial(kind: Piece.Kind, color: Piece.Color, pieceSet: DS.PieceSet, lightingEnabled: Bool) -> UnlitMaterial {
-        var material = UnlitMaterial()
-        let tint: UIColor = lightingEnabled ? .white : UIColor(white: 0.5, alpha: 1.0)
+    static func makeMaterial(kind: Piece.Kind, color: Piece.Color, pieceSet: DS.PieceSet) -> PhysicallyBasedMaterial {
+        var material = PhysicallyBasedMaterial()
+        material.roughness = .init(floatLiteral: 0.6)
+        material.metallic = .init(floatLiteral: 0.0)
         if let texture = cachedTexture(kind: kind, color: color, pieceSet: pieceSet) {
             // Pieces are baked on top of an opaque chip backdrop so we
             // don't rely on RealityKit's opacity texture sampling (which
             // reads the red channel — that would make dark pieces
             // invisible). Alpha only trims the plane to a circular chip.
-            material.color = .init(tint: tint, texture: MaterialParameters.Texture(texture))
+            material.baseColor = .init(texture: MaterialParameters.Texture(texture))
             material.opacityThreshold = 0.5
         } else {
             // Fallback: uniformly tinted plane if the image asset is missing.
-            let fallback: UIColor = color == .white ? tint : .black
-            material.color = .init(tint: fallback)
+            let fallback: UIColor = color == .white ? .white : .black
+            material.baseColor = .init(tint: fallback)
         }
         return material
     }
