@@ -137,14 +137,13 @@ enum WidgetPuzzleEngine {
             return
         }
 
-        // `AudioServicesPlaySystemSound` can't reliably play two sounds back
-        // to back with no gap — firing the opponent's sound immediately
-        // after the user's cuts the first one off instead of layering it.
-        //try? await Task.sleep(nanoseconds: 000_500_000)
-
         let followup = applyOpponentResponseIfNeeded()
         if let sound = followup.pendingMoveSound {
-            WidgetSoundPlayer.playMove(isCapture: sound.isCapture, isCastle: sound.isCastle)
+            // `delayed: true` plays a variant with silence baked into the
+            // start of the file instead of an `await Task.sleep` gap here —
+            // separates it from the user's own move sound without adding
+            // any latency to `perform()`'s return.
+            WidgetSoundPlayer.playMove(isCapture: sound.isCapture, isCastle: sound.isCastle, delayed: true)
         }
         if followup.justSolved {
             try? await Task.sleep(nanoseconds: 350_000_000)

@@ -47,13 +47,23 @@ enum WidgetSoundPlayer {
 
     // MARK: Convenience wrappers matching the main-app SoundManager
 
-    static func playMove(isCapture: Bool = false, isCastle: Bool = false) {
+    /// `delayed` plays a variant with ~0.25s of silence baked into the start
+    /// of the file (`delayed_move`/`delayed_capture`/`delayed_castle`) —
+    /// used for the opponent's move so it doesn't overlap the user's own
+    /// move sound. `AudioServicesPlaySystemSound` can't reliably play two
+    /// sounds back to back with no gap (firing the second immediately after
+    /// the first cuts the first one off instead of layering them), but a
+    /// `Task.sleep` before triggering it would add that same latency to
+    /// `perform()`'s return. Baking the gap into the audio file itself gets
+    /// the separation without delaying anything in code.
+    static func playMove(isCapture: Bool = false, isCastle: Bool = false, delayed: Bool = false) {
+        let prefix = delayed ? "delayed_" : ""
         if isCastle {
-            play("castle")
+            play("\(prefix)castle")
         } else if isCapture {
-            play("capture")
+            play("\(prefix)capture")
         } else {
-            play("move")
+            play("\(prefix)move")
         }
     }
 
