@@ -9,6 +9,10 @@ import Combine
 struct PuzzleARView: View {
     let initialPuzzle: Puzzle
     let theme: PuzzleTheme?
+    /// Notifies the presenter whenever this view advances to a new puzzle
+    /// (auto-advance or manual "next"), so a parent view showing the same
+    /// puzzle elsewhere (e.g. PuzzleSolverView) can stay in sync.
+    var onPuzzleChanged: ((Puzzle) -> Void)?
 
     @EnvironmentObject private var appState: AppState
     @Environment(PuzzleStore.self) private var store
@@ -30,9 +34,10 @@ struct PuzzleARView: View {
     @AppStorage("puzzleARLightingEnabled") private var lightingEnabled = false
     @AppStorage("puzzleAR2DMode") private var mode2DEnabled = false
 
-    init(puzzle: Puzzle, theme: PuzzleTheme? = nil) {
+    init(puzzle: Puzzle, theme: PuzzleTheme? = nil, onPuzzleChanged: ((Puzzle) -> Void)? = nil) {
         self.initialPuzzle = puzzle
         self.theme = theme
+        self.onPuzzleChanged = onPuzzleChanged
         self._currentPuzzle = State(initialValue: puzzle)
     }
 
@@ -402,6 +407,7 @@ struct PuzzleARView: View {
         hasRecordedSolve = false
         pendingNextPuzzle = nil
         controller.loadPuzzle(next)
+        onPuzzleChanged?(next)
     }
 
     // Returns the next puzzle to advance to. Uses the theme's ordered list

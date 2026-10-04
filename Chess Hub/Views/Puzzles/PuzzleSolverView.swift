@@ -115,7 +115,9 @@ struct PuzzleSolverView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 HStack(spacing: DS.Spacing.md) {
                     NavigationLink {
-                        PuzzleARView(puzzle: puzzle, theme: theme)
+                        PuzzleARView(puzzle: puzzle, theme: theme) { newPuzzle in
+                            loadNextPuzzle(newPuzzle)
+                        }
                     } label: {
                         Image(systemName: "arkit")
                             .foregroundColor(DS.Colors.textSecondary)
