@@ -63,6 +63,13 @@ struct Provider: TimelineProvider {
         if let snap = snapshot, let existing = progress, existing.puzzleId != snap.id {
             progress = nil
         }
+        // No progress yet — either the very first render or just after a
+        // "solve again" reset. Seed it so the opponent's leading move gets
+        // the same animated entrance `intermediateEntry(from:)` gives the
+        // opponent's mid-puzzle response below.
+        if progress == nil, let snap = snapshot, snap.moves != nil {
+            progress = WidgetPuzzleEngine.loadOrInitProgress()?.0
+        }
         return DailyPuzzleEntry(date: Date(), snapshot: snapshot, isSolved: solved, theme: currentTheme(), pieceSet: currentPieceSet(), progress: progress)
     }
 

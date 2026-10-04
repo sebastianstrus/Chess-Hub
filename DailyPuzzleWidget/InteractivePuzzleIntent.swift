@@ -153,6 +153,13 @@ enum WidgetPuzzleEngine {
 
     /// Load current progress, or seed a fresh one from the daily snapshot
     /// by applying the opponent's setup move so the player is on move.
+    ///
+    /// The freshly-seeded progress carries `intermediate*` fields describing
+    /// the pre-setup-move position, so the timeline provider's existing
+    /// two-entry animation sequence (see `DailyPuzzleWidget.intermediateEntry`)
+    /// plays that leading move the same way `LiveChessBoardView.setupPuzzle()`
+    /// animates it in the main app — including every time the board is reset,
+    /// since a reset wipes progress back to nil and re-seeds it here.
     static func loadOrInitProgress() -> (WidgetPuzzleProgress, DailyPuzzleSnapshot)? {
         guard let snapshot = SharedStorage.readDailyPuzzle(),
               let moves = snapshot.moves,
@@ -166,9 +173,13 @@ enum WidgetPuzzleEngine {
         // Seed fresh state: apply opponent's first (setup) move so it's the
         // player's turn from the very first frame the widget shows.
         let setup = moves[0]
+        let (preIDs, preNext) = seedPieceIDs(from: snapshot.fen)
         let fenAfterSetup = apply(uci: setup, to: snapshot.fen)
-        let (ids, next) = seedPieceIDs(from: fenAfterSetup)
-        let progress = WidgetPuzzleProgress(
+        var ids = preIDs
+        var next = preNext
+        updatePieceIDs(&ids, nextID: &next, from: snapshot.fen, to: fenAfterSetup)
+
+        var progress = WidgetPuzzleProgress(
             puzzleId: snapshot.id,
             currentFEN: fenAfterSetup,
             solutionIndex: 0,
@@ -179,6 +190,12 @@ enum WidgetPuzzleEngine {
             pieceIDBySquare: ids,
             nextPieceID: next
         )
+        progress.intermediateFEN = snapshot.fen
+        progress.intermediatePieceIDBySquare = preIDs
+        progress.intermediateLastMoveFrom = nil
+        progress.intermediateLastMoveTo = nil
+        progress.intermediateExpiresAt = Date().addingTimeInterval(0.6)
+
         SharedStorage.writeWidgetPuzzleProgress(progress)
         return (progress, snapshot)
     }
@@ -456,12 +473,36 @@ enum WidgetPuzzleEngine {
     /// Resets today's daily puzzle back to its starting position, clearing
     /// the "solved today" flag so it can be solved again. Records a reset
     /// timestamp so the main app (and every other widget size) can revert
-    /// their own solved state to match. `loadOrInitProgress()` re-seeds a
-    /// fresh board on the next read since the saved progress is wiped.
+    /// their own solved state to match.
     static func resetDailyPuzzle() {
         SharedStorage.writeWidgetPuzzleProgress(nil)
         SharedStorage.writeDailySolvedDate(nil)
         SharedStorage.writeDailyPuzzleResetAt(Date())
+
+        // Re-seed progress right away (rather than waiting for the next
+        // `getTimeline` call) so the leading move's sound can be played here,
+        // synchronously, while this intent's `perform()` is still running —
+        // matching every other move sound in this file. A sound triggered
+        // later from inside the timeline provider wouldn't be reliable: it
+        // isn't guaranteed to run while the extension process is still alive
+        // (see `WidgetSoundPlayer`'s note on deferred audio).
+        //
+        // `delayed: true` plays the variant with silence baked into the
+        // start of the file: the move doesn't actually animate until the
+        // timeline's intermediate entry renders moments after this intent
+        // returns, and (per `WidgetSoundPlayer`) a code-side delay can't
+        // reliably survive past `perform()` returning, so the gap has to be
+        // baked into the audio file itself, same as the opponent-response
+        // sound.
+        if let (_, snapshot) = loadOrInitProgress(), let moves = snapshot.moves, !moves.isEmpty {
+            let setup = moves[0]
+            let fromSq = String(setup.prefix(2))
+            let toSq = String(setup.dropFirst(2).prefix(2))
+            let isCapture = parsePlacement(snapshot.fen)[toSq] != nil
+            let isCastle = isCastleMove(from: fromSq, to: toSq, in: snapshot.fen)
+            WidgetSoundPlayer.playMove(isCapture: isCapture, isCastle: isCastle, delayed: true)
+        }
+
         WidgetCenter.shared.reloadAllTimelines()
     }
 
