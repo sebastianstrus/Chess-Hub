@@ -22,7 +22,6 @@ struct PuzzleARView: View {
     @State private var solveState: SolveState = .playing
     @State private var controller = ARPuzzleController()
     @State private var hasRecordedSolve = false
-    @State private var tabBarHidden = false
     @State private var pendingNextPuzzle: Puzzle?
     @State private var dismissedInstructionKeys: Set<String> = []
     /// Whether the hint (source-square highlight) is currently shown for
@@ -115,14 +114,7 @@ struct PuzzleARView: View {
         .safeAreaInset(edge: .top) {
             customTopBar
         }
-        .toolbar(tabBarHidden ? .hidden : .visible, for: .tabBar)
-        .animation(.easeInOut(duration: 0.3), value: tabBarHidden)
-        .onAppear {
-            tabBarHidden = true
-        }
-        .onDisappear {
-            tabBarHidden = false
-        }
+        .toolbar(.hidden, for: .tabBar)
     }
 
     // MARK: - Custom Top Bar

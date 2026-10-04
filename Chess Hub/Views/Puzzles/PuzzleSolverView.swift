@@ -16,7 +16,6 @@ struct PuzzleSolverView: View {
     @State private var moveHistory: [MoveResult] = []
     @State private var boardID = UUID()   // force board reset on retry
     @State private var appeared = false
-    @State private var tabBarHidden = false
     /// Whether the hint (source-square highlight) is currently shown for
     /// the current expected move. Resets whenever the puzzle advances.
     @State private var showHint: Bool = false
@@ -92,14 +91,7 @@ struct PuzzleSolverView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .toolbar(tabBarHidden ? .hidden : .visible, for: .tabBar)
-        .animation(.easeInOut(duration: 0.3), value: tabBarHidden)
-        .onAppear {
-            tabBarHidden = true
-        }
-        .onDisappear {
-            tabBarHidden = false
-        }
+        .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button {
