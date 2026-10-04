@@ -38,7 +38,7 @@ struct Provider: TimelineProvider {
         // its animation disappears with it.
         if let intermediate = intermediateEntry(from: finalEntry) {
             let sequencedFinal = DailyPuzzleEntry(
-                date: intermediate.date.addingTimeInterval(0.32),
+                date: intermediate.date.addingTimeInterval(0.28),
                 snapshot: finalEntry.snapshot,
                 isSolved: finalEntry.isSolved,
                 theme: finalEntry.theme,
