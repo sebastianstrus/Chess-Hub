@@ -124,15 +124,19 @@ enum WidgetPuzzleEngine {
     /// Reliable sound delivery and sound-after-animation timing are
     /// mutually exclusive in this architecture — playing immediately is the
     /// best available trade-off. The success chime still uses `await
-    /// Task.sleep`, which is fine since it only needs to trail the move
-    /// sound by a short buffer, not sync to an animation.
+    /// Task.sleep`, which trails the move sound by a short buffer — but
+    /// unlike the move sound, this sleep runs *before* `perform()` returns,
+    /// so it also pushes back the start of the move's on-screen animation
+    /// (the widget only re-renders once `perform()` returns). Kept short so
+    /// the chime doesn't cut off the move sound without noticeably delaying
+    /// the animation.
     static func sequence(_ outcome: MoveOutcome) async {
         if let sound = outcome.pendingMoveSound {
             WidgetSoundPlayer.playMove(isCapture: sound.isCapture, isCastle: sound.isCastle)
         }
 
         if outcome.justSolved {
-            try? await Task.sleep(nanoseconds: 350_000_000)
+            try? await Task.sleep(nanoseconds: 120_000_000)
             WidgetSoundPlayer.playSuccess()
             return
         }
@@ -146,7 +150,7 @@ enum WidgetPuzzleEngine {
             WidgetSoundPlayer.playMove(isCapture: sound.isCapture, isCastle: sound.isCastle, delayed: true)
         }
         if followup.justSolved {
-            try? await Task.sleep(nanoseconds: 350_000_000)
+            try? await Task.sleep(nanoseconds: 120_000_000)
             WidgetSoundPlayer.playSuccess()
         }
     }
