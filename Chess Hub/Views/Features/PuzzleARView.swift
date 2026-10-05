@@ -1922,12 +1922,17 @@ private final class ARChessBoardScene {
             onMoveResult(true)
 
             if solutionIndex >= puzzle.playerMoves.count {
-                // Puzzle complete
+                // Puzzle complete. Defer the solved-state transition until the
+                // winning piece's slide animation (duration above) has
+                // finished — firing it immediately made the SwiftUI result
+                // banner's spring transition compete with RealityKit's
+                // per-frame animation update on the main thread, which made
+                // the final move's slide read as laggy.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                     SoundManager.shared.playSuccess()
+                    self.solveState = .solved
+                    self.onSolveStateChanged(.solved)
                 }
-                solveState = .solved
-                onSolveStateChanged(.solved)
             } else {
                 Task { @MainActor in
                     try? await Task.sleep(nanoseconds: 550_000_000)
