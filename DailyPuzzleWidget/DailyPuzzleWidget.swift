@@ -201,10 +201,13 @@ struct DailyPuzzleWidgetEntryView: View {
             case .systemExtraLarge:
                 // iPad's largest Home Screen widget size — available since
                 // iOS 14, so unlike `.systemExtraLargePortrait` below it
-                // doesn't need an availability check. Reuses the same
-                // interactive layout iPhone gets in iOS 27's extra-large
-                // portrait size.
-                extraLargeLayout
+                // doesn't need an availability check. Apple fixes this
+                // family to a landscape shape on iPad's Home Screen (there's
+                // no portrait variant there — only iPhone, Mac, and
+                // visionOS offer `.systemExtraLargePortrait`), so it gets
+                // its own side-by-side layout rather than reusing the
+                // portrait `extraLargeLayout` stack.
+                extraLargeLandscapeLayout
             default:
                 // `.systemExtraLargePortrait` only gained iPhone Home Screen
                 // support in iOS 27, so it can't be a `case` in this switch
@@ -399,13 +402,14 @@ struct DailyPuzzleWidgetEntryView: View {
         .accessibilityLabel(String(localized: "Solve again"))
     }
 
-    // MARK: Extra Large (interactive)
+    // MARK: Extra Large Portrait (interactive)
     //
     // Combines the medium widget's info panel (top) with the large widget's
     // full-bleed interactive board (bottom) — this size is tall enough to
-    // fit both without cramming either. Used for iPad's `.systemExtraLarge`
-    // (available since iOS 14) and, starting in iOS 27, iPhone's
-    // `.systemExtraLargePortrait` Home Screen size.
+    // fit both without cramming either. Used for iPhone's
+    // `.systemExtraLargePortrait` Home Screen size (iOS 27+). iPad's
+    // `.systemExtraLarge` is a fixed landscape shape instead — see
+    // `extraLargeLandscapeLayout` below.
     private var extraLargeLayout: some View {
         Group {
             if let snapshot = entry.snapshot, snapshot.moves != nil {
@@ -472,6 +476,133 @@ struct DailyPuzzleWidgetEntryView: View {
                 emptyState
                     .padding(contentMargins)
                     .widgetURL(SharedStorage.dailyPuzzleDeepLink)
+            }
+        }
+    }
+
+    // MARK: Extra Large Landscape (interactive, iPad Home Screen)
+    //
+    // iPad fixes `.systemExtraLarge` to a wide, short frame — stacking the
+    // board above an info panel (like `extraLargeLayout`) would letterbox
+    // the square board with empty gutters on either side. Instead the
+    // board sits on the left sized to the available height, with the
+    // header, themes, and app link filling the remaining width on the
+    // right.
+    private var extraLargeLandscapeLayout: some View {
+        Group {
+            if let snapshot = entry.snapshot, snapshot.moves != nil {
+                HStack(alignment: .top, spacing: 16) {
+                    InteractiveWidgetChessBoard(
+                        snapshot: snapshot,
+                        progress: entry.progress,
+                        theme: entry.theme,
+                        pieceSet: entry.pieceSet,
+                        isSolved: entry.isSolved
+                    )
+                    .aspectRatio(1, contentMode: .fit)
+                    // Constant padding keeps the board frame identical
+                    // between solved/unsolved so pieces don't reposition
+                    // on the final move (see `largeLayout`'s equivalent).
+                    .padding(3)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 4)
+                            .strokeBorder(
+                                LinearGradient(
+                                    colors: [Color.green, Color.green.opacity(0.55)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 2
+                            )
+                            .opacity(entry.isSolved ? 1 : 0)
+                    }
+                    .overlay {
+                        // Once solved, a full-area `Link` opens the daily
+                        // puzzle deep link — see `largeLayout` for why this
+                        // stays out of the view hierarchy until solved.
+                        if entry.isSolved {
+                            Link(destination: SharedStorage.dailyPuzzleDeepLink) {
+                                Rectangle()
+                                    .fill(Color.clear)
+                                    .contentShape(Rectangle())
+                            }
+                        }
+                    }
+                    .frame(maxHeight: .infinity)
+                    .padding(.leading, 12)
+                    .padding(.vertical, 12)
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        extraLargeLandscapeHeader(for: snapshot)
+
+                        if let themes = snapshot.themes, !themes.isEmpty {
+                            themesRow(themes)
+                        }
+
+                        Spacer(minLength: 0)
+
+                        solveInAppLink
+                    }
+                    .padding(.trailing, 12)
+                    .padding(.vertical, 20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                emptyState
+                    .padding(contentMargins)
+                    .widgetURL(SharedStorage.dailyPuzzleDeepLink)
+            }
+        }
+    }
+
+    // Stacked vertically (rather than `extraLargeHeader`'s two-column
+    // layout) since the landscape layout gives this header a narrow
+    // column alongside the board, not the full widget width.
+    private func extraLargeLandscapeHeader(for snapshot: DailyPuzzleSnapshot) -> some View {
+        let playerMovesCount = (snapshot.moves?.count ?? 0) / 2
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text(String(localized: "DAILY PUZZLE"))
+                    .font(.system(size: 13, weight: .bold))
+                    .tracking(1.4)
+                    .foregroundStyle(Color.widgetGold)
+                if entry.isSolved {
+                    solvedDot
+                }
+                Spacer()
+                resetButton(iconSize: 18, dimension: 34)
+            }
+            Text(String(localized: "Puzzle #\(snapshot.id)"))
+                .font(.system(size: 20, weight: .semibold))
+                .lineLimit(1)
+                .foregroundStyle(.white)
+            HStack(spacing: 5) {
+                Image(systemName: "star.fill")
+                    .font(.system(size: 13))
+                Text("\(snapshot.rating)")
+                    .font(.system(size: 16, weight: .semibold))
+            }
+            .foregroundStyle(Color.widgetGold)
+            Text(snapshot.playerIsWhite
+                 ? String(localized: "White to move")
+                 : String(localized: "Black to move"))
+                .font(.system(size: 16))
+                .lineLimit(1)
+                .foregroundStyle(.white.opacity(0.7))
+            if entry.isSolved {
+                Text(String(localized: "Puzzle solved!"))
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.7))
+            } else {
+                HStack(spacing: 4) {
+                    Image(systemName: "arrow.right.circle.fill")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Color.widgetGold)
+                    Text("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.7))
+                }
             }
         }
     }
