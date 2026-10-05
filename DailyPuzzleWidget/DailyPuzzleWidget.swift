@@ -198,6 +198,13 @@ struct DailyPuzzleWidgetEntryView: View {
                 // the app. Once solved, a full-area `Link` overlay on top of
                 // the board opens the daily puzzle deep link (see largeLayout).
                 largeLayout
+            case .systemExtraLarge:
+                // iPad's largest Home Screen widget size — available since
+                // iOS 14, so unlike `.systemExtraLargePortrait` below it
+                // doesn't need an availability check. Reuses the same
+                // interactive layout iPhone gets in iOS 27's extra-large
+                // portrait size.
+                extraLargeLayout
             default:
                 // `.systemExtraLargePortrait` only gained iPhone Home Screen
                 // support in iOS 27, so it can't be a `case` in this switch
@@ -392,14 +399,13 @@ struct DailyPuzzleWidgetEntryView: View {
         .accessibilityLabel(String(localized: "Solve again"))
     }
 
-    // MARK: Extra Large Portrait (interactive, iOS 27+)
+    // MARK: Extra Large (interactive)
     //
     // Combines the medium widget's info panel (top) with the large widget's
     // full-bleed interactive board (bottom) — this size is tall enough to
-    // fit both without cramming either. Available on the iPhone Home Screen
-    // starting in iOS 27; on iOS 26 this family isn't in `supportedFamilies`
-    // so the system never requests this layout there.
-    @available(iOS 27.0, *)
+    // fit both without cramming either. Used for iPad's `.systemExtraLarge`
+    // (available since iOS 14) and, starting in iOS 27, iPhone's
+    // `.systemExtraLargePortrait` Home Screen size.
     private var extraLargeLayout: some View {
         Group {
             if let snapshot = entry.snapshot, snapshot.moves != nil {
@@ -480,7 +486,6 @@ struct DailyPuzzleWidgetEntryView: View {
     // available width and truncates with a "+N" capsule once more themes
     // would overflow.
 
-    @available(iOS 27.0, *)
     private func themesRow(_ themes: [String]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(String(localized: "Themes"))
@@ -507,7 +512,6 @@ struct DailyPuzzleWidgetEntryView: View {
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.widgetBorder, lineWidth: 1))
     }
 
-    @available(iOS 27.0, *)
     private func themeCapsule(_ label: String) -> some View {
         Text(label)
             .font(.system(size: 11, weight: .medium))
@@ -523,7 +527,6 @@ struct DailyPuzzleWidgetEntryView: View {
     /// Picks the prefix of `themes` whose capsules fit within `width` on a
     /// single row, reserving room for a trailing "+N" capsule whenever
     /// themes are left over so that indicator itself never overflows.
-    @available(iOS 27.0, *)
     private static func themesFitting(_ themes: [String], in width: CGFloat) -> (shown: [String], remaining: Int) {
         let spacing: CGFloat = 6
         var shown: [String] = []
@@ -560,7 +563,6 @@ struct DailyPuzzleWidgetEntryView: View {
     // the extra-large widget even before the puzzle is solved, reusing the
     // same `dailyPuzzleDeepLink` the solved-state board overlay and the
     // small/medium `widgetURL` already open.
-    @available(iOS 27.0, *)
     private var solveInAppLink: some View {
         Link(destination: SharedStorage.dailyPuzzleDeepLink) {
             HStack(spacing: 6) {
@@ -577,7 +579,6 @@ struct DailyPuzzleWidgetEntryView: View {
         }
     }
 
-    @available(iOS 27.0, *)
     private func extraLargeHeader(for snapshot: DailyPuzzleSnapshot) -> some View {
         let playerMovesCount = (snapshot.moves?.count ?? 0) / 2
         return VStack(alignment: .leading, spacing: 8) {
@@ -1281,12 +1282,14 @@ struct DailyPuzzleWidget: Widget {
         .contentMarginsDisabled()
     }
 
-    /// `.systemExtraLargePortrait` only gained iPhone Home Screen support in
-    /// iOS 27 — declaring it in `supportedFamilies` on iOS 26 would offer a
-    /// size the system can't actually place there, so it's added
-    /// conditionally rather than unconditionally listed.
+    /// `.systemExtraLarge` (iPad's largest Home Screen size) has been
+    /// available since iOS 14, so it's listed unconditionally — iPhone
+    /// simply never offers it. `.systemExtraLargePortrait` only gained
+    /// iPhone Home Screen support in iOS 27 — declaring it on iOS 26 would
+    /// offer a size the system can't actually place there, so it's added
+    /// conditionally instead.
     private var supportedFamilies: [WidgetFamily] {
-        var families: [WidgetFamily] = [.systemSmall, .systemMedium, .systemLarge]
+        var families: [WidgetFamily] = [.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge]
         if #available(iOS 27.0, *) {
             families.append(.systemExtraLargePortrait)
         }
@@ -1310,6 +1313,12 @@ struct DailyPuzzleWidget: Widget {
 }
 
 #Preview(as: .systemLarge) {
+    DailyPuzzleWidget()
+} timeline: {
+    DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood, pieceSet: .cburnett, progress: nil)
+}
+
+#Preview(as: .systemExtraLarge) {
     DailyPuzzleWidget()
 } timeline: {
     DailyPuzzleEntry(date: .now, snapshot: DailyPuzzleEntry.samplePuzzle, isSolved: false, theme: .wood, pieceSet: .cburnett, progress: nil)
