@@ -102,7 +102,7 @@ struct FindByIDToolbarButton: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundColor(DS.Colors.gold)
         }
-        .accessibilityLabel(Text(String(localized: "Find Puzzle by ID")))
+        .accessibilityLabel(Text(L( "Find Puzzle by ID")))
     }
 }
 
@@ -122,7 +122,7 @@ struct FindPuzzleByIDSheet: View {
                 DS.Colors.background.ignoresSafeArea()
 
                 VStack(alignment: .leading, spacing: DS.Spacing.lg) {
-                    Text(String(localized: "Enter the puzzle ID to open it directly."))
+                    Text(L( "Enter the puzzle ID to open it directly."))
                         .font(.system(size: 14))
                         .foregroundColor(DS.Colors.textSecondary)
 
@@ -130,7 +130,7 @@ struct FindPuzzleByIDSheet: View {
                         Image(systemName: "number")
                             .font(.system(size: 15))
                             .foregroundColor(DS.Colors.textTertiary)
-                        TextField(String(localized: "Puzzle ID"), text: $inputID)
+                        TextField(L( "Puzzle ID"), text: $inputID)
                             .font(.system(size: 15))
                             .foregroundColor(DS.Colors.textPrimary)
                             .tint(DS.Colors.gold)
@@ -170,7 +170,7 @@ struct FindPuzzleByIDSheet: View {
                     Button(action: submit) {
                         HStack {
                             Spacer()
-                            Text(String(localized: "Search"))
+                            Text(L( "Search"))
                                 .font(.system(size: 16, weight: .semibold))
                             Spacer()
                         }
@@ -193,12 +193,12 @@ struct FindPuzzleByIDSheet: View {
                 .padding(.horizontal, DS.Spacing.lg)
                 .padding(.top, DS.Spacing.lg)
             }
-            .navigationTitle(String(localized: "Find Puzzle by ID"))
+            .navigationTitle(L( "Find Puzzle by ID"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(String(localized: "Cancel")) { dismiss() }
+                    Button(L( "Cancel")) { dismiss() }
                         .foregroundColor(DS.Colors.gold)
                 }
             }
@@ -215,7 +215,7 @@ struct FindPuzzleByIDSheet: View {
                 onFound(puzzle.id)
             }
         } else {
-            errorMessage = String(localized: "No puzzle found with ID \"\(trimmed)\".")
+            errorMessage = L( "No puzzle found with ID \"\(trimmed)\".")
         }
     }
 }
@@ -294,7 +294,7 @@ struct PremiumBadge: View {
         HStack(spacing: 3) {
             Image(systemName: "crown.fill")
                 .font(.system(size: 8, weight: .bold))
-            Text(String(localized: "PRO"))
+            Text(L( "PRO"))
                 .font(.system(size: 9, weight: .bold))
                 .tracking(0.8)
         }

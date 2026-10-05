@@ -3,31 +3,34 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject var appState: AppState
     @Environment(SubscriptionManager.self) private var subs
+    @Environment(LanguageManager.self) private var languageManager
     @State private var showPermissionDeniedAlert = false
     @State private var showIntro = false
     @State private var showPaywall = false
     @State private var showRestoreNoneAlert = false
 
     var body: some View {
+        @Bindable var languageManager = languageManager
+
         NavigationStack {
             ZStack {
                 DS.Colors.background.ignoresSafeArea()
-                
+
                 ScrollView {
                     VStack(spacing: 20) {
                         // Premium Section
                         premiumSection
 
                         // Statistics Section
-                        SettingsSection(title: String(localized: "settings.statistics")) {
+                        SettingsSection(title: L( "settings.statistics")) {
                             NavigationLink(destination: StatisticsView()) {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 4) {
-                                        Text(String(localized: "settings.statistics"))
+                                        Text(L( "settings.statistics"))
                                             .font(.body)
                                             .foregroundColor(DS.Colors.textPrimary)
                                             .multilineTextAlignment(.leading)
-                                        Text(String(localized: "settings.statistics.description"))
+                                        Text(L( "settings.statistics.description"))
                                             .font(.caption)
                                             .foregroundColor(DS.Colors.textSecondary)
                                             .multilineTextAlignment(.leading)
@@ -41,7 +44,7 @@ struct SettingsView: View {
                         }
 
                         // Daily Reminder Section
-                        SettingsSection(title: String(localized: "settings.dailyReminder")) {
+                        SettingsSection(title: L( "settings.dailyReminder")) {
                             VStack(spacing: 12) {
                                 Toggle(isOn: Binding(
                                     get: { appState.dailyReminderEnabled },
@@ -54,28 +57,28 @@ struct SettingsView: View {
                                     }
                                 )) {
                                     VStack(alignment: .leading, spacing: 4) {
-                                        Text(String(localized: "settings.dailyReminder"))
+                                        Text(L( "settings.dailyReminder"))
                                             .font(.body)
                                             .foregroundColor(DS.Colors.textPrimary)
-                                        Text(String(localized: "settings.dailyReminder.description"))
+                                        Text(L( "settings.dailyReminder.description"))
                                             .font(.caption)
                                             .foregroundColor(DS.Colors.textSecondary)
                                     }
                                 }
                                 .tint(DS.Colors.gold)
-                                
+
                                 // Time Picker - shown when reminder is enabled
                                 if appState.dailyReminderEnabled {
                                     Divider()
                                         .background(DS.Colors.border)
-                                    
+
                                     HStack {
-                                        Text(String(localized: "settings.reminderTime"))
+                                        Text(L( "settings.reminderTime"))
                                             .font(.body)
                                             .foregroundColor(DS.Colors.textPrimary)
-                                        
+
                                         Spacer()
-                                        
+
                                         DatePicker(
                                             "",
                                             selection: Binding(
@@ -90,35 +93,35 @@ struct SettingsView: View {
                                 }
                             }
                         }
-                        
+
                         // Sound Settings Section
-                        SettingsSection(title: String(localized: "settings.sound")) {
+                        SettingsSection(title: L( "settings.sound")) {
                             VStack(spacing: 12) {
                                 Toggle(isOn: $appState.soundEnabled) {
                                     VStack(alignment: .leading, spacing: 4) {
-                                        Text(String(localized: "settings.sound"))
+                                        Text(L( "settings.sound"))
                                             .font(.body)
                                             .foregroundColor(DS.Colors.textPrimary)
-                                        Text(String(localized: "settings.sound.description"))
+                                        Text(L( "settings.sound.description"))
                                             .font(.caption)
                                             .foregroundColor(DS.Colors.textSecondary)
                                     }
                                 }
                                 .tint(DS.Colors.gold)
-                                
+
                                 if appState.soundEnabled {
                                     Divider()
                                         .background(DS.Colors.border)
-                                    
+
                                     Toggle(isOn: $appState.failureSoundEnabled) {
-                                        Text(String(localized: "settings.sound.failure"))
+                                        Text(L( "settings.sound.failure"))
                                             .font(.body)
                                             .foregroundColor(DS.Colors.textPrimary)
                                     }
                                     .tint(DS.Colors.gold)
-                                    
+
                                     Toggle(isOn: $appState.successSoundEnabled) {
-                                        Text(String(localized: "settings.sound.success"))
+                                        Text(L( "settings.sound.success"))
                                             .font(.body)
                                             .foregroundColor(DS.Colors.textPrimary)
                                     }
@@ -126,15 +129,15 @@ struct SettingsView: View {
                                 }
                             }
                         }
-                        
+
                         // Auto-advance Section
-                        SettingsSection(title: String(localized: "settings.autoAdvance")) {
+                        SettingsSection(title: L( "settings.autoAdvance")) {
                             Toggle(isOn: $appState.autoAdvanceEnabled) {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(String(localized: "settings.autoAdvance"))
+                                    Text(L( "settings.autoAdvance"))
                                         .font(.body)
                                         .foregroundColor(DS.Colors.textPrimary)
-                                    Text(String(localized: "settings.autoAdvance.description"))
+                                    Text(L( "settings.autoAdvance.description"))
                                         .font(.caption)
                                         .foregroundColor(DS.Colors.textSecondary)
                                 }
@@ -143,13 +146,13 @@ struct SettingsView: View {
                         }
 
                         // Board Theme Section
-                        SettingsSection(title: String(localized: "settings.boardTheme")) {
+                        SettingsSection(title: L( "settings.boardTheme")) {
                             VStack(alignment: .leading, spacing: 12) {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(String(localized: "settings.boardTheme"))
+                                    Text(L( "settings.boardTheme"))
                                         .font(.body)
                                         .foregroundColor(DS.Colors.textPrimary)
-                                    Text(String(localized: "settings.boardTheme.description"))
+                                    Text(L( "settings.boardTheme.description"))
                                         .font(.caption)
                                         .foregroundColor(DS.Colors.textSecondary)
                                 }
@@ -172,13 +175,13 @@ struct SettingsView: View {
                         }
 
                         // Piece Set Section
-                        SettingsSection(title: String(localized: "settings.pieceSet")) {
+                        SettingsSection(title: L( "settings.pieceSet")) {
                             VStack(alignment: .leading, spacing: 12) {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(String(localized: "settings.pieceSet"))
+                                    Text(L( "settings.pieceSet"))
                                         .font(.body)
                                         .foregroundColor(DS.Colors.textPrimary)
-                                    Text(String(localized: "settings.pieceSet.description"))
+                                    Text(L( "settings.pieceSet.description"))
                                         .font(.caption)
                                         .foregroundColor(DS.Colors.textSecondary)
                                 }
@@ -202,40 +205,37 @@ struct SettingsView: View {
                         }
 
                         // Language Section
-                        SettingsSection(title: String(localized: "settings.language")) {
-                            Button(action: openLanguageSettings) {
-                                HStack {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(String(localized: "settings.language"))
-                                            .font(.body)
-                                            .foregroundColor(DS.Colors.textPrimary)
-                                            .multilineTextAlignment(.leading)
-                                        Text(String(localized: "settings.language.description"))
-                                            .font(.caption)
-                                            .foregroundColor(DS.Colors.textSecondary)
-                                            .multilineTextAlignment(.leading)
-                                    }
-                                    Spacer()
-                                    Text(currentLanguageName)
+                        SettingsSection(title: L( "settings.language")) {
+                            Picker(selection: $languageManager.language) {
+                                ForEach(AppLanguage.allCases) { language in
+                                    Text("\(language.flag)  \(language.displayName)")
+                                        .tag(language)
+                                }
+                            } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(L( "settings.language"))
                                         .font(.body)
-                                        .foregroundColor(DS.Colors.textTertiary)
-                                    Image(systemName: "chevron.right")
+                                        .foregroundColor(DS.Colors.textPrimary)
+                                        .multilineTextAlignment(.leading)
+                                    Text(L( "settings.language.description"))
                                         .font(.caption)
-                                        .foregroundColor(DS.Colors.textTertiary)
+                                        .foregroundColor(DS.Colors.textSecondary)
+                                        .multilineTextAlignment(.leading)
                                 }
                             }
+                            .pickerStyle(.navigationLink)
                         }
-                        
+
                         // Introduction Section
-                        SettingsSection(title: String(localized: "settings.intro")) {
+                        SettingsSection(title: L( "settings.intro")) {
                             Button(action: { showIntro = true }) {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 4) {
-                                        Text(String(localized: "settings.intro"))
+                                        Text(L( "settings.intro"))
                                             .font(.body)
                                             .foregroundColor(DS.Colors.textPrimary)
                                             .multilineTextAlignment(.leading)
-                                        Text(String(localized: "settings.intro.description"))
+                                        Text(L( "settings.intro.description"))
                                             .font(.caption)
                                             .foregroundColor(DS.Colors.textSecondary)
                                             .multilineTextAlignment(.leading)
@@ -249,15 +249,15 @@ struct SettingsView: View {
                         }
 
                         // Rate App Section
-                        SettingsSection(title: String(localized: "settings.rateApp")) {
+                        SettingsSection(title: L( "settings.rateApp")) {
                             Button(action: { ReviewManager.openWriteReviewPage() }) {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 4) {
-                                        Text(String(localized: "settings.rateApp"))
+                                        Text(L( "settings.rateApp"))
                                             .font(.body)
                                             .foregroundColor(DS.Colors.textPrimary)
                                             .multilineTextAlignment(.leading)
-                                        Text(String(localized: "settings.rateApp.description"))
+                                        Text(L( "settings.rateApp.description"))
                                             .font(.caption)
                                             .foregroundColor(DS.Colors.textSecondary)
                                             .multilineTextAlignment(.leading)
@@ -272,12 +272,12 @@ struct SettingsView: View {
                                 }
                             }
                         }
-                        
+
                         // Attributions Section
-                        SettingsSection(title: String(localized: "settings.attributions")) {
+                        SettingsSection(title: L( "settings.attributions")) {
                             NavigationLink(destination: AttributionsView()) {
                                 HStack {
-                                    Text(String(localized: "settings.attributions"))
+                                    Text(L( "settings.attributions"))
                                         .font(.body)
                                         .foregroundColor(DS.Colors.textPrimary)
                                         .multilineTextAlignment(.leading)
@@ -290,10 +290,10 @@ struct SettingsView: View {
                         }
 
                         // About Section
-                        SettingsSection(title: String(localized: "settings.about")) {
+                        SettingsSection(title: L( "settings.about")) {
                             HStack {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(String(localized: "settings.version"))
+                                    Text(L( "settings.version"))
                                         .font(.body)
                                         .foregroundColor(DS.Colors.textPrimary)
                                     Text(appVersion)
@@ -310,15 +310,15 @@ struct SettingsView: View {
                     .padding(.horizontal, 20)
                 }
             }
-            .navigationTitle(String(localized: "tab.settings"))
+            .navigationTitle(L( "tab.settings"))
             .navigationBarTitleDisplayMode(.large)
-            .alert(String(localized: "settings.permissionDenied.title"), isPresented: $showPermissionDeniedAlert) {
-                Button(String(localized: "settings.openSettings"), role: .none) {
+            .alert(L( "settings.permissionDenied.title"), isPresented: $showPermissionDeniedAlert) {
+                Button(L( "settings.openSettings"), role: .none) {
                     openAppSettings()
                 }
-                Button(String(localized: "settings.cancel"), role: .cancel) { }
+                Button(L( "settings.cancel"), role: .cancel) { }
             } message: {
-                Text(String(localized: "settings.permissionDenied.message"))
+                Text(L( "settings.permissionDenied.message"))
             }
             .sheet(isPresented: $showIntro) {
                 OnboardingView()
@@ -328,10 +328,10 @@ struct SettingsView: View {
                 PaywallView()
                     .environment(subs)
             }
-            .alert(String(localized: "Nothing to Restore"), isPresented: $showRestoreNoneAlert) {
-                Button(String(localized: "OK"), role: .cancel) { }
+            .alert(L( "Nothing to Restore"), isPresented: $showRestoreNoneAlert) {
+                Button(L( "OK"), role: .cancel) { }
             } message: {
-                Text(String(localized: "No active premium purchases were found on your Apple ID."))
+                Text(L( "No active premium purchases were found on your Apple ID."))
             }
         }
     }
@@ -340,7 +340,7 @@ struct SettingsView: View {
     @ViewBuilder
     private var premiumSection: some View {
         if subs.isPremium {
-            SettingsSection(title: String(localized: "Chess Hub Premium")) {
+            SettingsSection(title: L( "Chess Hub Premium")) {
                 HStack(spacing: DS.Spacing.md) {
                     ZStack {
                         Circle().fill(DS.Colors.gold.opacity(0.15)).frame(width: 40, height: 40)
@@ -350,9 +350,9 @@ struct SettingsView: View {
                             .foregroundColor(DS.Colors.gold)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(String(localized: "Premium Active"))
+                        Text(L( "Premium Active"))
                             .font(.body).foregroundColor(DS.Colors.textPrimary)
-                        Text(String(localized: "You have unlimited access."))
+                        Text(L( "You have unlimited access."))
                             .font(.caption).foregroundColor(DS.Colors.textSecondary)
                     }
                     Spacer()
@@ -378,10 +378,10 @@ struct SettingsView: View {
                             .foregroundColor(DS.Colors.background)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(String(localized: "Upgrade to Premium"))
+                        Text(L( "Upgrade to Premium"))
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundColor(DS.Colors.textPrimary)
-                        Text(String(localized: "Unlock all categories and features"))
+                        Text(L( "Unlock all categories and features"))
                             .font(.caption)
                             .foregroundColor(DS.Colors.textSecondary)
                     }
@@ -402,43 +402,13 @@ struct SettingsView: View {
         }
     }
 
-    // Get the current language name
-    private var currentLanguageName: String {
-        let locale = Locale.current
-        let languageCode = locale.language.languageCode?.identifier ?? "en"
-        
-        // Map language codes to display names
-        let languageNames: [String: String] = [
-            "en": "English",
-            "de": "Deutsch",
-            "es": "Español",
-            "fr": "Français",
-            "it": "Italiano",
-            "ja": "日本語",
-            "nb": "Norsk Bokmål",
-            "pl": "Polski",
-            "pt": "Português (Brasil)",
-            "sv": "Svenska",
-            "uk": "Українська"
-        ]
-        
-        return languageNames[languageCode] ?? "English"
-    }
-    
     // Get app version and build number
     private var appVersion: String {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         return "\(version) (\(build))"
     }
-    
-    // Open language settings in iOS Settings app
-    private func openLanguageSettings() {
-        if let url = URL(string: UIApplication.openSettingsURLString) {
-            UIApplication.shared.open(url)
-        }
-    }
-    
+
     // Open app settings
     private func openAppSettings() {
         if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -451,7 +421,7 @@ struct SettingsView: View {
 struct SettingsSection<Content: View>: View {
     let title: String
     @ViewBuilder let content: Content
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(spacing: 0) {
@@ -602,14 +572,14 @@ struct AttributionsView: View {
             license: "Dedicated to the Public Domain (CC0 1.0)."
         )
     ]
-    
+
     var body: some View {
         ZStack {
             DS.Colors.background.ignoresSafeArea()
 
             ScrollView {
                 VStack(spacing: 20) {
-                    SettingsSection(title: String(localized: "settings.attributions.chessAssets")) {
+                    SettingsSection(title: L( "settings.attributions.chessAssets")) {
                         VStack(spacing: 12) {
                             ForEach(Array(chessAssets.enumerated()), id: \.element.id) { index, item in
                                 VStack(alignment: .leading, spacing: 4) {
@@ -642,7 +612,7 @@ struct AttributionsView: View {
                 .padding(.horizontal, 20)
             }
         }
-        .navigationTitle(String(localized: "settings.attributions"))
+        .navigationTitle(L( "settings.attributions"))
         .navigationBarTitleDisplayMode(.large)
     }
 }
@@ -651,4 +621,5 @@ struct AttributionsView: View {
     SettingsView()
         .environmentObject(AppState())
         .environment(SubscriptionManager())
+        .environment(LanguageManager.shared)
 }

@@ -12,9 +12,9 @@ enum SolvedFilter: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .all:      return String(localized: "All")
-        case .unsolved: return String(localized: "Unsolved")
-        case .solved:   return String(localized: "Solved")
+        case .all:      return L( "All")
+        case .unsolved: return L( "Unsolved")
+        case .solved:   return L( "Solved")
         }
     }
 
@@ -40,11 +40,11 @@ enum AccuracyTimeRange: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .hour:  return String(localized: "statistics.accuracy.hour")
-        case .day:   return String(localized: "statistics.accuracy.day")
-        case .week:  return String(localized: "statistics.accuracy.week")
-        case .month: return String(localized: "statistics.accuracy.month")
-        case .all:   return String(localized: "statistics.accuracy.all")
+        case .hour:  return L( "statistics.accuracy.hour")
+        case .day:   return L( "statistics.accuracy.day")
+        case .week:  return L( "statistics.accuracy.week")
+        case .month: return L( "statistics.accuracy.month")
+        case .all:   return L( "statistics.accuracy.all")
         }
     }
 
@@ -73,9 +73,9 @@ enum ActivityGranularity: String, CaseIterable, Identifiable {
     /// the same plain "Day" / "Week" / "Month" words.
     var displayName: String {
         switch self {
-        case .day:   return String(localized: "statistics.accuracy.day")
-        case .week:  return String(localized: "statistics.accuracy.week")
-        case .month: return String(localized: "statistics.accuracy.month")
+        case .day:   return L( "statistics.accuracy.day")
+        case .week:  return L( "statistics.accuracy.week")
+        case .month: return L( "statistics.accuracy.month")
         }
     }
 
@@ -134,7 +134,7 @@ enum RatingRange: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .all: return String(localized: "All Levels")
+        case .all: return L( "All Levels")
         default: return rawValue
         }
     }

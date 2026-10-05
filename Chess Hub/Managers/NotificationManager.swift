@@ -77,8 +77,8 @@ class NotificationManager {
         
         // Create notification content
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "notification.dailyPuzzle.title")
-        content.body = String(localized: "notification.dailyPuzzle.body")
+        content.title = L( "notification.dailyPuzzle.title")
+        content.body = L( "notification.dailyPuzzle.body")
         content.sound = .default
         content.badge = 1
         // Deep link so tapping the notification opens the daily puzzle,

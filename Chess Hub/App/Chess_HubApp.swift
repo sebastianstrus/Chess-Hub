@@ -12,6 +12,7 @@ import UserNotifications
 struct Chess_HubApp: App {
     @State private var store = PuzzleStore()
     @State private var subscriptions = SubscriptionManager()
+    @State private var languageManager = LanguageManager.shared
     @StateObject private var appState = AppState()
     @Environment(\.scenePhase) private var scenePhase
 
@@ -26,6 +27,9 @@ struct Chess_HubApp: App {
                 .environmentObject(appState)
                 .environment(store)
                 .environment(subscriptions)
+                .environment(languageManager)
+                .environment(\.locale, languageManager.interfaceLocale)
+                .id(languageManager.language)
                 .preferredColorScheme(.dark)
                 .onOpenURL { url in
                     appState.handleDeepLink(url)

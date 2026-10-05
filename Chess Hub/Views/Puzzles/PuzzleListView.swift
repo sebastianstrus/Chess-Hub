@@ -28,7 +28,7 @@ struct PuzzleListView: View {
                 .padding(.bottom, DS.Spacing.lg)
 
                 if puzzles.isEmpty {
-                    EmptyStateView(message: String(localized: "No puzzles found for \(theme.localizedName) with current filter."))
+                    EmptyStateView(message: L( "No puzzles found for \(theme.localizedName) with current filter."))
                         .padding(.top, DS.Spacing.xxxl)
                 } else {
                     LazyVStack(spacing: DS.Spacing.md) {
@@ -80,7 +80,7 @@ struct CategoryBannerView: View {
                 VStack(alignment: .trailing) {
                     Text("\(count)").font(.system(size: 42, weight: .bold, design: .rounded))
                         .foregroundColor(theme.gradient[0].opacity(0.4))
-                    Text(String(localized: "puzzles")).font(.system(size: 12)).foregroundColor(DS.Colors.textTertiary).offset(y: -8)
+                    Text(L( "puzzles")).font(.system(size: 12)).foregroundColor(DS.Colors.textTertiary).offset(y: -8)
                 }
             }
             .padding(.horizontal, DS.Spacing.lg).padding(.bottom, DS.Spacing.lg)
@@ -122,12 +122,12 @@ struct PuzzleRowCard: View {
 
             // Details
             VStack(alignment: .leading, spacing: 4) {
-                Text(String(localized: "Puzzle #\(puzzle.id)")).font(.system(size: 15, weight: .semibold))
+                Text(L( "Puzzle #\(puzzle.id)")).font(.system(size: 15, weight: .semibold))
                     .foregroundColor(DS.Colors.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 RatingBadge(rating: puzzle.rating)
-                Text(String(localized: "\(puzzle.playerMoves.count) move\(puzzle.playerMoves.count == 1 ? "" : "s")"))
+                Text(L( "\(puzzle.playerMoves.count) move\(puzzle.playerMoves.count == 1 ? "" : "s")"))
                     .font(.system(size: 12)).foregroundColor(DS.Colors.textTertiary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -279,12 +279,12 @@ struct RatingFilterSheet: View {
                     .padding(DS.Spacing.lg)
                 }
             }
-            .navigationTitle(String(localized: "Filter by Rating"))
+            .navigationTitle(L( "Filter by Rating"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(String(localized: "Done")) { dismiss() }
+                    Button(L( "Done")) { dismiss() }
                         .foregroundColor(DS.Colors.gold)
                 }
             }
@@ -314,7 +314,7 @@ struct RatingRangeCard: View {
                     Text(range.displayName)
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(DS.Colors.textPrimary)
-                    Text(range == .all ? String(localized: "Show all puzzles") : String(localized: "Rating \(range.rawValue)"))
+                    Text(range == .all ? L( "Show all puzzles") : L( "Rating \(range.rawValue)"))
                         .font(.system(size: 13))
                         .foregroundColor(DS.Colors.textTertiary)
                 }

@@ -36,7 +36,7 @@ struct StatisticsView: View {
                     )
 
                     VStack(alignment: .leading, spacing: DS.Spacing.md) {
-                        Text(String(localized: "statistics.byCategory"))
+                        Text(L( "statistics.byCategory"))
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundColor(DS.Colors.textSecondary)
                             .padding(.horizontal, DS.Spacing.xs)
@@ -62,19 +62,19 @@ struct StatisticsView: View {
                 .padding(.bottom, DS.Spacing.xxxl)
             }
         }
-        .navigationTitle(String(localized: "statistics.title"))
+        .navigationTitle(L( "statistics.title"))
         .navigationBarTitleDisplayMode(.large)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .alert(
-            String(localized: "statistics.resetProgress.title"),
+            L( "statistics.resetProgress.title"),
             isPresented: $showResetConfirmation
         ) {
-            Button(String(localized: "settings.cancel"), role: .cancel) { }
-            Button(String(localized: "statistics.resetProgress.confirm"), role: .destructive) {
+            Button(L( "settings.cancel"), role: .cancel) { }
+            Button(L( "statistics.resetProgress.confirm"), role: .destructive) {
                 store.resetProgress()
             }
         } message: {
-            Text(String(localized: "statistics.resetProgress.message"))
+            Text(L( "statistics.resetProgress.message"))
         }
     }
 }
@@ -90,7 +90,7 @@ private struct ResetProgressButton: View {
             HStack(spacing: DS.Spacing.sm) {
                 Image(systemName: "arrow.counterclockwise")
                     .font(.system(size: 14, weight: .semibold))
-                Text(String(localized: "statistics.resetProgress"))
+                Text(L( "statistics.resetProgress"))
                     .font(.system(size: 15, weight: .semibold))
             }
             .foregroundColor(isDisabled ? DS.Colors.textTertiary : DS.Colors.danger)
@@ -154,13 +154,13 @@ private struct OverallProgressCard: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(String(localized: "statistics.overall"))
+                    Text(L( "statistics.overall"))
                         .font(.system(size: 13, weight: .medium))
                         .foregroundColor(DS.Colors.textSecondary)
                     Text("\(solved) / \(total)")
                         .font(.system(size: 24, weight: .bold, design: .rounded))
                         .foregroundColor(DS.Colors.textPrimary)
-                    Text(String(localized: "statistics.puzzlesSolved"))
+                    Text(L( "statistics.puzzlesSolved"))
                         .font(.system(size: 12))
                         .foregroundColor(DS.Colors.textTertiary)
                 }
@@ -175,19 +175,19 @@ private struct OverallProgressCard: View {
                     icon: "checkmark.seal.fill",
                     tint: DS.Colors.success,
                     value: "\(solved)",
-                    label: String(localized: "statistics.solved")
+                    label: L( "statistics.solved")
                 )
                 StatChip(
                     icon: "heart.fill",
                     tint: Color(hex: "#E07080"),
                     value: "\(favorites)",
-                    label: String(localized: "statistics.favorites")
+                    label: L( "statistics.favorites")
                 )
                 StatChip(
                     icon: "square.stack.3d.up.fill",
                     tint: DS.Colors.gold,
                     value: "\(total)",
-                    label: String(localized: "statistics.total")
+                    label: L( "statistics.total")
                 )
             }
         }
@@ -219,9 +219,9 @@ private struct ActivityCard: View {
 
     private var periodLabel: String {
         switch granularity {
-        case .day:   return String(localized: "statistics.activity.today", defaultValue: "Today")
-        case .week:  return String(localized: "statistics.activity.thisWeek", defaultValue: "This week")
-        case .month: return String(localized: "statistics.activity.thisMonth", defaultValue: "This month")
+        case .day:   return L( "statistics.activity.today", defaultValue: "Today")
+        case .week:  return L( "statistics.activity.thisWeek", defaultValue: "This week")
+        case .month: return L( "statistics.activity.thisMonth", defaultValue: "This month")
         }
     }
 
@@ -243,7 +243,7 @@ private struct ActivityCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
             HStack {
-                Text(String(localized: "statistics.activity", defaultValue: "Activity"))
+                Text(L( "statistics.activity", defaultValue: "Activity"))
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(DS.Colors.textSecondary)
                 Spacer()
@@ -259,7 +259,7 @@ private struct ActivityCard: View {
                         Text("\(currentCount)")
                             .font(.system(size: 24, weight: .bold, design: .rounded))
                             .foregroundColor(DS.Colors.textPrimary)
-                        Text(String(localized: "statistics.puzzlesSolved"))
+                        Text(L( "statistics.puzzlesSolved"))
                             .font(.system(size: 12))
                             .foregroundColor(DS.Colors.textTertiary)
                     }
@@ -267,7 +267,7 @@ private struct ActivityCard: View {
                 }
 
                 if buckets.isEmpty {
-                    Text(String(localized: "statistics.activity.empty", defaultValue: "Solve a puzzle to start tracking your activity."))
+                    Text(L( "statistics.activity.empty", defaultValue: "Solve a puzzle to start tracking your activity."))
                         .font(.system(size: 13))
                         .foregroundColor(DS.Colors.textTertiary)
                         .frame(maxWidth: .infinity, minHeight: 140)
@@ -351,7 +351,7 @@ private struct AccuracyCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
             HStack {
-                Text(String(localized: "statistics.accuracy"))
+                Text(L( "statistics.accuracy"))
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(DS.Colors.textSecondary)
                 Spacer()
@@ -389,7 +389,7 @@ private struct AccuracyCard: View {
                         Text("\(stats.correct) / \(stats.total)")
                             .font(.system(size: 24, weight: .bold, design: .rounded))
                             .foregroundColor(DS.Colors.textPrimary)
-                        Text(String(localized: "statistics.accuracy.correctMoves"))
+                        Text(L( "statistics.accuracy.correctMoves"))
                             .font(.system(size: 12))
                             .foregroundColor(DS.Colors.textTertiary)
                     }
@@ -401,7 +401,7 @@ private struct AccuracyCard: View {
                     Image(systemName: "lightbulb.fill")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(DS.Colors.gold)
-                    Text(String(localized: "statistics.accuracy.hintsUsed", defaultValue: "Hints used"))
+                    Text(L( "statistics.accuracy.hintsUsed", defaultValue: "Hints used"))
                         .font(.system(size: 12, weight: .medium))
                         .foregroundColor(DS.Colors.textSecondary)
                     Spacer()
@@ -441,7 +441,7 @@ private struct ImmersiveModesCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
             HStack {
-                Text(String(localized: "statistics.immersive"))
+                Text(L( "statistics.immersive"))
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(DS.Colors.textSecondary)
                 Spacer()
@@ -453,15 +453,15 @@ private struct ImmersiveModesCard: View {
                     icon: "arkit",
                     tint: DS.Colors.gold,
                     value: arSolved,
-                    title: String(localized: "statistics.immersive.ar.title"),
-                    subtitle: String(localized: "statistics.immersive.ar.subtitle")
+                    title: L( "statistics.immersive.ar.title"),
+                    subtitle: L( "statistics.immersive.ar.subtitle")
                 )
                 ImmersiveModeTile(
                     icon: "square.grid.3x3.square",
                     tint: DS.Colors.success,
                     value: widgetSolved,
-                    title: String(localized: "statistics.immersive.widget.title"),
-                    subtitle: String(localized: "statistics.immersive.widget.subtitle")
+                    title: L( "statistics.immersive.widget.title"),
+                    subtitle: L( "statistics.immersive.widget.subtitle")
                 )
             }
         }

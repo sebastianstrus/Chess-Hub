@@ -7,16 +7,16 @@ struct MainTabView: View {
     var body: some View {
         TabView {
             HomeView()
-                .tabItem { Label(String(localized: "tab.home"), systemImage: "house.fill") }
+                .tabItem { Label(L( "tab.home"), systemImage: "house.fill") }
 
             PuzzleLibraryView()
-                .tabItem { Label(String(localized: "tab.puzzles"), systemImage: "square.grid.2x2.fill") }
+                .tabItem { Label(L( "tab.puzzles"), systemImage: "square.grid.2x2.fill") }
 
             FavoritesView()
-                .tabItem { Label(String(localized: "tab.favorites"), systemImage: "heart.fill") }
+                .tabItem { Label(L( "tab.favorites"), systemImage: "heart.fill") }
             
             SettingsView()
-                .tabItem { Label(String(localized: "tab.settings"), systemImage: "gearshape.fill") }
+                .tabItem { Label(L( "tab.settings"), systemImage: "gearshape.fill") }
         }
         .tint(DS.Colors.gold)
         .preferredColorScheme(.dark)

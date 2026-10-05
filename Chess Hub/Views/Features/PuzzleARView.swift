@@ -178,14 +178,14 @@ struct PuzzleARView: View {
     private var instructionBanner: some View {
         let content: (iconName: String, message: String, key: String)? = {
             if !surfaceDetected {
-                return ("viewfinder", String(localized: "Move your device to detect a horizontal surface"), "surface")
+                return ("viewfinder", L( "Move your device to detect a horizontal surface"), "surface")
             } else if !boardPlaced {
-                return ("hand.tap.fill", String(localized: "Tap on the surface to place the chess board"), "place")
+                return ("hand.tap.fill", L( "Tap on the surface to place the chess board"), "place")
             } else if solveState == .playing {
                 return ("hand.tap.fill",
                         currentPuzzle.playerIsWhite
-                            ? String(localized: "White to move!")
-                            : String(localized: "Black to move!"),
+                            ? L( "White to move!")
+                            : L( "Black to move!"),
                         "playing")
             } else {
                 return nil

@@ -41,10 +41,10 @@ struct PaywallView: View {
         .onChange(of: subs.isPremium) { _, newValue in
             if newValue { dismiss() }
         }
-        .alert(String(localized: "Nothing to Restore"), isPresented: $showRestoreFailed) {
-            Button(String(localized: "OK"), role: .cancel) { }
+        .alert(L( "Nothing to Restore"), isPresented: $showRestoreFailed) {
+            Button(L( "OK"), role: .cancel) { }
         } message: {
-            Text(String(localized: "No active premium purchases were found on your Apple ID."))
+            Text(L( "No active premium purchases were found on your Apple ID."))
         }
     }
 
@@ -121,7 +121,7 @@ struct PaywallView: View {
             }
 
             VStack(spacing: DS.Spacing.xs) {
-                Text(String(localized: "Chess Hub Premium"))
+                Text(L( "Chess Hub Premium"))
                     .font(.system(size: 24, weight: .bold, design: .serif))
                     .foregroundStyle(
                         LinearGradient(
@@ -130,7 +130,7 @@ struct PaywallView: View {
                             endPoint: .bottomTrailing
                         )
                     )
-                Text(String(localized: "Unlock every tactic. Master every endgame."))
+                Text(L( "Unlock every tactic. Master every endgame."))
                     .font(.system(size: 13))
                     .foregroundColor(DS.Colors.textSecondary)
                     .multilineTextAlignment(.center)
@@ -150,18 +150,18 @@ struct PaywallView: View {
         VStack(spacing: DS.Spacing.sm) {
             FeatureRow(
                 icon: "square.grid.2x2.fill",
-                title: String(localized: "All 13 Puzzle Categories"),
-                subtitle: String(localized: "Mates, forks, pins, sacrifices and more.")
+                title: L( "All 13 Puzzle Categories"),
+                subtitle: L( "Mates, forks, pins, sacrifices and more.")
             )
             FeatureRow(
                 icon: "bolt.fill",
-                title: String(localized: "Unlimited Puzzle Rush"),
-                subtitle: String(localized: "Beat your high score, again and again.")
+                title: L( "Unlimited Puzzle Rush"),
+                subtitle: L( "Beat your high score, again and again.")
             )
             FeatureRow(
                 icon: "heart.fill",
-                title: String(localized: "Unlimited Favorites"),
-                subtitle: String(localized: "Save any puzzle for later.")
+                title: L( "Unlimited Favorites"),
+                subtitle: L( "Save any puzzle for later.")
             )
         }
     }
@@ -175,8 +175,8 @@ struct PaywallView: View {
                     product: monthly,
                     isSelected: selectedProductID == monthly.id,
                     isBestValue: false,
-                    trialLabel: subs.showTrialLabel(for: monthly) ? String(localized: "7-DAY FREE TRIAL") : nil,
-                    periodLabel: String(localized: "PER MONTH")
+                    trialLabel: subs.showTrialLabel(for: monthly) ? L( "7-DAY FREE TRIAL") : nil,
+                    periodLabel: L( "PER MONTH")
                 ) {
                     selectedProductID = monthly.id
                 }
@@ -186,8 +186,8 @@ struct PaywallView: View {
                     product: yearly,
                     isSelected: selectedProductID == yearly.id,
                     isBestValue: true,
-                    trialLabel: subs.showTrialLabel(for: yearly) ? String(localized: "7-DAY FREE TRIAL") : nil,
-                    periodLabel: String(localized: "PER YEAR")
+                    trialLabel: subs.showTrialLabel(for: yearly) ? L( "7-DAY FREE TRIAL") : nil,
+                    periodLabel: L( "PER YEAR")
                 ) {
                     selectedProductID = yearly.id
                 }
@@ -198,7 +198,7 @@ struct PaywallView: View {
                     isSelected: selectedProductID == lifetime.id,
                     isBestValue: false,
                     trialLabel: nil,
-                    periodLabel: String(localized: "LIFETIME")
+                    periodLabel: L( "LIFETIME")
                 ) {
                     selectedProductID = lifetime.id
                 }
@@ -207,7 +207,7 @@ struct PaywallView: View {
             if subs.products.isEmpty && subs.loadError == nil {
                 HStack(spacing: DS.Spacing.sm) {
                     ProgressView().tint(DS.Colors.gold)
-                    Text(String(localized: "Loading products…"))
+                    Text(L( "Loading products…"))
                         .font(.system(size: 13))
                         .foregroundColor(DS.Colors.textTertiary)
                 }
@@ -261,24 +261,24 @@ struct PaywallView: View {
 
     private var ctaText: String {
         guard let product = currentProduct else {
-            return String(localized: "Continue")
+            return L( "Continue")
         }
         if subs.showTrialLabel(for: product) {
-            return String(localized: "Start 7-Day Free Trial")
+            return L( "Start 7-Day Free Trial")
         }
-        return String(localized: "Continue")
+        return L( "Continue")
     }
 
     private var footerNote: String {
         guard let product = currentProduct else { return "" }
         if PremiumProductID.subscriptions.contains(product.id) {
             if subs.showTrialLabel(for: product) {
-                return String(localized: "7 days free, then \(product.displayPrice). Auto-renews. Cancel anytime.")
+                return L( "7 days free, then \(product.displayPrice). Auto-renews. Cancel anytime.")
             } else {
-                return String(localized: "\(product.displayPrice). Auto-renews. Cancel anytime.")
+                return L( "\(product.displayPrice). Auto-renews. Cancel anytime.")
             }
         }
-        return String(localized: "One-time purchase. No recurring fees.")
+        return L( "One-time purchase. No recurring fees.")
     }
 
     private func purchaseSelected() async {
@@ -298,7 +298,7 @@ struct PaywallView: View {
                     }
                 }
             } label: {
-                Text(String(localized: "Restore Purchases"))
+                Text(L( "Restore Purchases"))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(DS.Colors.gold)
                     .underline()
@@ -306,7 +306,7 @@ struct PaywallView: View {
 
             HStack(spacing: DS.Spacing.md) {
                 Link(destination: privacyURL) {
-                    Text(String(localized: "Privacy Policy"))
+                    Text(L( "Privacy Policy"))
                         .font(.system(size: 11))
                         .foregroundColor(DS.Colors.textTertiary)
                         .underline()
@@ -314,7 +314,7 @@ struct PaywallView: View {
                 Text("·")
                     .foregroundColor(DS.Colors.textTertiary)
                 Link(destination: termsURL) {
-                    Text(String(localized: "Terms of Use"))
+                    Text(L( "Terms of Use"))
                         .font(.system(size: 11))
                         .foregroundColor(DS.Colors.textTertiary)
                         .underline()
@@ -454,7 +454,7 @@ private struct ProductOptionCard: View {
             )
             .overlay(alignment: .topTrailing) {
                 if isBestValue {
-                    Text(String(localized: "BEST VALUE"))
+                    Text(L( "BEST VALUE"))
                         .font(.system(size: 10, weight: .bold))
                         .foregroundColor(DS.Colors.background)
                         .padding(.horizontal, 8)
@@ -477,12 +477,12 @@ private struct ProductOptionCard: View {
 
     private var periodDescription: String {
         if product.type == .nonConsumable {
-            return String(localized: "One-time purchase")
+            return L( "One-time purchase")
         }
         guard let subscription = product.subscription else { return "" }
         switch subscription.subscriptionPeriod.unit {
-        case .month: return String(localized: "Billed monthly")
-        case .year:  return String(localized: "Billed yearly")
+        case .month: return L( "Billed monthly")
+        case .year:  return L( "Billed yearly")
         default:     return ""
         }
     }

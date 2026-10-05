@@ -18,7 +18,7 @@ struct HomeView: View {
                             .padding(.bottom, DS.Spacing.xl)
 
                         VStack(alignment: .leading, spacing: DS.Spacing.md) {
-                            SectionHeader(title: String(localized: "Quick Challenge"), subtitle: String(localized: "Jump right in"))
+                            SectionHeader(title: L( "Quick Challenge"), subtitle: L( "Jump right in"))
                                 .padding(.horizontal, DS.Spacing.lg)
                             
                             VStack(spacing: DS.Spacing.md) {
@@ -31,7 +31,7 @@ struct HomeView: View {
                         .padding(.bottom, DS.Spacing.xl)
                         
                         VStack(alignment: .leading, spacing: DS.Spacing.md) {
-                            SectionHeader(title: String(localized: "Featured Categories"), subtitle: String(localized: "Choose your challenge"))
+                            SectionHeader(title: L( "Featured Categories"), subtitle: L( "Choose your challenge"))
                                 .padding(.horizontal, DS.Spacing.lg)
                             CategoryGridView()
                                 .padding(.horizontal, DS.Spacing.lg)
@@ -39,7 +39,7 @@ struct HomeView: View {
                         .padding(.bottom, DS.Spacing.xl)
 
                         VStack(alignment: .leading, spacing: DS.Spacing.md) {
-                            SectionHeader(title: String(localized: "Recently Solved"), subtitle: String(localized: "Review what you learned"))
+                            SectionHeader(title: L( "Recently Solved"), subtitle: L( "Review what you learned"))
                                 .padding(.horizontal, DS.Spacing.lg)
                             RecentlySolvedSection()
                                 .padding(.horizontal, DS.Spacing.lg)
@@ -56,9 +56,9 @@ struct HomeView: View {
     private func updateGreeting() {
         let hour = Calendar.current.component(.hour, from: Date())
         switch hour {
-        case 0..<12: greeting = String(localized: "Good morning")
-        case 12..<17: greeting = String(localized: "Good afternoon")
-        default: greeting = String(localized: "Good evening")
+        case 0..<12: greeting = L( "Good morning")
+        case 12..<17: greeting = L( "Good afternoon")
+        default: greeting = L( "Good evening")
         }
     }
 }
@@ -89,12 +89,12 @@ struct HeroHeaderView: View {
                         .font(.system(size: 13, weight: .medium))
                         .foregroundColor(DS.Colors.textTertiary)
                         .tracking(1).textCase(.uppercase)
-                    Text(String(localized: "Chess Hub"))
+                    Text(L( "Chess Hub"))
                         .font(.system(size: 38, weight: .bold, design: .serif))
                         .foregroundStyle(LinearGradient(
                             colors: [DS.Colors.textPrimary, DS.Colors.textSecondary],
                             startPoint: .topLeading, endPoint: .bottomTrailing))
-                    Text(String(localized: "Train your tactical vision"))
+                    Text(L( "Train your tactical vision"))
                         .font(.system(size: 14)).foregroundColor(DS.Colors.textTertiary)
                 }
                 Spacer()
@@ -118,9 +118,9 @@ struct StatsRowView: View {
 
     var body: some View {
         HStack(spacing: DS.Spacing.md) {
-            StatPill(value: "\(store.puzzles.count)", label: String(localized: "Puzzles"), icon: "square.grid.2x2.fill")
-            StatPill(value: "\(store.totalSolved)",   label: String(localized: "Solved"),  icon: "checkmark.circle.fill")
-            StatPill(value: "\(store.totalFavorites)",label: String(localized: "Saved"),   icon: "heart.fill")
+            StatPill(value: "\(store.puzzles.count)", label: L( "Puzzles"), icon: "square.grid.2x2.fill")
+            StatPill(value: "\(store.totalSolved)",   label: L( "Solved"),  icon: "checkmark.circle.fill")
+            StatPill(value: "\(store.totalFavorites)",label: L( "Saved"),   icon: "heart.fill")
         }
     }
 }
@@ -296,7 +296,7 @@ struct PuzzleRushCard: View {
                 
                 VStack(alignment: .leading, spacing: DS.Spacing.xs) {
                     HStack(spacing: 4) {
-                        Text(String(localized: "PUZZLE RUSH"))
+                        Text(L( "PUZZLE RUSH"))
                             .font(.system(size: 10, weight: .bold))
                             .foregroundColor(DS.Colors.gold)
                             .tracking(1.5)
@@ -304,10 +304,10 @@ struct PuzzleRushCard: View {
                             .font(.system(size: 10))
                             .foregroundColor(DS.Colors.gold)
                     }
-                    Text(String(localized: "Time Attack"))
+                    Text(L( "Time Attack"))
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(DS.Colors.textPrimary)
-                    Text(String(localized: "3 minutes · 3 lives"))
+                    Text(L( "3 minutes · 3 lives"))
                         .font(.system(size: 13))
                         .foregroundColor(DS.Colors.textTertiary)
                 }
@@ -349,7 +349,7 @@ struct DailyPuzzleCard: View {
                     .frame(width: 72, height: 72)
                     VStack(alignment: .leading, spacing: DS.Spacing.xs) {
                         HStack(spacing: 4) {
-                            Text(String(localized: "DAILY PUZZLE")).font(.system(size: 10, weight: .bold))
+                            Text(L( "DAILY PUZZLE")).font(.system(size: 10, weight: .bold))
                                 .foregroundColor(DS.Colors.gold).tracking(1.5)
                             if isSolved {
                                 Image(systemName: "checkmark.circle.fill")
@@ -357,9 +357,9 @@ struct DailyPuzzleCard: View {
                                     .foregroundColor(DS.Colors.success)
                             }
                         }
-                        Text(String(localized: "Puzzle #\(puzzle.id)")).font(.system(size: 16, weight: .semibold))
+                        Text(L( "Puzzle #\(puzzle.id)")).font(.system(size: 16, weight: .semibold))
                             .foregroundColor(DS.Colors.textPrimary)
-                        Text(isSolved ? String(localized: "Completed today") : String(localized: "Rating \(puzzle.rating)")).font(.system(size: 13))
+                        Text(isSolved ? L( "Completed today") : L( "Rating \(puzzle.rating)")).font(.system(size: 13))
                             .foregroundColor(isSolved ? DS.Colors.success : DS.Colors.textTertiary)
                     }
                     Spacer()
@@ -416,7 +416,7 @@ struct ARPuzzleCard: View {
 
                 VStack(alignment: .leading, spacing: DS.Spacing.xs) {
                     HStack(spacing: 4) {
-                        Text(String(localized: "AUGMENTED REALITY"))
+                        Text(L( "AUGMENTED REALITY"))
                             .font(.system(size: 10, weight: .bold))
                             .foregroundColor(accent)
                             .tracking(1.5)
@@ -424,10 +424,10 @@ struct ARPuzzleCard: View {
                             .font(.system(size: 10))
                             .foregroundColor(accent)
                     }
-                    Text(String(localized: "Play in AR"))
+                    Text(L( "Play in AR"))
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(DS.Colors.textPrimary)
-                    Text(String(localized: "Solve puzzles in your space"))
+                    Text(L( "Solve puzzles in your space"))
                         .font(.system(size: 13))
                         .foregroundColor(DS.Colors.textTertiary)
                 }
@@ -567,7 +567,7 @@ struct RecentlySolvedCard: View {
             }
             
             VStack(alignment: .leading, spacing: 2) {
-                Text(String(localized: "Puzzle #\(puzzle.id)"))
+                Text(L( "Puzzle #\(puzzle.id)"))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(DS.Colors.textPrimary)
                     .lineLimit(1)
@@ -606,10 +606,10 @@ struct RecentlySolvedEmptyCard: View {
                     }
                     
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(String(localized: "No Solved Puzzles Yet"))
+                        Text(L( "No Solved Puzzles Yet"))
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundColor(DS.Colors.textPrimary)
-                        Text(String(localized: "Solve your first puzzle to see it here"))
+                        Text(L( "Solve your first puzzle to see it here"))
                             .font(.system(size: 13))
                             .foregroundColor(DS.Colors.textSecondary)
                             .lineLimit(2)
