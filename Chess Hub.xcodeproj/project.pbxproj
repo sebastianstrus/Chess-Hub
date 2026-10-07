@@ -12,7 +12,7 @@
 		7D9D4B4430234328009452BA /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D9D4B4330234328009452BA /* WidgetKit.framework */; };
 		7D9D4B4630234328009452BA /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D9D4B4530234328009452BA /* SwiftUI.framework */; };
 		7D9D4B513023432A009452BA /* DailyPuzzleWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7D9D4B4130234327009452BA /* DailyPuzzleWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		7DC0E6403054855E00BA1793 /* Chess Hub Watch Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 7DC0E6363054855D00BA1793 /* Chess Hub Watch Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		7DC0E6403054855E00BA1793 /* Chess Hub Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 7DC0E6363054855D00BA1793 /* Chess Hub Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		7DC0E64E30549CCC00BA1793 /* ChessKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7DC0E64D30549CCC00BA1793 /* ChessKit */; };
 /* End PBXBuildFile section */
 
@@ -51,7 +51,7 @@
 			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
 			dstSubfolderSpec = 16;
 			files = (
-				7DC0E6403054855E00BA1793 /* Chess Hub Watch Watch App.app in Embed Watch Content */,
+				7DC0E6403054855E00BA1793 /* Chess Hub Watch App.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -63,7 +63,7 @@
 		7D9D4B4330234328009452BA /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		7D9D4B4530234328009452BA /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		7D9D4B58302343E7009452BA /* DailyPuzzleWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DailyPuzzleWidgetExtension.entitlements; sourceTree = "<group>"; };
-		7DC0E6363054855D00BA1793 /* Chess Hub Watch Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Chess Hub Watch Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		7DC0E6363054855D00BA1793 /* Chess Hub Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Chess Hub Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		7DDDEE632F65B63C00858E60 /* Chess Hub.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Chess Hub.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -172,7 +172,7 @@
 			children = (
 				7DDDEE632F65B63C00858E60 /* Chess Hub.app */,
 				7D9D4B4130234327009452BA /* DailyPuzzleWidgetExtension.appex */,
-				7DC0E6363054855D00BA1793 /* Chess Hub Watch Watch App.app */,
+				7DC0E6363054855D00BA1793 /* Chess Hub Watch App.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -203,9 +203,9 @@
 			productReference = 7D9D4B4130234327009452BA /* DailyPuzzleWidgetExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
-		7DC0E6353054855D00BA1793 /* Chess Hub Watch Watch App */ = {
+		7DC0E6353054855D00BA1793 /* Chess Hub Watch App */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 7DC0E6443054855E00BA1793 /* Build configuration list for PBXNativeTarget "Chess Hub Watch Watch App" */;
+			buildConfigurationList = 7DC0E6443054855E00BA1793 /* Build configuration list for PBXNativeTarget "Chess Hub Watch App" */;
 			buildPhases = (
 				7DC0E6323054855D00BA1793 /* Sources */,
 				7DC0E6333054855D00BA1793 /* Frameworks */,
@@ -218,12 +218,12 @@
 			fileSystemSynchronizedGroups = (
 				7DC0E6373054855D00BA1793 /* Chess Hub Watch App */,
 			);
-			name = "Chess Hub Watch Watch App";
+			name = "Chess Hub Watch App";
 			packageProductDependencies = (
 				7DC0E64D30549CCC00BA1793 /* ChessKit */,
 			);
 			productName = "Chess Hub Watch Watch App";
-			productReference = 7DC0E6363054855D00BA1793 /* Chess Hub Watch Watch App.app */;
+			productReference = 7DC0E6363054855D00BA1793 /* Chess Hub Watch App.app */;
 			productType = "com.apple.product-type.application";
 		};
 		7DDDEE622F65B63C00858E60 /* Chess Hub */ = {
@@ -303,7 +303,7 @@
 			targets = (
 				7DDDEE622F65B63C00858E60 /* Chess Hub */,
 				7D9D4B4030234327009452BA /* DailyPuzzleWidgetExtension */,
-				7DC0E6353054855D00BA1793 /* Chess Hub Watch Watch App */,
+				7DC0E6353054855D00BA1793 /* Chess Hub Watch App */,
 			);
 		};
 /* End PBXProject section */
@@ -364,7 +364,7 @@
 		};
 		7DC0E63F3054855E00BA1793 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 7DC0E6353054855D00BA1793 /* Chess Hub Watch Watch App */;
+			target = 7DC0E6353054855D00BA1793 /* Chess Hub Watch App */;
 			targetProxy = 7DC0E63E3054855E00BA1793 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -709,7 +709,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		7DC0E6443054855E00BA1793 /* Build configuration list for PBXNativeTarget "Chess Hub Watch Watch App" */ = {
+		7DC0E6443054855E00BA1793 /* Build configuration list for PBXNativeTarget "Chess Hub Watch App" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				7DC0E6423054855E00BA1793 /* Debug */,
