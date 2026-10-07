@@ -19,11 +19,11 @@ extension Color {
 extension Int {
     var difficultyLabel: String {
         switch self {
-        case ..<1200: return String(localized: "Beginner")
-        case 1200..<1500: return String(localized: "Intermediate")
-        case 1500..<1800: return String(localized: "Advanced")
-        case 1800..<2100: return String(localized: "Expert")
-        default: return String(localized: "GM Level")
+        case ..<1200: return L("Beginner")
+        case 1200..<1500: return L("Intermediate")
+        case 1500..<1800: return L("Advanced")
+        case 1800..<2100: return L("Expert")
+        default: return L("GM Level")
         }
     }
 

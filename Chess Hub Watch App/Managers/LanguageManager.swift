@@ -1,0 +1,89 @@
+import Foundation
+import Observation
+
+// MARK: - App Language
+
+enum AppLanguage: String, CaseIterable, Identifiable {
+    case en, de, es, fr, it, ja, nb, pl, sv, uk
+    case ptBR = "pt-BR"
+
+    var id: String { rawValue }
+
+    /// Matches the `.lproj` / String Catalog locale identifier for this language.
+    var code: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .en: return "English"
+        case .de: return "Deutsch"
+        case .es: return "Español"
+        case .fr: return "Français"
+        case .it: return "Italiano"
+        case .ja: return "日本語"
+        case .nb: return "Norsk Bokmål"
+        case .pl: return "Polski"
+        case .ptBR: return "Português (Brasil)"
+        case .sv: return "Svenska"
+        case .uk: return "Українська"
+        }
+    }
+}
+
+// MARK: - Language Manager
+
+/// Lets the user pick the app's interface language from within the app,
+/// without relying on the system Settings app or a relaunch.
+@Observable
+@MainActor
+final class LanguageManager {
+    static let shared = LanguageManager()
+
+    private let languageKey = "selectedAppLanguage"
+
+    /// `nil` means "follow the system language".
+    var language: AppLanguage? {
+        didSet {
+            if let language {
+                UserDefaults.standard.set(language.rawValue, forKey: languageKey)
+            } else {
+                UserDefaults.standard.removeObject(forKey: languageKey)
+            }
+        }
+    }
+
+    /// The `.lproj` bundle matching the selected language. `String(localized:)`
+    /// and `Text(_:)` resolve their locale once per process and ignore later
+    /// changes, so switching languages live requires passing this bundle
+    /// explicitly to every lookup (see `L(_:)` below) instead of relying on
+    /// the system's default bundle.
+    var bundle: Bundle {
+        guard let code = language?.code,
+              let path = Bundle.main.path(forResource: code, ofType: "lproj") else {
+            return .main
+        }
+        return Bundle(path: path) ?? .main
+    }
+
+    /// Human-readable name of the language currently used by the app UI. Uses
+    /// the user's override if set, otherwise the effective bundle localization.
+    var displayName: String {
+        let code = language?.code ?? Bundle.main.preferredLocalizations.first ?? "en"
+        if let match = AppLanguage(rawValue: code) { return match.displayName }
+        let base = String(code.prefix(2))
+        if let match = AppLanguage.allCases.first(where: { $0.code.hasPrefix(base) }) { return match.displayName }
+        return "English"
+    }
+
+    init() {
+        let stored = UserDefaults.standard.string(forKey: languageKey)
+        self.language = stored.flatMap { AppLanguage(rawValue: $0) }
+    }
+}
+
+/// Looks up a localized string using the app's selected interface language.
+/// Replaces `String(localized:)` throughout the app so language switches take
+/// effect immediately, instead of using the system's cached preferred locale.
+@MainActor
+func L(_ key: String.LocalizationValue) -> String {
+    String(localized: key, bundle: LanguageManager.shared.bundle)
+}

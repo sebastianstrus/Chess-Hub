@@ -26,10 +26,10 @@ struct WatchPuzzleLibraryView: View {
             }
         }
         .navigationTitle("Puzzles")
-        .alert(String(localized: "premium.lockedAlert.title"), isPresented: $showLockedAlert) {
-            Button(String(localized: "OK"), role: .cancel) { }
+        .alert(L("premium.lockedAlert.title"), isPresented: $showLockedAlert) {
+            Button(L("OK"), role: .cancel) { }
         } message: {
-            Text(String(localized: "premium.lockedAlert.message"))
+            Text(L("premium.lockedAlert.message"))
         }
     }
 

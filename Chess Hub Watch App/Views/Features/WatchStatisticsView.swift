@@ -22,7 +22,7 @@ struct WatchStatisticsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 10) {
-                Text(String(localized: "statistics.title"))
+                Text(L("statistics.title"))
                     .font(.system(size: 17, weight: .bold, design: .rounded))
                     .foregroundStyle(DS.Colors.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -36,15 +36,15 @@ struct WatchStatisticsView: View {
             .padding(.bottom, 12)
         }
         .alert(
-            String(localized: "statistics.resetProgress.title"),
+            L("statistics.resetProgress.title"),
             isPresented: $showResetConfirm
         ) {
-            Button(String(localized: "settings.cancel"), role: .cancel) { }
-            Button(String(localized: "statistics.resetProgress.confirm"), role: .destructive) {
+            Button(L("settings.cancel"), role: .cancel) { }
+            Button(L("statistics.resetProgress.confirm"), role: .destructive) {
                 store.resetProgress()
             }
         } message: {
-            Text(String(localized: "statistics.resetProgress.message"))
+            Text(L("statistics.resetProgress.message"))
         }
     }
 
@@ -75,7 +75,7 @@ struct WatchStatisticsView: View {
             Text("\(store.totalSolved) / \(store.totalPuzzles)")
                 .font(.system(size: 12, weight: .semibold, design: .rounded))
                 .foregroundStyle(DS.Colors.textPrimary)
-            Text(String(localized: "statistics.puzzlesSolved"))
+            Text(L("statistics.puzzlesSolved"))
                 .font(.system(size: 10))
                 .foregroundStyle(DS.Colors.textTertiary)
         }
@@ -87,7 +87,7 @@ struct WatchStatisticsView: View {
 
     private var accuracyCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(String(localized: "statistics.accuracy"))
+            Text(L("statistics.accuracy"))
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(DS.Colors.textTertiary)
 
@@ -130,7 +130,7 @@ struct WatchStatisticsView: View {
                     Text(r.displayName).tag(r)
                 }
             } label: {
-                Text(String(localized: "statistics.accuracy.period")).font(.system(size: 11))
+                Text(L("statistics.accuracy.period")).font(.system(size: 11))
             }
             .pickerStyle(.navigationLink)
         }
@@ -142,7 +142,7 @@ struct WatchStatisticsView: View {
 
     private var categoryList: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(String(localized: "statistics.byCategory"))
+            Text(L("statistics.byCategory"))
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(DS.Colors.textTertiary)
                 .padding(.horizontal, 4)
@@ -202,7 +202,7 @@ struct WatchStatisticsView: View {
         } label: {
             HStack {
                 Image(systemName: "arrow.counterclockwise").font(.system(size: 12))
-                Text(String(localized: "statistics.resetProgress")).font(.system(size: 12, weight: .semibold))
+                Text(L("statistics.resetProgress")).font(.system(size: 12, weight: .semibold))
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)

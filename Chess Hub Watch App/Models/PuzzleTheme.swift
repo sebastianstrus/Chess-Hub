@@ -61,7 +61,7 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
 
     /// Localized display name
     var localizedName: String {
-        String(localized: String.LocalizationValue(rawValue))
+        L(String.LocalizationValue(rawValue))
     }
 
     /// The exact string used in Lichess theme tags
@@ -248,7 +248,7 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .otherMiddlegame:  difficultyKey = "Variable"
         case .favorites:        difficultyKey = "Your picks"
         }
-        return String(localized: String.LocalizationValue(difficultyKey))
+        return L(String.LocalizationValue(difficultyKey))
     }
 
     var description: String {
@@ -296,7 +296,7 @@ enum PuzzleTheme: String, CaseIterable, Identifiable {
         case .otherMiddlegame:  descriptionKey = "Middlegame puzzles that don't fit a more specific pattern below."
         case .favorites:        descriptionKey = "Puzzles you've marked as favorites."
         }
-        return String(localized: String.LocalizationValue(descriptionKey))
+        return L(String.LocalizationValue(descriptionKey))
     }
 
     /// Categories shown in the Home grid (curated subset)
