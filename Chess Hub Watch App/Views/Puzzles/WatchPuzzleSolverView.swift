@@ -39,10 +39,11 @@ struct WatchPuzzleSolverView: View {
     var body: some View {
         VStack(spacing: 0) {
             headerRow
-                .frame(height: 44)
+                .frame(height: 38)
+                .border(.red, width: 1)
 
             GeometryReader { geo in
-                let size = min(geo.size.width, geo.size.height) * 0.92
+                let size = min(geo.size.width, geo.size.height) * 0.91
                 ZStack {
                     WatchChessBoardView(
                         state: boardState,
@@ -57,12 +58,28 @@ struct WatchPuzzleSolverView: View {
                         promotionPicker(size: size)
                     }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
         .ignoresSafeArea(edges: [.horizontal, .top, .bottom])
         .navigationBarBackButtonHidden(true)
+        .gesture(edgeSwipeBackGesture)
         .onAppear(perform: setupIfNeeded)
+    }
+
+    // The system back button is hidden (it overlapped the board), which also
+    // disables watchOS's built-in edge-swipe-to-dismiss — hiding the button
+    // and the swipe gesture are coupled on this platform. This reimplements
+    // just the swipe: a rightward drag starting near the leading edge pops
+    // the view, same gesture people expect from the hidden back button.
+    private var edgeSwipeBackGesture: some Gesture {
+        DragGesture(minimumDistance: 20)
+            .onEnded { value in
+                guard value.startLocation.x < 24,
+                      value.translation.width > 50,
+                      abs(value.translation.height) < value.translation.width else { return }
+                dismiss()
+            }
     }
 
     // MARK: - Header
@@ -83,20 +100,21 @@ struct WatchPuzzleSolverView: View {
         }
     }
 
-    // Custom top row that sits in the same visual band as the system back
-    // button and clock. Horizontal insets leave room for those chrome
-    // elements (which the system draws on top). We can't use .toolbar on this
-    // pushed watchOS view — it triggers a PUICStackedNavigationBar assertion.
+    // Custom top row that sits in the same visual band as the system clock.
+    // The trailing inset leaves room for that chrome (which the system draws
+    // on top). We can't use .toolbar on this pushed watchOS view — it
+    // triggers a PUICStackedNavigationBar assertion.
     private var headerRow: some View {
-        HStack(spacing: 4) {
+        HStack(alignment: .bottom, spacing: 4) {
             Text(statusTitle)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(statusColor)
+                .border(.green, width: 1)
             Spacer(minLength: 4)
             controlsOverlay
         }
-        .padding(.leading, 55)
-        .padding(.trailing, 50)
+        .padding(.leading, 22)
+        .padding(.trailing, 70)
     }
 
     @ViewBuilder
@@ -105,14 +123,14 @@ struct WatchPuzzleSolverView: View {
         case .playing:
             HStack(spacing: 4) {
                 Text("\(moveIndex / 2 + 1)/\((puzzle.playerMoves.count + 1) / 2)")
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
+                    .font(.system(size: 15, weight: .medium, design: .monospaced))
                     .foregroundStyle(.white)
 
                 Button {
                     store.toggleFavorite(puzzle.id)
                 } label: {
                     Image(systemName: isFav ? "heart.fill" : "heart")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(isFav ? DS.Colors.danger : .white)
                         .frame(width: 16, height: 16)
                 }
@@ -123,7 +141,7 @@ struct WatchPuzzleSolverView: View {
                 if let next = store.nextPuzzle(after: puzzle, in: theme) {
                     Button { loadNext(next) } label: {
                         Image(systemName: "arrow.right")
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(DS.Colors.success)
                             .frame(width: 16, height: 16)
                     }
@@ -131,7 +149,7 @@ struct WatchPuzzleSolverView: View {
                 }
                 Button(action: reset) {
                     Image(systemName: "arrow.counterclockwise")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(DS.Colors.success)
                         .frame(width: 16, height: 16)
                 }
@@ -140,7 +158,7 @@ struct WatchPuzzleSolverView: View {
         case .failed:
             Button(action: reset) {
                 Image(systemName: "arrow.counterclockwise")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(DS.Colors.danger)
                     .frame(width: 16, height: 16)
             }
