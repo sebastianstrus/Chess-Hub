@@ -39,8 +39,7 @@ struct WatchPuzzleSolverView: View {
     var body: some View {
         VStack(spacing: 0) {
             headerRow
-                .frame(height: 38)
-                .border(.red, width: 1)
+                .frame(height: 38, alignment: .bottom)
 
             GeometryReader { geo in
                 let size = min(geo.size.width, geo.size.height) * 0.91
@@ -105,16 +104,15 @@ struct WatchPuzzleSolverView: View {
     // on top). We can't use .toolbar on this pushed watchOS view — it
     // triggers a PUICStackedNavigationBar assertion.
     private var headerRow: some View {
-        HStack(alignment: .bottom, spacing: 4) {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(statusTitle)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(statusColor)
-                .border(.green, width: 1)
             Spacer(minLength: 4)
             controlsOverlay
         }
         .padding(.leading, 22)
-        .padding(.trailing, 70)
+        .padding(.trailing, 76)
     }
 
     @ViewBuilder
@@ -144,6 +142,7 @@ struct WatchPuzzleSolverView: View {
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(DS.Colors.success)
                             .frame(width: 16, height: 16)
+                            .padding(.bottom, 2)
                     }
                     .buttonStyle(.plain)
                 }
