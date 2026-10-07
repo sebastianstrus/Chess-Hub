@@ -22,6 +22,10 @@ struct WatchStatisticsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 10) {
+                Text(String(localized: "statistics.title"))
+                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .foregroundStyle(DS.Colors.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 overallCard
                 accuracyCard
                 categoryList
@@ -31,7 +35,6 @@ struct WatchStatisticsView: View {
             .padding(.top, 4)
             .padding(.bottom, 12)
         }
-        .navigationTitle(String(localized: "statistics.title"))
         .alert(
             String(localized: "statistics.resetProgress.title"),
             isPresented: $showResetConfirm
