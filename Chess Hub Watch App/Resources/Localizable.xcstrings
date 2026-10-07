@@ -9,6 +9,12 @@
             "value" : "#%@"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -8892,6 +8898,12 @@
             "value" : "Lädt…"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -10526,6 +10538,12 @@
             "value" : "Keine Favoriten"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Favorites"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -10805,6 +10823,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Keine Aufgaben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No puzzles"
           }
         },
         "es" : {
@@ -13232,6 +13256,12 @@
             "value" : "Premium aktiv"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium Active"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -13294,6 +13324,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Du hast unbegrenzten Zugriff."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have unlimited access."
           }
         },
         "es" : {
@@ -13360,6 +13396,12 @@
             "value" : "Kostenloser Plan"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free Plan"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -13422,6 +13464,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Abonniere auf dem iPhone, um alle Kategorien freizuschalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribe on iPhone to unlock all categories."
           }
         },
         "es" : {
@@ -21778,6 +21826,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Tippe bei einer Aufgabe auf ♥, um sie hier zu speichern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap ♥ on any puzzle to save it here."
           }
         },
         "es" : {
