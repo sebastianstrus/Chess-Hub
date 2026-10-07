@@ -130,7 +130,7 @@ struct WatchStatisticsView: View {
                     Text(r.displayName).tag(r)
                 }
             } label: {
-                Text(accuracyRange.displayName).font(.system(size: 11))
+                Text(String(localized: "statistics.accuracy.period")).font(.system(size: 11))
             }
             .pickerStyle(.navigationLink)
         }
