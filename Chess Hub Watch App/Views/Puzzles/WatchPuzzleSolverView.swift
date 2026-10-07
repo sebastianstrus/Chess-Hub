@@ -42,7 +42,7 @@ struct WatchPuzzleSolverView: View {
                 .frame(height: 44)
 
             GeometryReader { geo in
-                let size = min(geo.size.width, geo.size.height)
+                let size = min(geo.size.width, geo.size.height) * 0.92
                 ZStack {
                     WatchChessBoardView(
                         state: boardState,
@@ -61,6 +61,7 @@ struct WatchPuzzleSolverView: View {
             }
         }
         .ignoresSafeArea(edges: [.horizontal, .top, .bottom])
+        .navigationBarBackButtonHidden(true)
         .onAppear(perform: setupIfNeeded)
     }
 
