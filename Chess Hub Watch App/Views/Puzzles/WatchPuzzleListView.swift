@@ -30,7 +30,7 @@ struct WatchPuzzleListView: View {
 
     private func row(for puzzle: Puzzle) -> some View {
         HStack(spacing: 8) {
-            ZStack(alignment: .bottomTrailing) {
+            ZStack {
                 RoundedRectangle(cornerRadius: 6)
                     .fill(DS.Colors.surface)
                     .frame(width: 36, height: 36)
@@ -38,6 +38,9 @@ struct WatchPuzzleListView: View {
                 StaticChessBoard(fen: puzzle.fen, flipped: !puzzle.playerIsWhite)
                     .frame(width: 30, height: 30)
                     .clipShape(RoundedRectangle(cornerRadius: 3))
+            }
+            .frame(width: 36, height: 36)
+            .overlay(alignment: .bottomTrailing) {
                 if store.isSolved(puzzle.id) {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 11))

@@ -79,7 +79,6 @@ struct StaticChessBoard: View {
                     }
                 }
             }
-            .drawingGroup()
         }
     }
     
