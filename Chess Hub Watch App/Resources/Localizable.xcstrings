@@ -4698,6 +4698,9 @@
         }
       }
     },
+    "Completed" : {
+
+    },
     "Completed today" : {
       "comment" : "A label displayed underneath a solved puzzle.",
       "extractionState" : "stale",
@@ -4986,7 +4989,11 @@
         }
       }
     },
+    "DAILY" : {
+
+    },
     "Daily Puzzle" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13889,7 +13896,6 @@
     },
     "Puzzle #%@" : {
       "comment" : "A label displaying the puzzle ID. The argument is the puzzle ID.",
-      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15108,6 +15114,7 @@
       }
     },
     "Recent" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15176,6 +15183,9 @@
           }
         }
       }
+    },
+    "RECENT" : {
+
     },
     "Recently Solved" : {
       "extractionState" : "manual",
@@ -19023,7 +19033,6 @@
     },
     "Solve your first puzzle to see it here" : {
       "comment" : "Placeholder text when history/stats of solved puzzles is empty.",
-      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
