@@ -186,7 +186,7 @@ class PuzzleStore {
         loadProgress()
         load()
 
-        connectivity.onReceiveContext = { [weak self] context in
+        connectivity.addContextHandler { [weak self] context in
             DispatchQueue.main.async {
                 self?.mergeRemoteContext(context)
             }

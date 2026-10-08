@@ -30,9 +30,14 @@ final class SubscriptionManager {
     @ObservationIgnored
     private nonisolated(unsafe) var updatesTask: Task<Void, Never>?
 
+    /// Pushes `isPremium` to the paired Watch app so it doesn't have to rely
+    /// solely on its own (slower, less reliable) entitlement lookup.
+    private let connectivity = WatchConnectivityManager.shared
+
     // MARK: Lifecycle
 
     init() {
+        connectivity.activate()
         updatesTask = listenForTransactionUpdates()
         Task {
             await loadProducts()
@@ -86,6 +91,7 @@ final class SubscriptionManager {
                    transaction.revocationDate == nil,
                    transaction.expirationDate.map({ $0 > Date() }) ?? true {
                     isPremium = true
+                    broadcastPremiumStatus()
                 }
                 await transaction.finish()
                 await refreshEntitlements()
@@ -134,8 +140,10 @@ final class SubscriptionManager {
         // a purchase in the StoreKit test environment; don't clobber a freshly-granted state.
         if active {
             isPremium = true
+            broadcastPremiumStatus()
         } else if sawAny {
             isPremium = false
+            broadcastPremiumStatus()
         }
     }
 
@@ -176,6 +184,11 @@ final class SubscriptionManager {
               transaction.revocationDate == nil,
               transaction.expirationDate.map({ $0 > Date() }) ?? true else { return }
         isPremium = true
+        broadcastPremiumStatus()
+    }
+
+    private func broadcastPremiumStatus() {
+        connectivity.updateContext(with: [WatchConnectivityManager.isPremiumKey: isPremium])
     }
 
     private func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
