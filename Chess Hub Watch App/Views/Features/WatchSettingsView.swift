@@ -6,76 +6,194 @@ struct WatchSettingsView: View {
     @Environment(SubscriptionManager.self) private var subs
 
     var body: some View {
-        List {
-            Section {
-                HStack(spacing: 8) {
-                    Image(systemName: subs.isPremium ? "crown.fill" : "lock.fill")
-                        .foregroundStyle(DS.Colors.gold)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(subs.isPremium ? L("premium.status.active") : L("premium.status.free"))
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(DS.Colors.textPrimary)
-                        Text(subs.isPremium ? L("premium.status.activeSubtitle") : L("premium.status.freeSubtitle"))
-                            .font(.system(size: 10))
-                            .foregroundStyle(DS.Colors.textTertiary)
+        ZStack {
+            LinearGradient(colors: [DS.Colors.gradientTop, DS.Colors.gradientBottom],
+                           startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+
+            ScrollView {
+                VStack(spacing: 10) {
+                    premiumCard
+
+                    WatchSettingsSection(title: L("settings.boardTheme")) {
+                        Picker(selection: $appState.boardTheme) {
+                            ForEach(DS.BoardTheme.allCases) { theme in
+                                Text(theme.displayName).tag(theme)
+                            }
+                        } label: {
+                            HStack(spacing: 6) {
+                                RoundedRectangle(cornerRadius: 3)
+                                    .fill(LinearGradient(
+                                        colors: [appState.boardTheme.lightSquare, appState.boardTheme.darkSquare],
+                                        startPoint: .topLeading, endPoint: .bottomTrailing))
+                                    .frame(width: 16, height: 16)
+                                    .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(DS.Colors.border, lineWidth: 0.5))
+                                Text(L("settings.boardTheme")).font(.system(size: 13))
+                            }
+                        }
+                        .pickerStyle(.navigationLink)
+                        .tint(DS.Colors.gold)
+
+                        Divider().background(DS.Colors.border)
+
+                        Picker(selection: $appState.pieceSet) {
+                            ForEach(DS.PieceSet.allCases) { set in
+                                Text(set.displayName).tag(set)
+                            }
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(appState.pieceSet.assetName(colorChar: "w", typeChar: "K"))
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 16, height: 16)
+                                Text(L("settings.pieceSet")).font(.system(size: 13))
+                            }
+                        }
+                        .pickerStyle(.navigationLink)
+                        .tint(DS.Colors.gold)
                     }
-                }
-            }
 
-            Section {
-                Picker(selection: $appState.boardTheme) {
-                    ForEach(DS.BoardTheme.allCases) { theme in
-                        Text(theme.displayName).tag(theme)
-                    }
-                } label: {
-                    Text(L("settings.boardTheme"))
-                }
+                    WatchSettingsSection(title: L("settings.sound")) {
+                        Toggle(isOn: $appState.soundEnabled) {
+                            Text(L("settings.sound")).font(.system(size: 13))
+                        }
+                        .tint(DS.Colors.gold)
 
-                Picker(selection: $appState.pieceSet) {
-                    ForEach(DS.PieceSet.allCases) { set in
-                        Text(set.displayName).tag(set)
-                    }
-                } label: {
-                    Text(L("settings.pieceSet"))
-                }
-            }
+                        if appState.soundEnabled {
+                            Divider().background(DS.Colors.border)
 
-            Section {
-                Toggle(L("settings.sound"), isOn: $appState.soundEnabled)
-                if appState.soundEnabled {
-                    Toggle(L("settings.sound.success"), isOn: $appState.successSoundEnabled)
-                    Toggle(L("settings.sound.failure"), isOn: $appState.failureSoundEnabled)
-                }
-                Toggle(L("settings.autoAdvance"), isOn: $appState.autoAdvanceEnabled)
-            }
+                            Toggle(isOn: $appState.successSoundEnabled) {
+                                Text(L("settings.sound.success")).font(.system(size: 13))
+                            }
+                            .tint(DS.Colors.gold)
 
-            Section {
-                NavigationLink {
-                    WatchStatisticsView()
-                } label: {
-                    Label(L("settings.statistics"), systemImage: "chart.bar.fill")
-                }
-            }
-
-            Section {
-                NavigationLink {
-                    WatchLanguagePickerView()
-                } label: {
-                    HStack {
-                        Image(systemName: "globe")
-                            .foregroundStyle(DS.Colors.gold)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(L("settings.language"))
-                                .font(.system(size: 13, weight: .medium))
-                            Text(LanguageManager.shared.displayName)
-                                .font(.system(size: 11))
-                                .foregroundStyle(DS.Colors.textTertiary)
+                            Toggle(isOn: $appState.failureSoundEnabled) {
+                                Text(L("settings.sound.failure")).font(.system(size: 13))
+                            }
+                            .tint(DS.Colors.gold)
                         }
                     }
+
+                    WatchSettingsSection(title: L("settings.autoAdvance")) {
+                        Toggle(isOn: $appState.autoAdvanceEnabled) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(L("settings.autoAdvance")).font(.system(size: 13))
+                                Text(L("settings.autoAdvance.description"))
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(DS.Colors.textTertiary)
+                            }
+                        }
+                        .tint(DS.Colors.gold)
+                    }
+
+                    WatchSettingsSection {
+                        NavigationLink {
+                            WatchStatisticsView()
+                        } label: {
+                            settingsRow(icon: "chart.bar.fill", title: L("settings.statistics"))
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    WatchSettingsSection {
+                        NavigationLink {
+                            WatchLanguagePickerView()
+                        } label: {
+                            settingsRow(icon: "globe", title: L("settings.language"), subtitle: LanguageManager.shared.displayName)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
+                .padding(.horizontal, 6)
+                .padding(.top, 4)
+                .padding(.bottom, 12)
             }
         }
-        .navigationTitle("Settings")
+        .navigationTitle(L("tab.settings"))
+    }
+
+    private func settingsRow(icon: String, title: String, subtitle: String? = nil) -> some View {
+        HStack(spacing: 8) {
+            ZStack {
+                Circle().fill(DS.Colors.gold.opacity(0.15)).frame(width: 26, height: 26)
+                Image(systemName: icon).font(.system(size: 12, weight: .semibold)).foregroundStyle(DS.Colors.gold)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.system(size: 13, weight: .medium)).foregroundStyle(DS.Colors.textPrimary)
+                if let subtitle {
+                    Text(subtitle).font(.system(size: 10)).foregroundStyle(DS.Colors.textTertiary)
+                }
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(DS.Colors.textTertiary)
+        }
+    }
+
+    private var premiumCard: some View {
+        HStack(spacing: 8) {
+            ZStack {
+                if subs.isPremium {
+                    Circle().fill(DS.Colors.gold.opacity(0.15)).frame(width: 32, height: 32)
+                        .overlay(Circle().strokeBorder(DS.Colors.gold.opacity(0.4), lineWidth: 1))
+                } else {
+                    Circle()
+                        .fill(LinearGradient(colors: [DS.Colors.goldLight, DS.Colors.gold],
+                                              startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .frame(width: 32, height: 32)
+                }
+                Image(systemName: subs.isPremium ? "crown.fill" : "lock.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(subs.isPremium ? DS.Colors.gold : DS.Colors.background)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(subs.isPremium ? L("premium.status.active") : L("premium.status.free"))
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(DS.Colors.textPrimary)
+                Text(subs.isPremium ? L("premium.status.activeSubtitle") : L("premium.status.freeSubtitle"))
+                    .font(.system(size: 10))
+                    .foregroundStyle(DS.Colors.textTertiary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .background(DS.Colors.surfaceElevated)
+        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
+        .overlay(
+            RoundedRectangle(cornerRadius: DS.Radius.md)
+                .strokeBorder(
+                    LinearGradient(colors: [DS.Colors.goldLight.opacity(0.5), DS.Colors.goldDark.opacity(0.15)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    lineWidth: 1
+                )
+        )
+    }
+}
+
+// MARK: - Settings Section
+
+private struct WatchSettingsSection<Content: View>: View {
+    var title: String? = nil
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let title {
+                Text(title)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(DS.Colors.textTertiary)
+                    .tracking(0.5)
+                    .padding(.horizontal, 4)
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                content
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(DS.Colors.surfaceElevated)
+            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
+        }
     }
 }
 
