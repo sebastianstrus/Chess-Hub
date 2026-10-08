@@ -26,29 +26,44 @@ struct WatchFavoritesView: View {
                     NavigationLink {
                         WatchPuzzleSolverView(puzzle: puzzle, theme: .favorites)
                     } label: {
-                        HStack(spacing: 8) {
-                            Image(systemName: "heart.fill")
-                                .font(.system(size: 11))
-                                .foregroundStyle(DS.Colors.danger)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text("#\(puzzle.id)")
-                                    .font(.system(size: 12, weight: .medium, design: .monospaced))
-                                    .foregroundStyle(DS.Colors.textPrimary)
-                                Text("Rating \(puzzle.rating)")
-                                    .font(.system(size: 10))
-                                    .foregroundStyle(puzzle.rating.difficultyColor)
-                            }
-                            Spacer(minLength: 0)
-                            if store.isSolved(puzzle.id) {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(DS.Colors.success)
-                            }
-                        }
+                        row(for: puzzle)
                     }
                 }
             }
         }
         .navigationTitle("Favorites")
+    }
+
+    private func row(for puzzle: Puzzle) -> some View {
+        HStack(spacing: 8) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(DS.Colors.surface)
+                    .frame(width: 36, height: 36)
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(DS.Colors.border, lineWidth: 1))
+                StaticChessBoard(fen: puzzle.fen, flipped: !puzzle.playerIsWhite)
+                    .frame(width: 30, height: 30)
+                    .clipShape(RoundedRectangle(cornerRadius: 3))
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text("#\(puzzle.id)")
+                    .font(.system(size: 12, weight: .medium, design: .monospaced))
+                    .foregroundStyle(DS.Colors.textPrimary)
+                Text("Rating \(puzzle.rating)")
+                    .font(.system(size: 10))
+                    .foregroundStyle(puzzle.rating.difficultyColor)
+            }
+            Spacer(minLength: 0)
+            VStack(spacing: 4) {
+                Image(systemName: "heart.fill")
+                    .font(.system(size: 10))
+                    .foregroundStyle(DS.Colors.danger)
+                if store.isSolved(puzzle.id) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 11))
+                        .foregroundStyle(DS.Colors.success)
+                }
+            }
+        }
     }
 }

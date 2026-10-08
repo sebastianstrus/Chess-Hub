@@ -30,9 +30,22 @@ struct WatchPuzzleListView: View {
 
     private func row(for puzzle: Puzzle) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: store.isSolved(puzzle.id) ? "checkmark.circle.fill" : "circle")
-                .font(.system(size: 12))
-                .foregroundStyle(store.isSolved(puzzle.id) ? DS.Colors.success : DS.Colors.textTertiary)
+            ZStack(alignment: .bottomTrailing) {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(DS.Colors.surface)
+                    .frame(width: 36, height: 36)
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(store.isSolved(puzzle.id) ? DS.Colors.success.opacity(0.4) : DS.Colors.border, lineWidth: 1))
+                StaticChessBoard(fen: puzzle.fen, flipped: !puzzle.playerIsWhite)
+                    .frame(width: 30, height: 30)
+                    .clipShape(RoundedRectangle(cornerRadius: 3))
+                if store.isSolved(puzzle.id) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 11))
+                        .foregroundStyle(DS.Colors.success)
+                        .background(Circle().fill(DS.Colors.surface))
+                        .offset(x: 3, y: 3)
+                }
+            }
             VStack(alignment: .leading, spacing: 1) {
                 Text("#\(puzzle.id)")
                     .font(.system(size: 12, weight: .medium, design: .monospaced))

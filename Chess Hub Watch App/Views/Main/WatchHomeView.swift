@@ -64,35 +64,55 @@ struct WatchHomeView: View {
 
     @ViewBuilder
     private var recentSection: some View {
-        let recent = Array(store.recentlySolved.prefix(5))
+        let recent = Array(store.recentlySolved.prefix(10))
         if !recent.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Recent")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(DS.Colors.textTertiary)
                     .padding(.horizontal, 4)
-                VStack(spacing: 4) {
-                    ForEach(recent) { puzzle in
-                        NavigationLink {
-                            WatchPuzzleSolverView(puzzle: puzzle)
-                        } label: {
-                            HStack {
-                                Text("#\(puzzle.id)").font(.system(size: 12, weight: .medium, design: .monospaced))
-                                    .foregroundStyle(DS.Colors.textPrimary)
-                                Spacer(minLength: 0)
-                                Text("\(puzzle.rating)")
-                                    .font(.system(size: 11)).foregroundStyle(puzzle.rating.difficultyColor)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(recent) { puzzle in
+                            NavigationLink {
+                                WatchPuzzleSolverView(puzzle: puzzle)
+                            } label: {
+                                RecentPuzzleCard(puzzle: puzzle)
                             }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
-                        .background(DS.Colors.surfaceElevated)
-                        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.sm))
                     }
+                    .padding(.horizontal, 4)
                 }
             }
         }
+    }
+}
+
+// MARK: - Recent Puzzle Card
+
+private struct RecentPuzzleCard: View {
+    let puzzle: Puzzle
+
+    var body: some View {
+        VStack(spacing: 4) {
+            ZStack {
+                RoundedRectangle(cornerRadius: DS.Radius.sm)
+                    .fill(DS.Colors.surface)
+                    .frame(width: 64, height: 64)
+                    .overlay(RoundedRectangle(cornerRadius: DS.Radius.sm).strokeBorder(DS.Colors.success.opacity(0.35), lineWidth: 1))
+                StaticChessBoard(fen: puzzle.fen, flipped: !puzzle.playerIsWhite)
+                    .frame(width: 56, height: 56)
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
+            }
+            Text("#\(puzzle.id)")
+                .font(.system(size: 10, weight: .medium, design: .monospaced))
+                .foregroundStyle(DS.Colors.textPrimary)
+                .lineLimit(1)
+            Text("\(puzzle.rating)")
+                .font(.system(size: 9))
+                .foregroundStyle(puzzle.rating.difficultyColor)
+        }
+        .frame(width: 68)
     }
 }
