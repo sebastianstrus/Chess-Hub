@@ -40,7 +40,10 @@ final class SoundManager {
         if let player = audioPlayers[name] {
             player.volume = volume
             player.currentTime = 0
-            player.play()
+            // play() can activate the audio session synchronously, so keep it off the main thread.
+            DispatchQueue.global(qos: .userInitiated).async {
+                player.play()
+            }
         }
     }
 
