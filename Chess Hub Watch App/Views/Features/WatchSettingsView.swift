@@ -16,41 +16,43 @@ struct WatchSettingsView: View {
                     premiumCard
 
                     WatchSettingsSection(title: L("settings.boardTheme")) {
-                        Picker(selection: $appState.boardTheme) {
-                            ForEach(DS.BoardTheme.allCases) { theme in
-                                Text(theme.displayName).tag(theme)
-                            }
+                        NavigationLink {
+                            WatchBoardThemePickerView()
                         } label: {
-                            HStack(spacing: 6) {
-                                RoundedRectangle(cornerRadius: 3)
-                                    .fill(LinearGradient(
-                                        colors: [appState.boardTheme.lightSquare, appState.boardTheme.darkSquare],
-                                        startPoint: .topLeading, endPoint: .bottomTrailing))
-                                    .frame(width: 16, height: 16)
-                                    .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(DS.Colors.border, lineWidth: 0.5))
-                                Text(L("settings.boardTheme")).font(.system(size: 13))
+                            HStack(spacing: 8) {
+                                BoardThemeSwatch(theme: appState.boardTheme)
+                                    .frame(width: 26, height: 26)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(L("settings.boardTheme")).font(.system(size: 13, weight: .medium)).foregroundStyle(DS.Colors.textPrimary)
+                                    Text(appState.boardTheme.displayName).font(.system(size: 10)).foregroundStyle(DS.Colors.textTertiary)
+                                }
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .foregroundStyle(DS.Colors.textTertiary)
                             }
                         }
-                        .pickerStyle(.navigationLink)
-                        .tint(DS.Colors.gold)
+                        .buttonStyle(.plain)
 
                         Divider().background(DS.Colors.border)
 
-                        Picker(selection: $appState.pieceSet) {
-                            ForEach(DS.PieceSet.allCases) { set in
-                                Text(set.displayName).tag(set)
-                            }
+                        NavigationLink {
+                            WatchPieceSetPickerView()
                         } label: {
-                            HStack(spacing: 6) {
-                                Image(appState.pieceSet.assetName(colorChar: "w", typeChar: "K"))
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 16, height: 16)
-                                Text(L("settings.pieceSet")).font(.system(size: 13))
+                            HStack(spacing: 8) {
+                                PieceSetSwatch(pieceSet: appState.pieceSet, boardTheme: appState.boardTheme)
+                                    .frame(width: 26, height: 26)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(L("settings.pieceSet")).font(.system(size: 13, weight: .medium)).foregroundStyle(DS.Colors.textPrimary)
+                                    Text(appState.pieceSet.displayName).font(.system(size: 10)).foregroundStyle(DS.Colors.textTertiary)
+                                }
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .foregroundStyle(DS.Colors.textTertiary)
                             }
                         }
-                        .pickerStyle(.navigationLink)
-                        .tint(DS.Colors.gold)
+                        .buttonStyle(.plain)
                     }
 
                     WatchSettingsSection(title: L("settings.sound")) {
@@ -194,6 +196,121 @@ private struct WatchSettingsSection<Content: View>: View {
             .background(DS.Colors.surfaceElevated)
             .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
         }
+    }
+}
+
+// MARK: - Board Theme Swatch
+
+struct BoardThemeSwatch: View {
+    let theme: DS.BoardTheme
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                Rectangle().fill(theme.lightSquare)
+                Rectangle().fill(theme.darkSquare)
+            }
+            HStack(spacing: 0) {
+                Rectangle().fill(theme.darkSquare)
+                Rectangle().fill(theme.lightSquare)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 5))
+        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(DS.Colors.border, lineWidth: 0.5))
+    }
+}
+
+// MARK: - Piece Set Swatch
+
+struct PieceSetSwatch: View {
+    let pieceSet: DS.PieceSet
+    let boardTheme: DS.BoardTheme
+
+    var body: some View {
+        ZStack {
+            HStack(spacing: 0) {
+                Rectangle().fill(boardTheme.lightSquare)
+                Rectangle().fill(boardTheme.darkSquare)
+            }
+            HStack(spacing: 0) {
+                Image(pieceSet.assetName(colorChar: "w", typeChar: "K"))
+                    .resizable().scaledToFit().padding(2)
+                Image(pieceSet.assetName(colorChar: "b", typeChar: "K"))
+                    .resizable().scaledToFit().padding(2)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 5))
+        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(DS.Colors.border, lineWidth: 0.5))
+    }
+}
+
+// MARK: - Board Theme Picker
+
+struct WatchBoardThemePickerView: View {
+    @EnvironmentObject private var appState: AppState
+
+    var body: some View {
+        List {
+            ForEach(DS.BoardTheme.allCases) { theme in
+                let isSelected = appState.boardTheme == theme
+                Button {
+                    appState.boardTheme = theme
+                } label: {
+                    HStack(spacing: 10) {
+                        BoardThemeSwatch(theme: theme)
+                            .frame(width: 30, height: 30)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 5)
+                                    .strokeBorder(isSelected ? DS.Colors.gold : .clear, lineWidth: 2)
+                            )
+                        Text(theme.displayName)
+                            .foregroundStyle(DS.Colors.textPrimary)
+                        Spacer(minLength: 0)
+                        if isSelected {
+                            Image(systemName: "checkmark")
+                                .foregroundStyle(DS.Colors.gold)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .navigationTitle(L("settings.boardTheme"))
+    }
+}
+
+// MARK: - Piece Set Picker
+
+struct WatchPieceSetPickerView: View {
+    @EnvironmentObject private var appState: AppState
+
+    var body: some View {
+        List {
+            ForEach(DS.PieceSet.allCases) { set in
+                let isSelected = appState.pieceSet == set
+                Button {
+                    appState.pieceSet = set
+                } label: {
+                    HStack(spacing: 10) {
+                        PieceSetSwatch(pieceSet: set, boardTheme: appState.boardTheme)
+                            .frame(width: 30, height: 30)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 5)
+                                    .strokeBorder(isSelected ? DS.Colors.gold : .clear, lineWidth: 2)
+                            )
+                        Text(set.displayName)
+                            .foregroundStyle(DS.Colors.textPrimary)
+                        Spacer(minLength: 0)
+                        if isSelected {
+                            Image(systemName: "checkmark")
+                                .foregroundStyle(DS.Colors.gold)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .navigationTitle(L("settings.pieceSet"))
     }
 }
 
