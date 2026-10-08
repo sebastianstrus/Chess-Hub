@@ -21,7 +21,7 @@ struct WatchHomeView: View {
                 .padding(.bottom, 8)
             }
         }
-        .navigationTitle("Home")
+        .navigationTitle(L("Home"))
         .onAppear {
             withAnimation(.easeOut(duration: 0.45)) { appeared = true }
         }

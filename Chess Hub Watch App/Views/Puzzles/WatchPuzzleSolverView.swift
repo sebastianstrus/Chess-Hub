@@ -85,9 +85,9 @@ struct WatchPuzzleSolverView: View {
 
     private var statusTitle: String {
         switch state {
-        case .playing: return puzzle.playerIsWhite ? "White" : "Black"
-        case .solved:  return "Solved!"
-        case .failed:  return "Wrong"
+        case .playing: return puzzle.playerIsWhite ? L("White") : L("Black")
+        case .solved:  return L("Solved!")
+        case .failed:  return L("Wrong")
         }
     }
 

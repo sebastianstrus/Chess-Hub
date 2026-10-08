@@ -25,7 +25,7 @@ struct WatchPuzzleLibraryView: View {
                 }
             }
         }
-        .navigationTitle("Puzzles")
+        .navigationTitle(L("Puzzles"))
         .alert(L("premium.lockedAlert.title"), isPresented: $showLockedAlert) {
             Button(L("OK"), role: .cancel) { }
         } message: {

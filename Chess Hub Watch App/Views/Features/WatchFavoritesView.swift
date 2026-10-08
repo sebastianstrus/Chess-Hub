@@ -31,7 +31,7 @@ struct WatchFavoritesView: View {
                 }
             }
         }
-        .navigationTitle("Favorites")
+        .navigationTitle(L("Favorites"))
     }
 
     private func row(for puzzle: Puzzle) -> some View {
