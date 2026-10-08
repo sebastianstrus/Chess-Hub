@@ -59,6 +59,15 @@ final class WatchConnectivityManager: NSObject {
         guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
         for (key, value) in values { currentContext[key] = value }
         try? WCSession.default.updateApplicationContext(currentContext)
+        // `updateApplicationContext` is a "latest snapshot, eventually"
+        // channel — watchOS in particular throttles its delivery in the
+        // background to save power, so it can lag noticeably. When the
+        // counterpart is actively reachable, also fire a message for
+        // near-instant delivery; silently drop it otherwise since
+        // `updateApplicationContext` already guarantees eventual delivery.
+        if WCSession.default.isReachable {
+            WCSession.default.sendMessage(currentContext, replyHandler: nil, errorHandler: nil)
+        }
         #endif
     }
 
@@ -80,6 +89,12 @@ extension WatchConnectivityManager: WCSessionDelegate {
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
         for handler in contextHandlers {
             handler(applicationContext)
+        }
+    }
+
+    func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        for handler in contextHandlers {
+            handler(message)
         }
     }
 
