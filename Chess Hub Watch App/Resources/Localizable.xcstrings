@@ -10724,6 +10724,7 @@
       }
     },
     "No Favorites" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11011,6 +11012,7 @@
       }
     },
     "No puzzles" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19438,7 +19440,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Résolu !"
+            "value" : "Résolu !"
           }
         },
         "it" : {
@@ -22142,6 +22144,7 @@
       }
     },
     "Tap ♥ on any puzzle to save it here." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24237,7 +24240,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Errato"
+            "value" : "Sbagliato"
           }
         },
         "ja" : {
@@ -24255,7 +24258,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Błąd"
+            "value" : "Źle"
           }
         },
         "pt-BR" : {
