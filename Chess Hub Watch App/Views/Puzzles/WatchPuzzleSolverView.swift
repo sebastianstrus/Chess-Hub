@@ -142,7 +142,6 @@ struct WatchPuzzleSolverView: View {
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(DS.Colors.success)
                             .frame(width: 16, height: 16)
-                            .padding(.bottom, 2)
                     }
                     .buttonStyle(.plain)
                 }
@@ -151,6 +150,7 @@ struct WatchPuzzleSolverView: View {
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(DS.Colors.success)
                         .frame(width: 16, height: 16)
+                        .padding(.bottom, 2)
                 }
                 .buttonStyle(.plain)
             }
@@ -160,6 +160,7 @@ struct WatchPuzzleSolverView: View {
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(DS.Colors.danger)
                     .frame(width: 16, height: 16)
+                    .padding(.bottom, 2)
             }
             .buttonStyle(.plain)
         }
