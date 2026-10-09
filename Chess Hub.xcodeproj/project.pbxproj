@@ -68,13 +68,6 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		7D23DC6E304822CD00C01ECC /* Exceptions for "Chess Hub" folder in "DailyPuzzleWidgetExtension" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Resources/puzzles_test.json,
-			);
-			target = 7D9D4B4030234327009452BA /* DailyPuzzleWidgetExtension */;
-		};
 		7D9D4B523023432A009452BA /* Exceptions for "DailyPuzzleWidget" folder in "DailyPuzzleWidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -86,8 +79,16 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				"Chess-Hub-Info.plist",
+				Resources/puzzles_test.json,
 			);
 			target = 7DDDEE622F65B63C00858E60 /* Chess Hub */;
+		};
+		7DD6980A3079234300D0493E /* Exceptions for "Chess Hub" folder in "Chess Hub Watch App" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Resources/puzzles.json,
+			);
+			target = 7DC0E6353054855D00BA1793 /* Chess Hub Watch App */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -109,7 +110,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				7D9D4B6230234AE9009452BA /* Exceptions for "Chess Hub" folder in "Chess Hub" target */,
-				7D23DC6E304822CD00C01ECC /* Exceptions for "Chess Hub" folder in "DailyPuzzleWidgetExtension" target */,
+				7DD6980A3079234300D0493E /* Exceptions for "Chess Hub" folder in "Chess Hub Watch App" target */,
 			);
 			path = "Chess Hub";
 			sourceTree = "<group>";
