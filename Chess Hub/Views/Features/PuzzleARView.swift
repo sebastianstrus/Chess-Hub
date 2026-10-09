@@ -176,16 +176,18 @@ struct PuzzleARView: View {
 
     @ViewBuilder
     private var instructionBanner: some View {
-        let content: (iconName: String, message: String, key: String)? = {
+        let content: (iconName: String, message: String, movesCount: Int?, key: String)? = {
             if !surfaceDetected {
-                return ("viewfinder", L( "Move your device to detect a horizontal surface"), "surface")
+                return ("viewfinder", L( "Move your device to detect a horizontal surface"), nil, "surface")
             } else if !boardPlaced {
-                return ("hand.tap.fill", L( "Tap on the surface to place the chess board"), "place")
+                return ("hand.tap.fill", L( "Tap on the surface to place the chess board"), nil, "place")
             } else if solveState == .playing {
+                let movesCount = (currentPuzzle.playerMoves.count + 1) / 2
                 return ("hand.tap.fill",
                         currentPuzzle.playerIsWhite
                             ? L( "White to move!")
                             : L( "Black to move!"),
+                        movesCount,
                         "playing")
             } else {
                 return nil
@@ -197,10 +199,18 @@ struct PuzzleARView: View {
                 Image(systemName: content.iconName)
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(DS.Colors.gold)
-                Text(content.message)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(DS.Colors.textPrimary)
-                    .multilineTextAlignment(.leading)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(content.message)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(DS.Colors.textPrimary)
+                        .multilineTextAlignment(.leading)
+                    if let movesCount = content.movesCount {
+                        Text(L("Find \(movesCount) move\(movesCount == 1 ? "" : "s")"))
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(DS.Colors.textPrimary)
+                            .multilineTextAlignment(.leading)
+                    }
+                }
                 Spacer(minLength: 0)
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) {
