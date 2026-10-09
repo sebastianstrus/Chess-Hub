@@ -120,6 +120,7 @@ struct PuzzleARView: View {
             customTopBar
         }
         .toolbar(.hidden, for: .tabBar)
+        .statusBarHidden()
     }
 
     // MARK: - Custom Top Bar
