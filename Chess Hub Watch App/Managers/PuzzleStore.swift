@@ -684,7 +684,13 @@ class PuzzleStore {
 
     // MARK: - Watch Connectivity
 
-    private func broadcastSharedStats() {
+    /// Re-pushes the current solved/favorite/premium snapshot to the paired
+    /// device. Called on every local mutation, but also worth calling when
+    /// the app returns to the foreground: if the paired device was
+    /// unreachable during the last mutation, this nudges a fresh exchange
+    /// (and an instant message, not just the throttled application context)
+    /// as soon as both sides are active again.
+    func broadcastSharedStats() {
         connectivity.send(solvedIDs: solvedIDs, recentlySolvedIDs: recentlySolvedIDs, favoriteIDs: favoriteIDs, resetAt: sharedStatsResetAt)
     }
 

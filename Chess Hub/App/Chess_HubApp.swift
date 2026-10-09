@@ -40,6 +40,10 @@ struct Chess_HubApp: App {
             // new day picks a fresh puzzle without requiring a relaunch.
             if newPhase == .active {
                 store.refreshDailyPuzzleIfNeeded()
+                // Nudge a fresh Watch Connectivity exchange so solved/favorite
+                // state reconciles as soon as both devices are active, rather
+                // than waiting for the next local mutation to trigger a push.
+                store.broadcastSharedStats()
             }
         }
     }
