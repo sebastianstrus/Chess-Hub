@@ -267,6 +267,7 @@ struct CategoryListRow: View {
                 }
                 Text(theme.description).font(.system(size: 13)).foregroundColor(DS.Colors.textTertiary).lineLimit(1)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 2) {
                 Text("\(count)").font(.system(size: 18, weight: .bold, design: .rounded))
                     .foregroundColor(isLocked ? DS.Colors.textSecondary : theme.gradient[0])
