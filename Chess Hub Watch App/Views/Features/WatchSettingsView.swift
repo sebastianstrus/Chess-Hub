@@ -4,6 +4,7 @@ struct WatchSettingsView: View {
     @EnvironmentObject private var appState: AppState
     @Environment(PuzzleStore.self) private var store
     @Environment(SubscriptionManager.self) private var subs
+    @State private var showPermissionDeniedAlert = false
 
     var body: some View {
         ZStack {
@@ -53,6 +54,41 @@ struct WatchSettingsView: View {
                             }
                         }
                         .buttonStyle(.plain)
+                    }
+
+                    WatchSettingsSection(title: L("settings.dailyReminder")) {
+                        Toggle(isOn: Binding(
+                            get: { appState.dailyReminderEnabled },
+                            set: { newValue in
+                                appState.toggleDailyReminder(newValue) { denied in
+                                    if denied {
+                                        showPermissionDeniedAlert = true
+                                    }
+                                }
+                            }
+                        )) {
+                            Text(L("settings.dailyReminder")).font(.system(size: 13))
+                        }
+                        .tint(DS.Colors.gold)
+
+                        if appState.dailyReminderEnabled {
+                            Divider().background(DS.Colors.border)
+
+                            HStack {
+                                Text(L("settings.reminderTime")).font(.system(size: 13))
+                                Spacer(minLength: 0)
+                                DatePicker(
+                                    "",
+                                    selection: Binding(
+                                        get: { appState.dailyReminderTime },
+                                        set: { appState.updateReminderTime($0) }
+                                    ),
+                                    displayedComponents: .hourAndMinute
+                                )
+                                .labelsHidden()
+                                .tint(DS.Colors.gold)
+                            }
+                        }
                     }
 
                     WatchSettingsSection(title: L("settings.sound")) {
@@ -112,6 +148,11 @@ struct WatchSettingsView: View {
             }
         }
         .navigationTitle(L("tab.settings"))
+        .alert(L("settings.permissionDenied.title"), isPresented: $showPermissionDeniedAlert) {
+            Button(L("settings.cancel"), role: .cancel) { }
+        } message: {
+            Text(L("settings.permissionDenied.message"))
+        }
     }
 
     private func settingsRow(icon: String, title: String, subtitle: String? = nil) -> some View {
