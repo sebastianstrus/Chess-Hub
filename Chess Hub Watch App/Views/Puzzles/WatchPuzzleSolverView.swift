@@ -51,12 +51,13 @@ struct WatchPuzzleSolverView: View {
             VStack(spacing: 0) {
                 headerRow
                     .frame(height: statusBarHeight, alignment: .center)
-                    // The system clock sits a roughly constant ~19pt above the
-                    // bottom of the safe-area band, not at the band's midpoint —
-                    // measured empirically across 40mm/46mm/49mm simulators (a
-                    // flat offset tuned on one size drifted ~5pt out of
-                    // alignment on smaller watches with a shorter band).
-                    .offset(y: statusBarHeight / 2 - 19)
+                    // The system clock's vertical center isn't a fixed distance
+                    // from the band's midpoint or its bottom edge — pixel-measured
+                    // on 40mm/46mm/49mm simulators, clock center vs. band height
+                    // fits a line (clockCenter ≈ 0.869 * band - 13.23) much more
+                    // closely than either a flat offset or a bottom-anchored one,
+                    // both of which drifted a couple points on the 40mm band.
+                    .offset(y: 0.369 * statusBarHeight - 13.23)
 
                 GeometryReader { geo in
                     let size = min(geo.size.width, geo.size.height) * 0.92
