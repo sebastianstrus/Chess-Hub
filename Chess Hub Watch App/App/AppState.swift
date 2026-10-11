@@ -57,6 +57,9 @@ class AppState: ObservableObject {
     /// Set from `.onOpenURL` when the user taps the widget or the daily
     /// puzzle notification. `RootView` observes this and presents the
     /// daily puzzle over whatever is currently on screen.
+    /// Set when the user taps the daily puzzle notification. `RootTabView`
+    /// observes this and presents the daily puzzle over whatever is
+    /// currently on screen.
     @Published var showDailyPuzzle: Bool = false
 
     func handleDeepLink(_ url: URL) {
@@ -182,12 +185,18 @@ class AppState: ObservableObject {
             NotificationManager.shared.requestPermissionAndSchedule(at: dailyReminderTime) { _, _ in }
         }
 
+        // Route taps on the daily puzzle reminder notification to the daily
+        // puzzle solver, same as the iPhone app.
+        NotificationCenter.default.addObserver(
+            forName: .openDailyPuzzleIntent,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.showDailyPuzzle = true
+        }
     }
 }
 
-// Stub for the notification name used by the iPhone AppIntent. The watch app
-// doesn't ship the AppIntent yet, but AppState listens for it — declaring
-// the name here keeps everything compiling.
 extension Notification.Name {
     static let openDailyPuzzleIntent = Notification.Name("openDailyPuzzleIntent")
 }

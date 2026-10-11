@@ -84,7 +84,7 @@ class NotificationManager {
         // Deep link so tapping the notification opens the daily puzzle,
         // the same as tapping the widget.
         content.userInfo = [
-            "deepLink": SharedStorage.dailyPuzzleDeepLink.absoluteString
+            NotificationDelegate.deepLinkUserInfoKey: SharedStorage.dailyPuzzleDeepLink.absoluteString
         ]
         
         // Extract hour and minute from the provided time

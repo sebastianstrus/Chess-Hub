@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct Chess_Hub_Watch_Watch_AppApp: App {
@@ -6,6 +7,11 @@ struct Chess_Hub_Watch_Watch_AppApp: App {
     @State private var store = PuzzleStore()
     @State private var subscriptions = SubscriptionManager()
     @Environment(\.scenePhase) private var scenePhase
+
+    init() {
+        // Route notification taps through the shared deep link pipeline.
+        UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
+    }
 
     var body: some Scene {
         WindowGroup {

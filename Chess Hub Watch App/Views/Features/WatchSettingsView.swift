@@ -74,9 +74,8 @@ struct WatchSettingsView: View {
                         if appState.dailyReminderEnabled {
                             Divider().background(DS.Colors.border)
 
-                            HStack {
+                            VStack(alignment: .leading, spacing: 6) {
                                 Text(L("settings.reminderTime")).font(.system(size: 13))
-                                Spacer(minLength: 0)
                                 DatePicker(
                                     "",
                                     selection: Binding(
@@ -87,6 +86,7 @@ struct WatchSettingsView: View {
                                 )
                                 .labelsHidden()
                                 .tint(DS.Colors.gold)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                             }
                         }
                     }
