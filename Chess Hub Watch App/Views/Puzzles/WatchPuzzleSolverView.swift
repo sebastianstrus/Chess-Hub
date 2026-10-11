@@ -37,30 +37,42 @@ struct WatchPuzzleSolverView: View {
     private var isFav: Bool { store.isFavorite(puzzle.id) }
 
     var body: some View {
-        VStack(spacing: 0) {
-            headerRow
-                .frame(height: 38, alignment: .bottom)
+        // Measured before `.ignoresSafeArea` below discards it, so this is the
+        // real per-device status-bar/clock band height rather than a constant
+        // tuned for one screen size (which drifted on larger watches).
+        GeometryReader { outerGeo in
+            let statusBarHeight = outerGeo.safeAreaInsets.top
 
-            GeometryReader { geo in
-                let size = min(geo.size.width, geo.size.height) * 0.91
-                ZStack {
-                    WatchChessBoardView(
-                        state: boardState,
-                        flipped: !puzzle.playerIsWhite,
-                        selected: $selected,
-                        legalMoves: legalMoves,
-                        onSquareTap: handleTap
-                    )
-                    .frame(width: size, height: size)
+            VStack(spacing: 0) {
+                headerRow
+                    .frame(height: statusBarHeight, alignment: .center)
+                    // The system clock's visual center sits a few points below the
+                    // exact midpoint of the status-bar band; this nudge is a fixed
+                    // typographic offset (not a per-device band-size guess), so it
+                    // should hold across watch sizes.
+                    .offset(y: 3)
 
-                    if pendingPromotion != nil {
-                        promotionPicker(size: size)
+                GeometryReader { geo in
+                    let size = min(geo.size.width, geo.size.height) * 0.92
+                    ZStack {
+                        WatchChessBoardView(
+                            state: boardState,
+                            flipped: !puzzle.playerIsWhite,
+                            selected: $selected,
+                            legalMoves: legalMoves,
+                            onSquareTap: handleTap
+                        )
+                        .frame(width: size, height: size)
+
+                        if pendingPromotion != nil {
+                            promotionPicker(size: size)
+                        }
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
+            .ignoresSafeArea(edges: [.horizontal, .top, .bottom])
         }
-        .ignoresSafeArea(edges: [.horizontal, .top, .bottom])
         .navigationBarBackButtonHidden(true)
         .gesture(edgeSwipeBackGesture)
         .onAppear(perform: setupIfNeeded)
@@ -99,13 +111,11 @@ struct WatchPuzzleSolverView: View {
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(DS.Colors.success)
                 .accessibilityLabel(L("Solved!"))
-                .padding(.bottom, 2)
         case .failed:
             Image(systemName: "xmark.circle.fill")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(DS.Colors.danger)
                 .accessibilityLabel(L("Wrong"))
-                .padding(.bottom, 2)
         }
     }
 
@@ -114,7 +124,7 @@ struct WatchPuzzleSolverView: View {
     // on top). We can't use .toolbar on this pushed watchOS view — it
     // triggers a PUICStackedNavigationBar assertion.
     private var headerRow: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
+        HStack(alignment: .center, spacing: 4) {
             statusIcon
             Spacer(minLength: 4)
             controlsOverlay
@@ -158,7 +168,6 @@ struct WatchPuzzleSolverView: View {
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(DS.Colors.success)
                         .frame(width: 16, height: 16)
-                        .padding(.bottom, 2)
                 }
                 .buttonStyle(.plain)
             }
@@ -168,7 +177,6 @@ struct WatchPuzzleSolverView: View {
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(DS.Colors.danger)
                     .frame(width: 16, height: 16)
-                    .padding(.bottom, 2)
             }
             .buttonStyle(.plain)
         }
