@@ -93,6 +93,14 @@ enum SharedStorage {
         return Bundle(path: path) ?? .main
     }
 
+    /// Locale matching the selected language, used so plural-category
+    /// selection (e.g. Polish "few" vs. "many") follows the in-app language
+    /// override instead of the system's locale when they differ.
+    static var localizationLocale: Locale {
+        guard let code = readLanguageCode() else { return .current }
+        return Locale(identifier: code)
+    }
+
     // MARK: Interactive puzzle progress
 
     static func writeWidgetPuzzleProgress(_ progress: WidgetPuzzleProgress?) {
@@ -125,7 +133,7 @@ enum SharedStorage {
 /// Mirrors the main app's `L(_:)` helper — see `SharedStorage.localizationBundle`
 /// for why the widget can't just rely on `String(localized:)`'s default bundle.
 func WL(_ key: String.LocalizationValue) -> String {
-    String(localized: key, bundle: SharedStorage.localizationBundle)
+    String(localized: key, bundle: SharedStorage.localizationBundle, locale: SharedStorage.localizationLocale)
 }
 
 struct DailyPuzzleSnapshot: Codable, Equatable {

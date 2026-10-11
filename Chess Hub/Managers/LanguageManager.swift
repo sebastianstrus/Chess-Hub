@@ -129,10 +129,10 @@ final class LanguageManager {
 /// effect immediately, instead of using the system's cached preferred locale.
 @MainActor
 func L(_ key: String.LocalizationValue) -> String {
-    String(localized: key, bundle: LanguageManager.shared.bundle)
+    String(localized: key, bundle: LanguageManager.shared.bundle, locale: LanguageManager.shared.interfaceLocale)
 }
 
 @MainActor
 func L(_ key: StaticString, defaultValue: String.LocalizationValue) -> String {
-    String(localized: key, defaultValue: defaultValue, bundle: LanguageManager.shared.bundle)
+    String(localized: key, defaultValue: defaultValue, bundle: LanguageManager.shared.bundle, locale: LanguageManager.shared.interfaceLocale)
 }

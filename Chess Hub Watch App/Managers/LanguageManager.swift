@@ -64,6 +64,14 @@ final class LanguageManager {
         return Bundle(path: path) ?? .main
     }
 
+    /// Locale matching the selected language, used so plural-category
+    /// selection (e.g. Polish "few" vs. "many") follows the in-app language
+    /// override instead of the system's locale when they differ.
+    var interfaceLocale: Locale {
+        guard let language else { return .current }
+        return Locale(identifier: language.code)
+    }
+
     /// Human-readable name of the language currently used by the app UI. Uses
     /// the user's override if set, otherwise the effective bundle localization.
     var displayName: String {
@@ -85,5 +93,5 @@ final class LanguageManager {
 /// effect immediately, instead of using the system's cached preferred locale.
 @MainActor
 func L(_ key: String.LocalizationValue) -> String {
-    String(localized: key, bundle: LanguageManager.shared.bundle)
+    String(localized: key, bundle: LanguageManager.shared.bundle, locale: LanguageManager.shared.interfaceLocale)
 }

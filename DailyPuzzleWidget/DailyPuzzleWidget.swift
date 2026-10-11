@@ -730,26 +730,19 @@ struct DailyPuzzleWidgetEntryView: View {
                         .foregroundStyle(.white)
                 }
                 Spacer()
-                VStack(alignment: .trailing, spacing: 8) {
-                    HStack(spacing: 5) {
-                        Image(systemName: "star.fill")
-                            .font(.system(size: 13))
-                        Text("\(snapshot.rating)")
-                            .font(.system(size: 16, weight: .semibold))
-                    }
-                    .foregroundStyle(Color.widgetGold)
-                    if entry.isSolved {
-                        Text(WL("Puzzle solved!"))
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.7))
-                    }
+                HStack(spacing: 5) {
+                    Image(systemName: "star.fill")
+                        .font(.system(size: 13))
+                    Text("\(snapshot.rating)")
+                        .font(.system(size: 16, weight: .semibold))
                 }
+                .foregroundStyle(Color.widgetGold)
                 resetButton(iconSize: 18, dimension: 34)
             }
             // A full-width sibling row (not nested in the column above) so
-            // the trailing Spacer can push "Find N moves" all the way to
-            // the right edge instead of wrapping inside the narrow left
-            // column.
+            // the trailing Spacer can push "Find N moves"/"Puzzle solved!"
+            // all the way to the right edge instead of wrapping inside the
+            // narrow left column.
             HStack(spacing: 6) {
                 Text(snapshot.playerIsWhite
                      ? WL("White to move")
@@ -757,8 +750,12 @@ struct DailyPuzzleWidgetEntryView: View {
                     .font(.system(size: 16))
                     .lineLimit(1)
                     .foregroundStyle(.white.opacity(0.7))
-                if !entry.isSolved {
-                    Spacer()
+                Spacer()
+                if entry.isSolved {
+                    Text(WL("Puzzle solved!"))
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.7))
+                } else {
                     HStack(spacing: 4) {
                         Image(systemName: "arrow.right.circle.fill")
                             .font(.system(size: 13))
