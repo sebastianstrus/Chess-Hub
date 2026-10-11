@@ -83,19 +83,29 @@ struct WatchPuzzleSolverView: View {
 
     // MARK: - Header
 
-    private var statusTitle: String {
+    // Icon in place of a text label ("White"/"Black"/"Solved!"/"Wrong") —
+    // those strings wrap to two lines in some locales and crowd the header.
+    @ViewBuilder
+    private var statusIcon: some View {
         switch state {
-        case .playing: return puzzle.playerIsWhite ? L("White") : L("Black")
-        case .solved:  return L("Solved!")
-        case .failed:  return L("Wrong")
-        }
-    }
-
-    private var statusColor: Color {
-        switch state {
-        case .playing: return .white
-        case .solved:  return DS.Colors.success
-        case .failed:  return DS.Colors.danger
+        case .playing:
+            Circle()
+                .fill(puzzle.playerIsWhite ? Color.white : Color.black)
+                .overlay(Circle().stroke(Color.white.opacity(0.5), lineWidth: 1))
+                .frame(width: 14, height: 14)
+                .accessibilityLabel(puzzle.playerIsWhite ? L("White") : L("Black"))
+        case .solved:
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(DS.Colors.success)
+                .accessibilityLabel(L("Solved!"))
+                .padding(.bottom, 2)
+        case .failed:
+            Image(systemName: "xmark.circle.fill")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(DS.Colors.danger)
+                .accessibilityLabel(L("Wrong"))
+                .padding(.bottom, 2)
         }
     }
 
@@ -105,9 +115,7 @@ struct WatchPuzzleSolverView: View {
     // triggers a PUICStackedNavigationBar assertion.
     private var headerRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(statusTitle)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(statusColor)
+            statusIcon
             Spacer(minLength: 4)
             controlsOverlay
         }
