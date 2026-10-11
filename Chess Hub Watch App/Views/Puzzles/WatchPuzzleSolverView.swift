@@ -42,6 +42,11 @@ struct WatchPuzzleSolverView: View {
         // tuned for one screen size (which drifted on larger watches).
         GeometryReader { outerGeo in
             let statusBarHeight = outerGeo.safeAreaInsets.top
+            // The row's own text/icons only fill a portion of the status-bar
+            // band — the rest is empty inset below them. Lifting the board up
+            // into that unused slice (bounded well clear of the row's visible
+            // content) brings it closer to the header on any watch size.
+            let boardLift = statusBarHeight * 0.2
 
             VStack(spacing: 0) {
                 headerRow
@@ -70,6 +75,7 @@ struct WatchPuzzleSolverView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 }
+                .offset(y: -boardLift)
             }
             .ignoresSafeArea(edges: [.horizontal, .top, .bottom])
         }
