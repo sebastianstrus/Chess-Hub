@@ -16,6 +16,7 @@ enum SharedStorage {
     static let dailyPuzzleSolvedDateKey = "dailyPuzzleSolvedDate"
     static let boardThemeKey = "sharedBoardTheme"
     static let pieceSetKey = "sharedPieceSet"
+    static let languageCodeKey = "sharedLanguageCode"
     static let widgetSolvedCountKey = "widgetSolvedCount"
     /// Timestamp of the most recent "solve again" reset triggered from the
     /// interactive widget's again-button. Tracked separately from
@@ -112,6 +113,16 @@ enum SharedStorage {
 
     static func readPieceSet() -> String? {
         defaults.string(forKey: pieceSetKey)
+    }
+
+    // MARK: Language
+
+    /// Mirrors `LanguageManager`'s selected language code into the App
+    /// Group so the widget extension (a separate process, with its own
+    /// locale caching) can follow the in-app language picker instead of
+    /// falling back to the system locale.
+    static func writeLanguageCode(_ code: String) {
+        defaults.set(code, forKey: languageCodeKey)
     }
 
     // MARK: Widget interactive progress

@@ -341,8 +341,8 @@ struct DailyPuzzleWidgetEntryView: View {
                 .font(.system(size: 14))
                 .foregroundStyle(snapshot.playerIsWhite ? Color.white : Color.white.opacity(0.5))
             Text(snapshot.playerIsWhite
-                 ? String(localized: "White to move")
-                 : String(localized: "Black to move"))
+                 ? WL("White to move")
+                 : WL("Black to move"))
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(.white)
             Spacer()
@@ -350,7 +350,7 @@ struct DailyPuzzleWidgetEntryView: View {
                 Image(systemName: "arrow.right.circle.fill")
                     .font(.system(size: 12))
                     .foregroundStyle(Color.widgetGold)
-                Text("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")")
+                Text(WL("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")"))
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.white.opacity(0.7))
             }
@@ -371,7 +371,7 @@ struct DailyPuzzleWidgetEntryView: View {
                     .font(.system(size: 8, weight: .bold))
                     .foregroundStyle(.white)
             }
-            Text(String(localized: "Puzzle solved!"))
+            Text(WL("Puzzle solved!"))
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(.white)
             Spacer()
@@ -399,7 +399,7 @@ struct DailyPuzzleWidgetEntryView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(String(localized: "Solve again"))
+        .accessibilityLabel(WL("Solve again"))
     }
 
     // MARK: Extra Large Portrait (interactive)
@@ -563,7 +563,7 @@ struct DailyPuzzleWidgetEntryView: View {
         let playerMovesCount = (snapshot.moves?.count ?? 0) / 2
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Text(String(localized: "DAILY PUZZLE"))
+                Text(WL("DAILY PUZZLE"))
                     .font(.system(size: 13, weight: .bold))
                     .tracking(1.4)
                     .foregroundStyle(Color.widgetGold)
@@ -573,7 +573,7 @@ struct DailyPuzzleWidgetEntryView: View {
                 Spacer()
                 resetButton(iconSize: 18, dimension: 34)
             }
-            Text(String(localized: "Puzzle #\(snapshot.id)"))
+            Text(WL("Puzzle #\(snapshot.id)"))
                 .font(.system(size: 20, weight: .semibold))
                 .lineLimit(1)
                 .foregroundStyle(.white)
@@ -585,13 +585,13 @@ struct DailyPuzzleWidgetEntryView: View {
             }
             .foregroundStyle(Color.widgetGold)
             Text(snapshot.playerIsWhite
-                 ? String(localized: "White to move")
-                 : String(localized: "Black to move"))
+                 ? WL("White to move")
+                 : WL("Black to move"))
                 .font(.system(size: 16))
                 .lineLimit(1)
                 .foregroundStyle(.white.opacity(0.7))
             if entry.isSolved {
-                Text(String(localized: "Puzzle solved!"))
+                Text(WL("Puzzle solved!"))
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(.white.opacity(0.7))
             } else {
@@ -599,7 +599,7 @@ struct DailyPuzzleWidgetEntryView: View {
                     Image(systemName: "arrow.right.circle.fill")
                         .font(.system(size: 13))
                         .foregroundStyle(Color.widgetGold)
-                    Text("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")")
+                    Text(WL("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")"))
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(.white.opacity(0.7))
                 }
@@ -619,7 +619,7 @@ struct DailyPuzzleWidgetEntryView: View {
 
     private func themesRow(_ themes: [String]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(String(localized: "Themes"))
+            Text(WL("Themes"))
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Color.widgetTextSecondary)
 
@@ -699,7 +699,7 @@ struct DailyPuzzleWidgetEntryView: View {
             HStack(spacing: 6) {
                 Image(systemName: "arrow.up.forward.app")
                     .font(.system(size: 12, weight: .semibold))
-                Text(String(localized: "Solve in App"))
+                Text(WL("Solve in App"))
                     .font(.system(size: 13, weight: .semibold))
             }
             .foregroundStyle(.white)
@@ -716,7 +716,7 @@ struct DailyPuzzleWidgetEntryView: View {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
-                        Text(String(localized: "DAILY PUZZLE"))
+                        Text(WL("DAILY PUZZLE"))
                             .font(.system(size: 13, weight: .bold))
                             .tracking(1.4)
                             .foregroundStyle(Color.widgetGold)
@@ -724,7 +724,7 @@ struct DailyPuzzleWidgetEntryView: View {
                             solvedDot
                         }
                     }
-                    Text(String(localized: "Puzzle #\(snapshot.id)"))
+                    Text(WL("Puzzle #\(snapshot.id)"))
                         .font(.system(size: 20, weight: .semibold))
                         .lineLimit(1)
                         .foregroundStyle(.white)
@@ -739,7 +739,7 @@ struct DailyPuzzleWidgetEntryView: View {
                     }
                     .foregroundStyle(Color.widgetGold)
                     if entry.isSolved {
-                        Text(String(localized: "Puzzle solved!"))
+                        Text(WL("Puzzle solved!"))
                             .font(.system(size: 14, weight: .medium))
                             .foregroundStyle(.white.opacity(0.7))
                     }
@@ -752,8 +752,8 @@ struct DailyPuzzleWidgetEntryView: View {
             // column.
             HStack(spacing: 6) {
                 Text(snapshot.playerIsWhite
-                     ? String(localized: "White to move")
-                     : String(localized: "Black to move"))
+                     ? WL("White to move")
+                     : WL("Black to move"))
                     .font(.system(size: 16))
                     .lineLimit(1)
                     .foregroundStyle(.white.opacity(0.7))
@@ -763,7 +763,7 @@ struct DailyPuzzleWidgetEntryView: View {
                         Image(systemName: "arrow.right.circle.fill")
                             .font(.system(size: 13))
                             .foregroundStyle(Color.widgetGold)
-                        Text("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")")
+                        Text(WL("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")"))
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(.white.opacity(0.7))
                     }
@@ -798,7 +798,7 @@ struct DailyPuzzleWidgetEntryView: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
-                        Text(String(localized: "DAILY PUZZLE"))
+                        Text(WL("DAILY PUZZLE"))
                             .font(.system(size: 10, weight: .bold))
                             .tracking(1.2)
                             .foregroundStyle(Color.widgetGold)
@@ -806,13 +806,13 @@ struct DailyPuzzleWidgetEntryView: View {
                             solvedDot
                         }
                     }
-                    Text(String(localized: "Puzzle #\(snapshot.id)"))
+                    Text(WL("Puzzle #\(snapshot.id)"))
                         .font(.system(size: 14, weight: .semibold))
                         .lineLimit(1)
                         .foregroundStyle(.white)
                     Text(snapshot.playerIsWhite
-                         ? String(localized: "White to move")
-                         : String(localized: "Black to move"))
+                         ? WL("White to move")
+                         : WL("Black to move"))
                         .font(.system(size: 11))
                         .foregroundStyle(.white.opacity(0.7))
                     HStack(spacing: 4) {
@@ -849,7 +849,7 @@ struct DailyPuzzleWidgetEntryView: View {
             Image(systemName: "square.grid.3x3")
                 .font(.system(size: 28))
                 .foregroundStyle(.secondary)
-            Text(String(localized: "Open Chess Hub"))
+            Text(WL("Open Chess Hub"))
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -1310,7 +1310,7 @@ extension String {
     /// back to `camelCaseToWords()` for any tag not yet in the table.
     var localizedPuzzleThemeName: String {
         let key = Self.puzzleThemeTagDisplayNames[self] ?? camelCaseToWords()
-        return String(localized: String.LocalizationValue(key))
+        return String(localized: String.LocalizationValue(key), bundle: SharedStorage.localizationBundle)
     }
 
     private static let puzzleThemeTagDisplayNames: [String: String] = [

@@ -526,7 +526,7 @@ class PuzzleStore {
     // MARK: - Load JSON
 
     private func load() {
-        guard let url = Bundle.main.url(forResource: "puzzles", withExtension: "json"),
+        guard let url = Bundle.main.url(forResource: "puzzles_test", withExtension: "json"),
               let data = try? Data(contentsOf: url) else {
             isLoading = false
             return

@@ -14,6 +14,7 @@ enum SharedStorage {
     static let dailyPuzzleSolvedDateKey = "dailyPuzzleSolvedDate"
     static let boardThemeKey = "sharedBoardTheme"
     static let pieceSetKey = "sharedPieceSet"
+    static let languageCodeKey = "sharedLanguageCode"
     static let widgetPuzzleProgressKey = "widgetPuzzleProgress"
     static let widgetSolvedCountKey = "widgetSolvedCount"
     /// Timestamp of the most recent "solve again" reset triggered from the
@@ -72,6 +73,26 @@ enum SharedStorage {
         defaults.string(forKey: pieceSetKey)
     }
 
+    // MARK: Language
+
+    static func readLanguageCode() -> String? {
+        defaults.string(forKey: languageCodeKey)
+    }
+
+    /// The `.lproj` bundle matching the app's selected interface language
+    /// (see `LanguageManager` in the main app). The widget extension is a
+    /// separate process whose `String(localized:)`/`Text(_:)` calls resolve
+    /// their locale once per process from the system locale, so matching
+    /// the in-app picker requires passing this bundle explicitly — same
+    /// reasoning as the main app's `L(_:)` helper.
+    static var localizationBundle: Bundle {
+        guard let code = readLanguageCode(),
+              let path = Bundle.main.path(forResource: code, ofType: "lproj") else {
+            return .main
+        }
+        return Bundle(path: path) ?? .main
+    }
+
     // MARK: Interactive puzzle progress
 
     static func writeWidgetPuzzleProgress(_ progress: WidgetPuzzleProgress?) {
@@ -98,6 +119,13 @@ enum SharedStorage {
         let current = defaults.integer(forKey: widgetSolvedCountKey)
         defaults.set(current + 1, forKey: widgetSolvedCountKey)
     }
+}
+
+/// Looks up a localized string using the app's selected interface language.
+/// Mirrors the main app's `L(_:)` helper — see `SharedStorage.localizationBundle`
+/// for why the widget can't just rely on `String(localized:)`'s default bundle.
+func WL(_ key: String.LocalizationValue) -> String {
+    String(localized: key, bundle: SharedStorage.localizationBundle)
 }
 
 struct DailyPuzzleSnapshot: Codable, Equatable {

@@ -85,6 +85,8 @@ final class LanguageManager {
     var language: AppLanguage {
         didSet {
             UserDefaults.standard.set(language.rawValue, forKey: languageKey)
+            SharedStorage.writeLanguageCode(language.code)
+            SharedStorage.reloadWidgetTimelines()
         }
     }
 
@@ -106,6 +108,9 @@ final class LanguageManager {
     init() {
         let stored = UserDefaults.standard.string(forKey: languageKey)
         self.language = stored.flatMap { AppLanguage(rawValue: $0) } ?? LanguageManager.detectedLanguage()
+        // Keep the App Group in sync even when the language didn't change
+        // this launch, so the widget has a value to read from first boot.
+        SharedStorage.writeLanguageCode(language.code)
     }
 
     private static func detectedLanguage() -> AppLanguage {
