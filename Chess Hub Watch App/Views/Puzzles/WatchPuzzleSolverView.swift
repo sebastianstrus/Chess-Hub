@@ -132,18 +132,18 @@ struct WatchPuzzleSolverView: View {
     private var headerRow: some View {
         HStack(alignment: .center, spacing: 4) {
             statusIcon
-            Spacer(minLength: 4)
+            Spacer(minLength: 0)
             controlsOverlay
         }
-        .padding(.leading, 22)
-        .padding(.trailing, 76)
+        .padding(.leading, 16)
+        .padding(.trailing, 66)
     }
 
     @ViewBuilder
     private var controlsOverlay: some View {
         switch state {
         case .playing:
-            HStack(spacing: 4) {
+            HStack(spacing: 8) {
                 Text("\(moveIndex / 2 + 1)/\((puzzle.playerMoves.count + 1) / 2)")
                     .font(.system(size: 15, weight: .medium, design: .monospaced))
                     .foregroundStyle(.white)
