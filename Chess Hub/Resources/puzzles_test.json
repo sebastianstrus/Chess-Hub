@@ -1,26 +1,21 @@
 [
     {
-        "id": "6LOOB",
-        "fen": "3r4/pk1P4/8/6r1/2R5/7K/8/3R4 b - - 2 42",
+        "id": "0ggbe",
+        "fen": "1B5k/2p3p1/1p3n1p/8/P7/1Q3B2/1P1rp1PP/6qK w - - 0 37",
         "moves": [
-          "g5g7",
-          "d1b1",
-          "b7a8",
-          "c4c8",
-          "d8c8",
-          "d7c8q"
+          "h1g1",
+          "e2e1q"
         ],
-        "rating": 1353,
-        "popularity": 96,
+        "rating": 1209,
+        "popularity": 98,
         "themes": [
           "advancedPawn",
           "endgame",
-          "long",
           "mate",
-          "mateIn3",
-          "promotion",
-          "rookEndgame"
+          "mateIn1",
+          "oneMove",
+          "promotion"
         ],
-        "gameUrl": "https://lichess.org/zMTTr57o/black#84"
+        "gameUrl": "https://lichess.org/vhqEP8oU#73"
       }
 ]

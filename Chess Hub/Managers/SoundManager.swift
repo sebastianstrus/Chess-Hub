@@ -42,21 +42,23 @@ final class SoundManager {
     
     /// Configure audio session to play sounds
     private func configureAudioSession() {
-        let audioSession = AVAudioSession.sharedInstance()
-        do {
-            try audioSession.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
-        } catch {
-            print("⚠️ Failed to configure audio session: \(error.localizedDescription)")
-        }
-        
-        if #available(iOS 27.0, *) {
-            audioSession.activate(options: []) { _, error in
-                if let error {
-                    print("⚠️ Failed to activate audio session: \(error.localizedDescription)")
-                }
+        // setCategory/setActive are blocking calls that can hang the UI if run
+        // on the main thread, so configure the session entirely off-main.
+        DispatchQueue.global(qos: .userInitiated).async {
+            let audioSession = AVAudioSession.sharedInstance()
+            do {
+                try audioSession.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+            } catch {
+                print("⚠️ Failed to configure audio session: \(error.localizedDescription)")
             }
-        } else {
-            DispatchQueue.global(qos: .userInitiated).async {
+            
+            if #available(iOS 27.0, *) {
+                audioSession.activate(options: []) { _, error in
+                    if let error {
+                        print("⚠️ Failed to activate audio session: \(error.localizedDescription)")
+                    }
+                }
+            } else {
                 do {
                     try audioSession.setActive(true)
                 } catch {
