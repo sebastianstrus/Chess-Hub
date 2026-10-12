@@ -47,8 +47,23 @@ final class WatchConnectivityManager: NSObject {
         guard WCSession.isSupported() else { return }
         WCSession.default.delegate = self
         WCSession.default.activate()
+        // `didReceiveApplicationContext` only fires for a *new* delivery, not
+        // for context the counterpart already sent in a previous session.
+        // watchOS in particular tears this app down often, so without
+        // replaying the persisted context here, every cold start would
+        // forget state (like premium status) until the phone happens to
+        // send something again.
+        replayReceivedContext()
         #endif
     }
+
+    #if canImport(WatchConnectivity)
+    private func replayReceivedContext() {
+        let context = WCSession.default.receivedApplicationContext
+        guard !context.isEmpty else { return }
+        for handler in contextHandlers { handler(context) }
+    }
+    #endif
 
     func addContextHandler(_ handler: @escaping ([String: Any]) -> Void) {
         contextHandlers.append(handler)
@@ -84,7 +99,11 @@ final class WatchConnectivityManager: NSObject {
 
 #if canImport(WatchConnectivity)
 extension WatchConnectivityManager: WCSessionDelegate {
-    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
+    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+        // Activation is asynchronous, so re-check here too in case the
+        // persisted context wasn't loaded yet when `activate()` returned.
+        replayReceivedContext()
+    }
 
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
         for handler in contextHandlers {
