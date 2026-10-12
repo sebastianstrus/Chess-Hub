@@ -5,9 +5,69 @@
       "comment" : "Bundle name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "Chess Hub"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
             "value" : "Chess Hub"
           }
         }
@@ -17,10 +77,70 @@
       "comment" : "Privacy - Camera Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub benötigt Kamerazugriff, um Schachrätsel in erweiterter Realität auf einer ebenen Fläche anzuzeigen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Chess Hub needs camera access to display chess puzzles in Augmented Reality on a flat surface."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub necesita acceso a la cámara para mostrar puzzles de ajedrez en Realidad Aumentada sobre una superficie plana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub a besoin d’accéder à l’appareil photo pour afficher des problèmes d’échecs en réalité augmentée sur une surface plane."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub richiede l’accesso alla fotocamera per mostrare i puzzle di scacchi in realtà aumentata su una superficie piana."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hubは、拡張現実を使用して平らな面にチェスパズルを表示するためにカメラへのアクセスが必要です。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub trenger tilgang til kameraet for å vise sjakkpuslespill i utvidet virkelighet på en flat overflate."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub potrzebuje dostępu do aparatu, aby wyświetlać szachowe zadania w rozszerzonej rzeczywistości na płaskiej powierzchni."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub precisa de acesso à câmera para exibir puzzles de xadrez em Realidade Aumentada sobre uma superfície plana."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub behöver åtkomst till kameran för att visa schackpussel i förstärkt verklighet på en plan yta."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Chess Hub потребує доступу до камери, щоб показувати шахові головоломки в доповненій реальності на рівній поверхні."
           }
         }
       }

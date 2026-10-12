@@ -62,9 +62,9 @@ enum AppLanguage: String, CaseIterable, Identifiable, Codable {
         case .french: return "Français"
         case .italian: return "Italiano"
         case .japanese: return "日本語"
-        case .norwegian: return "Norsk Bokmål"
+        case .norwegian: return "Norsk"
         case .polish: return "Polski"
-        case .portugueseBrazil: return "Português (Brasil)"
+        case .portugueseBrazil: return "Português"
         case .swedish: return "Svenska"
         case .ukrainian: return "Українська"
         }

@@ -20,9 +20,9 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         case .fr: return "Français"
         case .it: return "Italiano"
         case .ja: return "日本語"
-        case .nb: return "Norsk Bokmål"
+        case .nb: return "Norsk"
         case .pl: return "Polski"
-        case .ptBR: return "Português (Brasil)"
+        case .ptBR: return "Português"
         case .sv: return "Svenska"
         case .uk: return "Українська"
         }
