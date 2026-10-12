@@ -50,7 +50,7 @@ struct WatchHomeView: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 3) {
-                            Text(L("DAILY"))
+                            Text(L("DAILY PUZZLE"))
                                 .font(.system(size: 9, weight: .bold))
                                 .foregroundStyle(DS.Colors.gold)
                                 .tracking(1.2)

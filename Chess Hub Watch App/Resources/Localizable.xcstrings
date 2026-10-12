@@ -5117,70 +5117,6 @@
         }
       }
     },
-    "DAILY" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "TÄGLICH"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "DIARIO"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "DU JOUR"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "GIORNALIERO"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "デイリー"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "DAGENS"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "DNIA"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "DIÁRIO"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "DAGENS"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ЩОДЕННА"
-          }
-        }
-      }
-    },
     "Daily Puzzle" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5253,13 +5189,11 @@
       }
     },
     "DAILY PUZZLE" : {
-      "comment" : "A label for a daily puzzle.",
-      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TAGESAUFGABE"
+            "value" : "TÄGLICHES RÄTSEL"
           }
         },
         "en" : {
@@ -5283,7 +5217,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PROBLEMA DEL GIORNO"
+            "value" : "PUZZLE DEL DÌ"
           }
         },
         "ja" : {
@@ -14084,76 +14018,76 @@
       }
     },
     "Puzzle #%@" : {
-          "comment" : "A label displaying the puzzle ID. The argument is the puzzle ID.",
-          "localizations" : {
-            "de" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "Aufg. #%@"
-              }
-            },
-            "en" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "Puzzle #%@"
-              }
-            },
-            "es" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "Prob. #%@"
-              }
-            },
-            "fr" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "Prob. #%@"
-              }
-            },
-            "it" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "Prob. #%@"
-              }
-            },
-            "ja" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "問 #%@"
-              }
-            },
-            "nb" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "Oppg. #%@"
-              }
-            },
-            "pl" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "Zad. #%@"
-              }
-            },
-            "pt-BR" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "Des. #%@"
-              }
-            },
-            "sv" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "Uppg. #%@"
-              }
-            },
-            "uk" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "Зад. #%@"
-              }
-            }
+      "comment" : "A label displaying the puzzle ID. The argument is the puzzle ID.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufg. #%@"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzle #%@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prob. #%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prob. #%@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prob. #%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問 #%@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppg. #%@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zad. #%@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des. #%@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppg. #%@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зад. #%@"
+          }
+        }
+      }
+    },
     "Puzzle ID" : {
       "comment" : "A label for a puzzle ID field.",
       "extractionState" : "stale",
