@@ -15,10 +15,10 @@ struct WatchPuzzleListView: View {
             if store.isLoading {
                 VStack(spacing: 6) {
                     ProgressView().tint(DS.Colors.gold)
-                    Text("Loading…").font(.system(size: 11)).foregroundStyle(DS.Colors.textTertiary)
+                    Text(L("Loading…")).font(.system(size: 11)).foregroundStyle(DS.Colors.textTertiary)
                 }
             } else if puzzles.isEmpty {
-                WatchEmptyState(icon: "square.stack.3d.up.slash", tint: DS.Colors.textTertiary, title: "No puzzles")
+                WatchEmptyState(icon: "square.stack.3d.up.slash", tint: DS.Colors.textTertiary, title: L("No puzzles"))
             } else {
                 ScrollView {
                     LazyVStack(spacing: 8) {
@@ -90,7 +90,7 @@ struct WatchPuzzleRow: View {
                     .font(.system(size: 12, weight: .medium, design: .monospaced))
                     .foregroundStyle(DS.Colors.textPrimary)
                     .lineLimit(1)
-                Text("Rating \(puzzle.rating)")
+                Text(L("Rating \(puzzle.rating)"))
                     .font(.system(size: 10))
                     .foregroundStyle(puzzle.rating.difficultyColor)
             }

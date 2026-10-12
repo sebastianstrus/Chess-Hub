@@ -15,8 +15,8 @@ struct WatchFavoritesView: View {
                 WatchEmptyState(
                     icon: "heart",
                     tint: DS.Colors.danger,
-                    title: "No Favorites",
-                    message: "Tap ♥ on any puzzle to save it here."
+                    title: L("No Favorites"),
+                    message: L("Tap ♥ on any puzzle to save it here.")
                 )
             } else {
                 ScrollView {

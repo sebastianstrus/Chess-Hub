@@ -50,7 +50,7 @@ struct WatchHomeView: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 3) {
-                            Text("DAILY")
+                            Text(L("DAILY"))
                                 .font(.system(size: 9, weight: .bold))
                                 .foregroundStyle(DS.Colors.gold)
                                 .tracking(1.2)
@@ -60,11 +60,11 @@ struct WatchHomeView: View {
                                     .foregroundStyle(DS.Colors.success)
                             }
                         }
-                        Text("Puzzle #\(daily.id)")
+                        Text(L("Puzzle #\(daily.id)"))
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(DS.Colors.textPrimary)
                             .lineLimit(1)
-                        Text(store.isDailyPuzzleSolved ? "Completed" : "Rating \(daily.rating)")
+                        Text(store.isDailyPuzzleSolved ? L("Completed") : L("Rating \(daily.rating)"))
                             .font(.system(size: 10))
                             .foregroundStyle(store.isDailyPuzzleSolved ? DS.Colors.success : daily.rating.difficultyColor)
                     }
@@ -90,7 +90,7 @@ struct WatchHomeView: View {
         } else if store.isLoading {
             HStack(spacing: 8) {
                 ProgressView().tint(DS.Colors.gold)
-                Text("Loading…")
+                Text(L("Loading…"))
                     .font(.system(size: 12))
                     .foregroundStyle(DS.Colors.textTertiary)
                 Spacer(minLength: 0)
@@ -105,14 +105,14 @@ struct WatchHomeView: View {
 
     private var statsCard: some View {
         HStack(spacing: 6) {
-            statCell(icon: "checkmark.circle.fill", value: "\(store.totalSolved)", title: "Solved", tint: DS.Colors.success)
-            statCell(icon: "heart.fill", value: "\(store.totalFavorites)", title: "Favs", tint: DS.Colors.danger)
+            statCell(icon: "checkmark.circle.fill", value: "\(store.totalSolved)", title: L("Solved"), tint: DS.Colors.success)
+            statCell(icon: "heart.fill", value: "\(store.totalFavorites)", title: L("Favs"), tint: DS.Colors.danger)
         }
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 6)
     }
 
-    private func statCell(icon: String, value: String, title: LocalizedStringKey, tint: Color) -> some View {
+    private func statCell(icon: String, value: String, title: String, tint: Color) -> some View {
         VStack(spacing: 3) {
             HStack(spacing: 3) {
                 Image(systemName: icon).font(.system(size: 9)).foregroundStyle(tint)
@@ -132,7 +132,7 @@ struct WatchHomeView: View {
         let recent = Array(store.recentlySolved.prefix(10))
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 4) {
-                Text("RECENT")
+                Text(L("RECENT"))
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(DS.Colors.gold)
                     .tracking(1.2)
@@ -215,7 +215,7 @@ private struct EmptyRecentCard: View {
             Image(systemName: "checkmark.circle")
                 .font(.system(size: 22))
                 .foregroundStyle(DS.Colors.success.opacity(0.5))
-            Text("Solve your first puzzle to see it here")
+            Text(L("Solve your first puzzle to see it here"))
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(DS.Colors.textTertiary)
                 .multilineTextAlignment(.center)

@@ -10727,7 +10727,6 @@
       }
     },
     "No Favorites" : {
-      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11015,7 +11014,6 @@
       }
     },
     "No puzzles" : {
-      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22217,7 +22215,6 @@
       }
     },
     "Tap ♥ on any puzzle to save it here." : {
-      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
