@@ -210,6 +210,11 @@ extension View {
     func goldBorder() -> some View { modifier(GoldBorderModifier()) }
     func surfaceStyle(cornerRadius: CGFloat = DS.Radius.lg) -> some View { modifier(SurfaceModifier(cornerRadius: cornerRadius)) }
     func disableSwipeBack() -> some View { background(SwipeBackDisabler()) }
+
+    /// Hides the enclosing tab bar while this view is on screen, animated in
+    /// sync with the push/pop transition. `.toolbar(.hidden, for: .tabBar)`
+    /// doesn't animate on iPad, so this drives `UITabBarController` directly.
+    func hidesTabBarAnimated() -> some View { background(TabBarHider()) }
 }
 
 // MARK: - Swipe Back Disabler
@@ -229,5 +234,25 @@ private final class SwipeBackDisablerController: UIViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         navigationController?.interactivePopGestureRecognizer?.isEnabled = true
+    }
+}
+
+// MARK: - Animated Tab Bar Hider
+
+private struct TabBarHider: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController {
+        TabBarHiderController()
+    }
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+}
+
+private final class TabBarHiderController: UIViewController {
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        tabBarController?.setTabBarHidden(true, animated: animated)
+    }
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        tabBarController?.setTabBarHidden(false, animated: animated)
     }
 }

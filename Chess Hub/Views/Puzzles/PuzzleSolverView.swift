@@ -91,7 +91,7 @@ struct PuzzleSolverView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
+        .hidesTabBarAnimated()
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button {

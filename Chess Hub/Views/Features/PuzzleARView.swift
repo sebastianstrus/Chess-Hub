@@ -128,7 +128,7 @@ struct PuzzleARView: View {
         .safeAreaInset(edge: .top) {
             customTopBar
         }
-        .toolbar(.hidden, for: .tabBar)
+        .hidesTabBarAnimated()
         .statusBarHidden()
         .onAppear { evaluateCameraPermission() }
         .onChange(of: scenePhase) { _, newPhase in

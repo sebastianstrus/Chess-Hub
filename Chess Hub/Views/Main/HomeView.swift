@@ -3,49 +3,62 @@ import SwiftUI
 struct HomeView: View {
     @Environment(PuzzleStore.self) private var store
     @State private var greeting = ""
+    /// Captured once, while the tab bar is in its settled, visible state.
+    /// HomeView has no navigation bar of its own, so without this its
+    /// content's top spacing would track the tab bar's live safe-area
+    /// inset and visibly snap once a pushed screen finishes un-hiding it.
+    @State private var topInset: CGFloat?
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                DS.Colors.background.ignoresSafeArea()
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 0) {
-                        HeroHeaderView(greeting: greeting)
-                            .padding(.bottom, DS.Spacing.xl)
+            GeometryReader { proxy in
+                ZStack {
+                    DS.Colors.background.ignoresSafeArea()
+                    ScrollView(showsIndicators: false) {
+                        VStack(spacing: 0) {
+                            Color.clear.frame(height: topInset ?? proxy.safeAreaInsets.top)
 
-                        StatsRowView()
-                            .padding(.horizontal, DS.Spacing.lg)
-                            .padding(.bottom, DS.Spacing.xl)
+                            HeroHeaderView(greeting: greeting)
+                                .padding(.bottom, DS.Spacing.xl)
 
-                        VStack(alignment: .leading, spacing: DS.Spacing.md) {
-                            SectionHeader(title: L( "Quick Challenge"), subtitle: L( "Jump right in"))
+                            StatsRowView()
                                 .padding(.horizontal, DS.Spacing.lg)
-                            
-                            VStack(spacing: DS.Spacing.md) {
-                                ARPuzzleCard()
-                                DailyPuzzleCard()
-                                PuzzleRushCard()
+                                .padding(.bottom, DS.Spacing.xl)
+
+                            VStack(alignment: .leading, spacing: DS.Spacing.md) {
+                                SectionHeader(title: L( "Quick Challenge"), subtitle: L( "Jump right in"))
+                                    .padding(.horizontal, DS.Spacing.lg)
+
+                                VStack(spacing: DS.Spacing.md) {
+                                    ARPuzzleCard()
+                                    DailyPuzzleCard()
+                                    PuzzleRushCard()
+                                }
+                                .padding(.horizontal, DS.Spacing.lg)
                             }
-                            .padding(.horizontal, DS.Spacing.lg)
-                        }
-                        .padding(.bottom, DS.Spacing.xl)
-                        
-                        VStack(alignment: .leading, spacing: DS.Spacing.md) {
-                            SectionHeader(title: L( "Featured Categories"), subtitle: L( "Choose your challenge"))
-                                .padding(.horizontal, DS.Spacing.lg)
-                            CategoryGridView()
-                                .padding(.horizontal, DS.Spacing.lg)
-                        }
-                        .padding(.bottom, DS.Spacing.xl)
+                            .padding(.bottom, DS.Spacing.xl)
 
-                        VStack(alignment: .leading, spacing: DS.Spacing.md) {
-                            SectionHeader(title: L( "Recently Solved"), subtitle: L( "Review what you learned"))
-                                .padding(.horizontal, DS.Spacing.lg)
-                            RecentlySolvedSection()
-                                .padding(.horizontal, DS.Spacing.lg)
+                            VStack(alignment: .leading, spacing: DS.Spacing.md) {
+                                SectionHeader(title: L( "Featured Categories"), subtitle: L( "Choose your challenge"))
+                                    .padding(.horizontal, DS.Spacing.lg)
+                                CategoryGridView()
+                                    .padding(.horizontal, DS.Spacing.lg)
+                            }
+                            .padding(.bottom, DS.Spacing.xl)
+
+                            VStack(alignment: .leading, spacing: DS.Spacing.md) {
+                                SectionHeader(title: L( "Recently Solved"), subtitle: L( "Review what you learned"))
+                                    .padding(.horizontal, DS.Spacing.lg)
+                                RecentlySolvedSection()
+                                    .padding(.horizontal, DS.Spacing.lg)
+                            }
+                            .padding(.bottom, DS.Spacing.xxxl)
                         }
-                        .padding(.bottom, DS.Spacing.xxxl)
                     }
+                }
+                .ignoresSafeArea(edges: .top)
+                .onAppear {
+                    if topInset == nil { topInset = proxy.safeAreaInsets.top }
                 }
             }
             .navigationBarHidden(true)
