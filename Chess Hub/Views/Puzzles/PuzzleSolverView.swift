@@ -118,6 +118,8 @@ struct PuzzleSolverView: View {
                         PuzzleARView(puzzle: puzzle, theme: theme) { newPuzzle in
                             loadNextPuzzle(newPuzzle)
                         }
+                        .environment(store)
+                        .environmentObject(appState)
                     } label: {
                         Image(systemName: "arkit")
                             .foregroundColor(DS.Colors.textSecondary)
