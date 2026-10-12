@@ -536,14 +536,21 @@ struct DailyPuzzleWidgetEntryView: View {
                         extraLargeLandscapeHeader(for: snapshot)
 
                         if let themes = snapshot.themes, !themes.isEmpty {
-                            // The landscape column has more vertical room
-                            // than the board is tall, so themes can wrap
-                            // onto up to 3 rows instead of truncating to
-                            // "+N" as aggressively as the single-row layouts.
-                            themesRow(themes, maxRows: 3)
+                            // `.systemExtraLarge` is a different fixed height
+                            // on an iPad mini than on a 13" iPad, so the row
+                            // budget can't be a constant — measure the actual
+                            // space left between the header and the "Solve
+                            // in App" button and derive how many rows fit
+                            // (up to 3) from that. This GeometryReader is the
+                            // sole flexible sibling in this VStack (no Spacer
+                            // alongside it), so it reliably receives all of
+                            // that leftover space to measure.
+                            GeometryReader { geo in
+                                themesRow(themes, maxRows: Self.themeRowsThatFit(in: geo.size.height))
+                            }
+                        } else {
+                            Spacer(minLength: 0)
                         }
-
-                        Spacer(minLength: 0)
 
                         solveInAppLink
                     }
@@ -663,6 +670,21 @@ struct DailyPuzzleWidgetEntryView: View {
             .clipShape(Capsule())
             .overlay(Capsule().strokeBorder(Color.widgetBorder, lineWidth: 1))
             .fixedSize()
+    }
+
+    /// Derives how many theme rows (up to `maxRows`) fit within
+    /// `availableHeight`, the measured space between the header and the
+    /// "Solve in App" button. `reserved` approximates the themes card's own
+    /// non-row chrome: the "Themes" title line, the spacing below it, and
+    /// the card's top/bottom padding.
+    private static func themeRowsThatFit(in availableHeight: CGFloat, maxRows: Int = 3) -> Int {
+        let rowHeight: CGFloat = 22
+        let rowSpacing: CGFloat = 6
+        let reserved: CGFloat = 40
+        let availableForRows = availableHeight - reserved
+        guard availableForRows > 0 else { return 1 }
+        let rows = Int((availableForRows + rowSpacing) / (rowHeight + rowSpacing))
+        return max(1, min(maxRows, rows))
     }
 
     /// Packs `themes` into up to `maxRows` rows of capsules that each fit
