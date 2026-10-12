@@ -3,6 +3,7 @@ import ARKit
 import RealityKit
 import ChessKit
 import Combine
+import AVFoundation
 
 // MARK: - Puzzle AR View
 
@@ -17,6 +18,7 @@ struct PuzzleARView: View {
     @EnvironmentObject private var appState: AppState
     @Environment(PuzzleStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var currentPuzzle: Puzzle
     @State private var boardPlaced = false
@@ -34,6 +36,9 @@ struct PuzzleARView: View {
     @AppStorage("puzzleARLightingEnabled") private var lightingEnabled = false
     @AppStorage("puzzleAR2DMode") private var mode2DEnabled = false
 
+    @State private var cameraPermissionGranted = false
+    @State private var showCameraPermissionAlert = false
+
     init(puzzle: Puzzle, theme: PuzzleTheme? = nil, onPuzzleChanged: ((Puzzle) -> Void)? = nil) {
         self.initialPuzzle = puzzle
         self.theme = theme
@@ -49,70 +54,74 @@ struct PuzzleARView: View {
 
     var body: some View {
         ZStack {
-            ARBoardContainerView(
-                puzzle: initialPuzzle,
-                boardTheme: appState.boardTheme,
-                pieceSet: appState.pieceSet,
-                controller: controller,
-                lightingEnabled: lightingEnabled,
-                mode2DEnabled: mode2DEnabled,
-                boardPlaced: $boardPlaced,
-                surfaceDetected: $surfaceDetected,
-                onWrongMove: { flashWrong() },
-                onPromotionRequired: { _, _ in
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        awaitingPromotion = true
+            if cameraPermissionGranted {
+                ARBoardContainerView(
+                    puzzle: initialPuzzle,
+                    boardTheme: appState.boardTheme,
+                    pieceSet: appState.pieceSet,
+                    controller: controller,
+                    lightingEnabled: lightingEnabled,
+                    mode2DEnabled: mode2DEnabled,
+                    boardPlaced: $boardPlaced,
+                    surfaceDetected: $surfaceDetected,
+                    onWrongMove: { flashWrong() },
+                    onPromotionRequired: { _, _ in
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            awaitingPromotion = true
+                        }
+                    },
+                    onPromotionResolved: {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            awaitingPromotion = false
+                        }
+                    },
+                    onMoveResult: { correct in
+                        handleMoveResult(correct: correct)
+                    },
+                    onSolveStateChanged: { newState in
+                        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                            solveState = newState
+                        }
+                        switch newState {
+                        case .playing:
+                            hasRecordedSolve = false
+                            pendingNextPuzzle = nil
+                        case .solved:
+                            pendingNextPuzzle = computeNextPuzzle()
+                        case .failed:
+                            pendingNextPuzzle = nil
+                        }
                     }
-                },
-                onPromotionResolved: {
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        awaitingPromotion = false
-                    }
-                },
-                onMoveResult: { correct in
-                    handleMoveResult(correct: correct)
-                },
-                onSolveStateChanged: { newState in
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                        solveState = newState
-                    }
-                    switch newState {
-                    case .playing:
-                        hasRecordedSolve = false
-                        pendingNextPuzzle = nil
-                    case .solved:
-                        pendingNextPuzzle = computeNextPuzzle()
-                    case .failed:
-                        pendingNextPuzzle = nil
-                    }
-                }
-            )
-            .ignoresSafeArea()
-            .overlay(alignment: .topTrailing) {
-                PullCord {
-                    lightingEnabled.toggle()
-                    SoundManager.shared.playSound("light_switch", volume: 0.8)
-                }
+                )
                 .ignoresSafeArea()
-            }
-
-            if wrongFlash {
-                Color.red.opacity(0.18)
+                .overlay(alignment: .topTrailing) {
+                    PullCord {
+                        lightingEnabled.toggle()
+                        SoundManager.shared.playSound("light_switch", volume: 0.8)
+                    }
                     .ignoresSafeArea()
-                    .allowsHitTesting(false)
-            }
-
-            VStack {
-                instructionBanner
-                    .padding(.horizontal, DS.Spacing.xxl)
-                    .padding(.top, DS.Spacing.md)
-                Spacer()
-                if solveState != .playing {
-                    resultBanner
-                        .padding(.horizontal, DS.Spacing.lg)
-                        .padding(.bottom, DS.Spacing.xxl)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
+
+                if wrongFlash {
+                    Color.red.opacity(0.18)
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
+                }
+
+                VStack {
+                    instructionBanner
+                        .padding(.horizontal, DS.Spacing.xxl)
+                        .padding(.top, DS.Spacing.md)
+                    Spacer()
+                    if solveState != .playing {
+                        resultBanner
+                            .padding(.horizontal, DS.Spacing.lg)
+                            .padding(.bottom, DS.Spacing.xxl)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                }
+            } else {
+                cameraPermissionPlaceholder
             }
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -121,6 +130,69 @@ struct PuzzleARView: View {
         }
         .toolbar(.hidden, for: .tabBar)
         .statusBarHidden()
+        .onAppear { evaluateCameraPermission() }
+        .onChange(of: scenePhase) { _, newPhase in
+            guard newPhase == .active, !cameraPermissionGranted else { return }
+            evaluateCameraPermission()
+        }
+        .alert(L("Camera Access Needed"), isPresented: $showCameraPermissionAlert) {
+            Button(L("settings.openSettings")) { openAppSettings() }
+            Button(L("settings.cancel"), role: .cancel) { dismiss() }
+        } message: {
+            Text(L("Chess Hub needs camera access to show chess puzzles in Augmented Reality. Please enable it in Settings."))
+        }
+    }
+
+    // MARK: - Camera Permission
+
+    private var cameraPermissionPlaceholder: some View {
+        ZStack {
+            DS.Colors.background.ignoresSafeArea()
+            VStack(spacing: DS.Spacing.md) {
+                Image(systemName: "camera.fill")
+                    .font(.system(size: 40, weight: .medium))
+                    .foregroundColor(DS.Colors.textSecondary)
+                Text(L("Camera Access Needed"))
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundColor(DS.Colors.textPrimary)
+            }
+        }
+    }
+
+    /// Checks the current camera authorization status and reacts accordingly:
+    /// - `.authorized` mounts the AR view.
+    /// - `.notDetermined` triggers the system prompt (first launch only; iOS
+    ///   will not show it again once the user has made a choice).
+    /// - `.denied`/`.restricted` can't be re-prompted by the OS, so we show
+    ///   our own alert pointing the user to Settings, with a way back out.
+    private func evaluateCameraPermission() {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            cameraPermissionGranted = true
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { granted in
+                Task { @MainActor in
+                    if granted {
+                        cameraPermissionGranted = true
+                    } else {
+                        cameraPermissionGranted = false
+                        showCameraPermissionAlert = true
+                    }
+                }
+            }
+        case .denied, .restricted:
+            cameraPermissionGranted = false
+            showCameraPermissionAlert = true
+        @unknown default:
+            cameraPermissionGranted = false
+            showCameraPermissionAlert = true
+        }
+    }
+
+    private func openAppSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(url)
+        }
     }
 
     // MARK: - Custom Top Bar

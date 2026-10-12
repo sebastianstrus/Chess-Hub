@@ -151,7 +151,7 @@ struct WatchSettingsView: View {
         .alert(L("settings.permissionDenied.title"), isPresented: $showPermissionDeniedAlert) {
             Button(L("settings.cancel"), role: .cancel) { }
         } message: {
-            Text(L("settings.permissionDenied.message"))
+            Text(L("settings.permissionDenied.message.watch"))
         }
     }
 

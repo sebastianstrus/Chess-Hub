@@ -17930,6 +17930,76 @@
         }
       }
     },
+    "settings.permissionDenied.message.watch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um tägliche Erinnerungen zu erhalten, öffnen Sie die App „Einstellungen“ auf Ihrer Apple Watch (und nicht auf Ihrem iPhone) und aktivieren Sie dort die Benachrichtigungen für Chess Hub."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "To receive daily reminders, open the Settings app on your Apple Watch (not your iPhone) and enable Notifications for Chess Hub."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para recibir recordatorios diarios, abre la app Ajustes en tu Apple Watch y activa las notificaciones para Chess Hub."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pour recevoir des rappels quotidiens, ouvrez Réglages sur votre Apple Watch (et non sur votre iPhone), puis activez les notifications pour Chess Hub."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apri l’app Impostazioni su Apple Watch (non su iPhone) e abilita le notifiche per Chess Hub."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "通知を受け取るには、iPhoneではなくApple Watch本体の“設定”アプリを開き、Chess Hubの通知を有効にしてください。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "For å motta daglige påminnelser, åpne Innstillinger på klokken (ikke på iPhonen) og aktiver varsler for Chess Hub."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aby otrzymywać codzienne przypomnienia, otwórz aplikację Ustawienia na Apple Watch (nie na iPhonie) i włącz powiadomienia dla Chess Hub."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Para receber lembretes diários, abra o app Configurações no Apple Watch (não no iPhone) e ative as notificações do Chess Hub."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "För att få dagliga påminnelser, öppna appen Inställningar på din Apple Watch (inte din iPhone) och aktivera aviseringar för Chess Hub."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Щоб отримувати щоденні нагадування, відкрийте програму Налаштування на Apple Watch (а не на iPhone) і увімкніть сповіщення для Chess Hub."
+          }
+        }
+      }
+    },
     "settings.permissionDenied.title" : {
       "extractionState" : "manual",
       "localizations" : {
