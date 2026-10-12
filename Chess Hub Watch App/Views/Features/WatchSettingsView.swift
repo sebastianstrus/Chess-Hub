@@ -378,7 +378,7 @@ struct WatchLanguagePickerView: View {
             }
 
             Section {
-                ForEach(AppLanguage.allCases) { lang in
+                ForEach(AppLanguage.sortedCases) { lang in
                     Button {
                         LanguageManager.shared.language = lang
                     } label: {

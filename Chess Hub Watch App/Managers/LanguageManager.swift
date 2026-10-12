@@ -27,6 +27,12 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         case .uk: return "Українська"
         }
     }
+
+    /// All languages sorted alphabetically by their native display name,
+    /// so the picker list doesn't depend on declaration order above.
+    static var sortedCases: [AppLanguage] {
+        allCases.sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+    }
 }
 
 // MARK: - Language Manager
