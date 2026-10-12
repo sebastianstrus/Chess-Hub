@@ -243,7 +243,7 @@ struct PuzzleARView: View {
             }
         }
         .frame(height: 44)
-        .padding(.top, DS.Spacing.sm)
+        .padding(.top, UIDevice.current.userInterfaceIdiom == .pad ? DS.Spacing.sm : 0)
     }
 
     // MARK: - Banners
