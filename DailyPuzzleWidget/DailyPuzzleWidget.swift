@@ -536,7 +536,11 @@ struct DailyPuzzleWidgetEntryView: View {
                         extraLargeLandscapeHeader(for: snapshot)
 
                         if let themes = snapshot.themes, !themes.isEmpty {
-                            themesRow(themes)
+                            // The landscape column has more vertical room
+                            // than the board is tall, so themes can wrap
+                            // onto up to 3 rows instead of truncating to
+                            // "+N" as aggressively as the single-row layouts.
+                            themesRow(themes, maxRows: 3)
                         }
 
                         Spacer(minLength: 0)
@@ -611,30 +615,36 @@ struct DailyPuzzleWidgetEntryView: View {
     //
     // Unlike `PuzzleSolverView.themesRow` (which wraps capsules onto as many
     // rows as needed), this card has a fixed height budget, so themes are
-    // kept to a single row. Since capsule widths vary with each theme's
-    // label, how many fit can't be known ahead of time — `themesFitting`
-    // measures the actual text width of each label against the card's
-    // available width and truncates with a "+N" capsule once more themes
-    // would overflow.
+    // kept to `maxRows` rows (1 by default). Since capsule widths vary with
+    // each theme's label, how many fit can't be known ahead of time —
+    // `themesFitting` measures the actual text width of each label against
+    // the card's available width and truncates with a "+N" capsule on the
+    // final row once more themes would overflow.
 
-    private func themesRow(_ themes: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+    private func themesRow(_ themes: [String], maxRows: Int = 1) -> some View {
+        let rowHeight: CGFloat = 22
+        let rowSpacing: CGFloat = 6
+        return VStack(alignment: .leading, spacing: 6) {
             Text(WL("Themes"))
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Color.widgetTextSecondary)
 
             GeometryReader { geo in
-                let fitting = Self.themesFitting(themes, in: geo.size.width)
-                HStack(spacing: 6) {
-                    ForEach(fitting.shown, id: \.self) { theme in
-                        themeCapsule(theme.localizedPuzzleThemeName)
-                    }
-                    if fitting.remaining > 0 {
-                        themeCapsule("+\(fitting.remaining)")
+                let fitting = Self.themesFitting(themes, in: geo.size.width, maxRows: maxRows)
+                VStack(alignment: .leading, spacing: rowSpacing) {
+                    ForEach(Array(fitting.rows.enumerated()), id: \.offset) { rowIndex, row in
+                        HStack(spacing: 6) {
+                            ForEach(row, id: \.self) { theme in
+                                themeCapsule(theme.localizedPuzzleThemeName)
+                            }
+                            if rowIndex == fitting.rows.count - 1 && fitting.remaining > 0 {
+                                themeCapsule("+\(fitting.remaining)")
+                            }
+                        }
                     }
                 }
             }
-            .frame(height: 22)
+            .frame(height: CGFloat(maxRows) * rowHeight + CGFloat(maxRows - 1) * rowSpacing)
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -655,29 +665,50 @@ struct DailyPuzzleWidgetEntryView: View {
             .fixedSize()
     }
 
-    /// Picks the prefix of `themes` whose capsules fit within `width` on a
-    /// single row, reserving room for a trailing "+N" capsule whenever
-    /// themes are left over so that indicator itself never overflows.
-    private static func themesFitting(_ themes: [String], in width: CGFloat) -> (shown: [String], remaining: Int) {
+    /// Packs `themes` into up to `maxRows` rows of capsules that each fit
+    /// within `width`, reserving room on the final row for a trailing "+N"
+    /// capsule whenever themes are left over so that indicator itself never
+    /// overflows.
+    private static func themesFitting(_ themes: [String], in width: CGFloat, maxRows: Int) -> (rows: [[String]], remaining: Int) {
         let spacing: CGFloat = 6
-        var shown: [String] = []
-        var usedWidth: CGFloat = 0
+        var rows: [[String]] = []
+        var index = 0
 
-        for (index, theme) in themes.enumerated() {
-            let capsuleWidth = Self.capsuleWidth(for: theme.localizedPuzzleThemeName)
-            let remainingAfterThis = themes.count - index - 1
-            let reserveForBadge = remainingAfterThis > 0
-                ? spacing + Self.capsuleWidth(for: "+\(remainingAfterThis)")
-                : 0
-            let prefixSpacing = shown.isEmpty ? 0 : spacing
-            let projectedWidth = usedWidth + prefixSpacing + capsuleWidth
+        while rows.count < maxRows && index < themes.count {
+            let isLastRow = rows.count == maxRows - 1
+            var rowThemes: [String] = []
+            var usedWidth: CGFloat = 0
 
-            guard projectedWidth + reserveForBadge <= width else { break }
-            shown.append(theme)
-            usedWidth = projectedWidth
+            while index < themes.count {
+                let theme = themes[index]
+                let capsuleWidth = Self.capsuleWidth(for: theme.localizedPuzzleThemeName)
+                let prefixSpacing = rowThemes.isEmpty ? 0 : spacing
+                let projectedWidth = usedWidth + prefixSpacing + capsuleWidth
+
+                // Only the final row needs to leave room for a trailing
+                // "+N" badge — earlier rows simply wrap overflow to the
+                // next row instead.
+                let remainingAfterThis = themes.count - index - 1
+                let reserveForBadge = (isLastRow && remainingAfterThis > 0)
+                    ? spacing + Self.capsuleWidth(for: "+\(remainingAfterThis)")
+                    : 0
+
+                guard projectedWidth + reserveForBadge <= width else { break }
+                rowThemes.append(theme)
+                usedWidth = projectedWidth
+                index += 1
+            }
+
+            // Guarantee forward progress even if a single capsule is wider
+            // than the available row width, so we never loop forever.
+            if rowThemes.isEmpty {
+                rowThemes.append(themes[index])
+                index += 1
+            }
+            rows.append(rowThemes)
         }
 
-        return (shown, themes.count - shown.count)
+        return (rows, themes.count - index)
     }
 
     /// Measures a capsule's rendered width for the theme label font plus
