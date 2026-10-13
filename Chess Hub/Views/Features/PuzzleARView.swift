@@ -87,7 +87,20 @@ struct PuzzleARView: View {
                             hasRecordedSolve = false
                             pendingNextPuzzle = nil
                         case .solved:
-                            pendingNextPuzzle = computeNextPuzzle()
+                            if !hasRecordedSolve {
+                                hasRecordedSolve = true
+                                store.markSolvedInAR(currentPuzzle.id)
+                            }
+                            if pendingNextPuzzle == nil {
+                                pendingNextPuzzle = computeNextPuzzle()
+                            }
+                            if appState.autoAdvanceEnabled, let nextPuzzle = pendingNextPuzzle {
+                                let puzzleID = currentPuzzle.id
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                                    guard solveState == .solved, currentPuzzle.id == puzzleID else { return }
+                                    loadNextPuzzle(nextPuzzle)
+                                }
+                            }
                         case .failed:
                             pendingNextPuzzle = nil
                         }
@@ -452,31 +465,6 @@ struct PuzzleARView: View {
         // so the user starts fresh for the next move.
         if correct {
             hideHint()
-        }
-
-        if correct {
-            // Only mark solved once per puzzle attempt. The scene fires a
-            // final correct move + a `.solved` state transition together;
-            // this guard prevents double-counting on subsequent state echoes.
-            if !hasRecordedSolve {
-                let puzzleID = currentPuzzle.id
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                    guard !hasRecordedSolve, solveState == .solved, currentPuzzle.id == puzzleID else { return }
-                    hasRecordedSolve = true
-                    store.markSolvedInAR(puzzleID)
-
-                    if pendingNextPuzzle == nil {
-                        pendingNextPuzzle = computeNextPuzzle()
-                    }
-
-                    if appState.autoAdvanceEnabled, let nextPuzzle = pendingNextPuzzle {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                            guard solveState == .solved, currentPuzzle.id == puzzleID else { return }
-                            loadNextPuzzle(nextPuzzle)
-                        }
-                    }
-                }
-            }
         }
     }
 
