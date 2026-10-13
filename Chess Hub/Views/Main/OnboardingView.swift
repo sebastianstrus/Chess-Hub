@@ -49,80 +49,87 @@ struct OnboardingView: View {
     ]
 
     var body: some View {
-        ZStack {
-            DS.Colors.background.ignoresSafeArea()
-            ChessBoardPattern()
-                .opacity(0.04)
-                .ignoresSafeArea()
+        GeometryReader { geometry in
+            // iPhone SE (2nd/3rd gen) and other 4.7" devices report ~667pt of
+            // height, well below every current non-SE device (812pt+). Use
+            // that gap to shrink the layout only on those small screens.
+            let isCompact = geometry.size.height < 700
 
-            VStack(spacing: 0) {
-                // Skip button
-                HStack {
-                    Spacer()
-                    Button(action: complete) {
-                        Text(L( "Skip"))
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(DS.Colors.textTertiary)
-                            .padding(.horizontal, DS.Spacing.md)
-                            .padding(.vertical, DS.Spacing.sm)
-                            .background(DS.Colors.surfaceElevated)
-                            .clipShape(Capsule())
-                            .overlay(Capsule().strokeBorder(DS.Colors.border, lineWidth: 1))
-                    }
-                    .opacity(currentPage < pages.count - 1 ? 1 : 0)
-                }
-                .padding(.horizontal, DS.Spacing.lg)
-                .padding(.top, DS.Spacing.lg)
+            ZStack {
+                DS.Colors.background.ignoresSafeArea()
+                ChessBoardPattern()
+                    .opacity(0.04)
+                    .ignoresSafeArea()
 
-                // Pages
-                TabView(selection: $currentPage) {
-                    ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
-                        OnboardingPageView(page: page)
-                            .tag(index)
-                    }
-                }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-                .animation(.spring(response: 0.5, dampingFraction: 0.8), value: currentPage)
-
-                // Bottom controls
-                VStack(spacing: DS.Spacing.xl) {
-                    // Page indicators
-                    HStack(spacing: DS.Spacing.sm) {
-                        ForEach(0..<pages.count, id: \.self) { index in
-                            Capsule()
-                                .fill(index == currentPage ? pages[currentPage].accentColor : DS.Colors.border)
-                                .frame(width: index == currentPage ? 24 : 8, height: 8)
-                                .animation(.spring(response: 0.4, dampingFraction: 0.7), value: currentPage)
+                VStack(spacing: 0) {
+                    // Skip button
+                    HStack {
+                        Spacer()
+                        Button(action: complete) {
+                            Text(L( "Skip"))
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundColor(DS.Colors.textTertiary)
+                                .padding(.horizontal, DS.Spacing.md)
+                                .padding(.vertical, DS.Spacing.sm)
+                                .background(DS.Colors.surfaceElevated)
+                                .clipShape(Capsule())
+                                .overlay(Capsule().strokeBorder(DS.Colors.border, lineWidth: 1))
                         }
-                    }
-
-                    // CTA Button
-                    Button(action: advance) {
-                        HStack(spacing: DS.Spacing.sm) {
-                            Text(currentPage == pages.count - 1 ? L( "Start Solving") : L( "Continue"))
-                                .font(.system(size: 17, weight: .semibold))
-                                .foregroundColor(DS.Colors.background)
-
-                            Image(systemName: currentPage == pages.count - 1 ? "checkmark" : "arrow.right")
-                                .font(.system(size: 14, weight: .bold))
-                                .foregroundColor(DS.Colors.background)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 56)
-                        .background(
-                            LinearGradient(
-                                colors: [pages[currentPage].accentColor, pages[currentPage].accentColor.opacity(0.7)],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.full))
-                        .shadow(color: pages[currentPage].accentColor.opacity(0.4), radius: 16, x: 0, y: 6)
+                        .opacity(currentPage < pages.count - 1 ? 1 : 0)
                     }
                     .padding(.horizontal, DS.Spacing.lg)
-                    .animation(.easeInOut(duration: 0.3), value: currentPage)
+                    .padding(.top, isCompact ? DS.Spacing.sm : DS.Spacing.lg)
+
+                    // Pages
+                    TabView(selection: $currentPage) {
+                        ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
+                            OnboardingPageView(page: page, isCompact: isCompact)
+                                .tag(index)
+                        }
+                    }
+                    .tabViewStyle(.page(indexDisplayMode: .never))
+                    .animation(.spring(response: 0.5, dampingFraction: 0.8), value: currentPage)
+
+                    // Bottom controls
+                    VStack(spacing: isCompact ? DS.Spacing.md : DS.Spacing.xl) {
+                        // Page indicators
+                        HStack(spacing: DS.Spacing.sm) {
+                            ForEach(0..<pages.count, id: \.self) { index in
+                                Capsule()
+                                    .fill(index == currentPage ? pages[currentPage].accentColor : DS.Colors.border)
+                                    .frame(width: index == currentPage ? 24 : 8, height: 8)
+                                    .animation(.spring(response: 0.4, dampingFraction: 0.7), value: currentPage)
+                            }
+                        }
+
+                        // CTA Button
+                        Button(action: advance) {
+                            HStack(spacing: DS.Spacing.sm) {
+                                Text(currentPage == pages.count - 1 ? L( "Start Solving") : L( "Continue"))
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .foregroundColor(DS.Colors.background)
+
+                                Image(systemName: currentPage == pages.count - 1 ? "checkmark" : "arrow.right")
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundColor(DS.Colors.background)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .frame(height: isCompact ? 48 : 56)
+                            .background(
+                                LinearGradient(
+                                    colors: [pages[currentPage].accentColor, pages[currentPage].accentColor.opacity(0.7)],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.full))
+                            .shadow(color: pages[currentPage].accentColor.opacity(0.4), radius: 16, x: 0, y: 6)
+                        }
+                        .padding(.horizontal, DS.Spacing.lg)
+                        .animation(.easeInOut(duration: 0.3), value: currentPage)
+                    }
+                    .padding(.bottom, isCompact ? DS.Spacing.lg : DS.Spacing.xxl)
                 }
-                .padding(.bottom, DS.Spacing.xxl)
             }
         }
     }
@@ -147,7 +154,17 @@ struct OnboardingView: View {
 
 struct OnboardingPageView: View {
     let page: OnboardingPage
+    var isCompact: Bool = false
     @State private var appeared = false
+
+    private var ringSize: CGFloat { isCompact ? 120 : 160 }
+    private var glowSize: CGFloat { isCompact ? 108 : 144 }
+    private var badgeSize: CGFloat { isCompact ? 80 : 104 }
+    private var pieceFontSize: CGFloat { isCompact ? 40 : 54 }
+    private var titleFontSize: CGFloat { isCompact ? 24 : 34 }
+    private var subtitleFontSize: CGFloat { isCompact ? 11 : 13 }
+    private var descriptionFontSize: CGFloat { isCompact ? 13 : 15 }
+    private var featureFontSize: CGFloat { isCompact ? 13 : 14 }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -158,7 +175,7 @@ struct OnboardingPageView: View {
                 // Outer ring
                 Circle()
                     .strokeBorder(page.accentColor.opacity(0.15), lineWidth: 1)
-                    .frame(width: 160, height: 160)
+                    .frame(width: ringSize, height: ringSize)
 
                 // Inner glow
                 Circle()
@@ -167,16 +184,16 @@ struct OnboardingPageView: View {
                             colors: [page.accentColor.opacity(0.15), .clear],
                             center: .center,
                             startRadius: 0,
-                            endRadius: 64
+                            endRadius: glowSize / 2.25
                         )
                     )
-                    .frame(width: 144, height: 144)
+                    .frame(width: glowSize, height: glowSize)
 
                 // Piece
                 ZStack {
                     Circle()
                         .fill(DS.Colors.surfaceElevated)
-                        .frame(width: 104, height: 104)
+                        .frame(width: badgeSize, height: badgeSize)
                         .overlay(
                             Circle()
                                 .strokeBorder(
@@ -191,7 +208,7 @@ struct OnboardingPageView: View {
                         .shadow(color: page.accentColor.opacity(0.3), radius: 24, x: 0, y: 8)
 
                     Text(page.piece)
-                        .font(.system(size: 54))
+                        .font(.system(size: pieceFontSize))
                         .foregroundColor(page.accentColor)
                         .shadow(color: page.accentColor.opacity(0.5), radius: 8)
                 }
@@ -199,19 +216,19 @@ struct OnboardingPageView: View {
             .scaleEffect(appeared ? 1 : 0.8)
             .opacity(appeared ? 1 : 0)
 
-            Spacer().frame(height: DS.Spacing.lg)
+            Spacer().frame(height: isCompact ? DS.Spacing.md : DS.Spacing.lg)
 
             // Text content
-            VStack(spacing: DS.Spacing.md) {
+            VStack(spacing: isCompact ? DS.Spacing.sm : DS.Spacing.md) {
                 Text(page.title)
-                    .font(.system(size: 34, weight: .bold, design: .serif))
+                    .font(.system(size: titleFontSize, weight: .bold, design: .serif))
                     .foregroundColor(DS.Colors.textPrimary)
                     .multilineTextAlignment(.center)
-                    .lineSpacing(4)
+                    .lineSpacing(isCompact ? 2 : 4)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text(page.subtitle)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: subtitleFontSize, weight: .semibold))
                     .foregroundColor(page.accentColor)
                     .tracking(2)
                     .textCase(.uppercase)
@@ -219,35 +236,35 @@ struct OnboardingPageView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text(page.description)
-                    .font(.system(size: 15, weight: .regular))
+                    .font(.system(size: descriptionFontSize, weight: .regular))
                     .foregroundColor(DS.Colors.textSecondary)
                     .multilineTextAlignment(.center)
-                    .lineSpacing(5)
+                    .lineSpacing(isCompact ? 3 : 5)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, DS.Spacing.xl)
+                    .padding(.horizontal, isCompact ? DS.Spacing.lg : DS.Spacing.xl)
                     .padding(.top, DS.Spacing.xs)
             }
             .offset(y: appeared ? 0 : 20)
             .opacity(appeared ? 1 : 0)
 
-            Spacer().frame(height: DS.Spacing.lg)
+            Spacer().frame(height: isCompact ? DS.Spacing.md : DS.Spacing.lg)
 
             // Feature pills
-            VStack(spacing: DS.Spacing.sm) {
+            VStack(spacing: isCompact ? DS.Spacing.xs : DS.Spacing.sm) {
                 ForEach(Array(page.features.enumerated()), id: \.offset) { index, feature in
                     HStack(spacing: DS.Spacing.sm) {
                         Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 16))
+                            .font(.system(size: isCompact ? 14 : 16))
                             .foregroundColor(page.accentColor)
 
                         Text(feature)
-                            .font(.system(size: 14, weight: .medium))
+                            .font(.system(size: featureFontSize, weight: .medium))
                             .foregroundColor(DS.Colors.textSecondary)
 
                         Spacer()
                     }
-                    .padding(.horizontal, DS.Spacing.lg)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, isCompact ? DS.Spacing.md : DS.Spacing.lg)
+                    .padding(.vertical, isCompact ? 6 : 8)
                     .background(DS.Colors.surfaceElevated)
                     .clipShape(RoundedRectangle(cornerRadius: DS.Radius.md))
                     .overlay(
