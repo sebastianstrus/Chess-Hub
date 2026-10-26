@@ -26,6 +26,8 @@ final class SubscriptionManager {
     private(set) var isTrialEligible: Bool = true
     private(set) var purchaseInProgress: Bool = false
     private(set) var loadError: String?
+    /// Set when a purchase attempt throws, so the UI can tell the user instead of failing silently.
+    var purchaseError: String?
 
     @ObservationIgnored
     private nonisolated(unsafe) var updatesTask: Task<Void, Never>?
@@ -58,7 +60,7 @@ final class SubscriptionManager {
             products = fetched.sorted { lhs, rhs in
                 order(for: lhs.id) < order(for: rhs.id)
             }
-            loadError = nil
+            loadError = fetched.isEmpty ? "No products available." : nil
         } catch {
             loadError = error.localizedDescription
         }
@@ -75,12 +77,15 @@ final class SubscriptionManager {
 
     // MARK: Purchase / Restore
 
-    func purchase(_ product: Product) async -> Bool {
+    /// `purchaseAction` comes from SwiftUI's `@Environment(\.purchase)`, which supplies the window
+    /// scene needed to present the payment sheet. Calling `product.purchase()` with no scene can
+    /// fail to show the sheet, which looks like a button that does nothing.
+    func purchase(_ product: Product, using purchaseAction: PurchaseAction) async -> Bool {
         purchaseInProgress = true
         defer { purchaseInProgress = false }
 
         do {
-            let result = try await product.purchase()
+            let result = try await purchaseAction(product)
             switch result {
             case .success(let verification):
                 let transaction = try checkVerified(verification)
@@ -104,6 +109,7 @@ final class SubscriptionManager {
             }
         } catch {
             loadError = error.localizedDescription
+            purchaseError = error.localizedDescription
             return false
         }
     }

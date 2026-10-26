@@ -6,6 +6,7 @@ import StoreKit
 struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(SubscriptionManager.self) private var subs
+    @Environment(\.purchase) private var purchase
 
     @State private var selectedProductID: String = PremiumProductID.yearly.rawValue
     @State private var showRestoreFailed = false
@@ -40,6 +41,17 @@ struct PaywallView: View {
         }
         .onChange(of: subs.isPremium) { _, newValue in
             if newValue { dismiss() }
+        }
+        .alert(
+            L("Purchase Failed"),
+            isPresented: Binding(
+                get: { subs.purchaseError != nil },
+                set: { if !$0 { subs.purchaseError = nil } }
+            )
+        ) {
+            Button(L("OK"), role: .cancel) { }
+        } message: {
+            Text(subs.purchaseError ?? "")
         }
         .alert(L( "Nothing to Restore"), isPresented: $showRestoreFailed) {
             Button(L( "OK"), role: .cancel) { }
@@ -244,7 +256,7 @@ struct PaywallView: View {
                 }
                 .frame(height: 50)
             }
-            .disabled(subs.purchaseInProgress || currentProduct == nil)
+            .disabled(subs.purchaseInProgress)
             .opacity(currentProduct == nil ? 0.6 : 1)
 
             Text(footerNote)
@@ -282,8 +294,15 @@ struct PaywallView: View {
     }
 
     private func purchaseSelected() async {
-        guard let product = currentProduct else { return }
-        _ = await subs.purchase(product)
+        // If the product failed to load, retry instead of silently doing nothing.
+        guard let product = currentProduct else {
+            await subs.loadProducts()
+            if currentProduct == nil {
+                subs.purchaseError = subs.loadError ?? L("Products are unavailable right now. Please try again later.")
+            }
+            return
+        }
+        _ = await subs.purchase(product, using: purchase)
     }
 
     // MARK: Legal & Restore
