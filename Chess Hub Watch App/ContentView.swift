@@ -21,6 +21,7 @@ struct RootTabView: View {
         .tabViewStyle(.verticalPage)
         .sheet(isPresented: $appState.showDailyPuzzle) {
             DailyPuzzleDeepLinkDestination()
+                .environment(\.layoutDirection, LanguageManager.shared.layoutDirection)
         }
     }
 }

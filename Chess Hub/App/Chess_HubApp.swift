@@ -31,6 +31,7 @@ struct Chess_HubApp: App {
                 .environment(\.locale, languageManager.interfaceLocale)
                 .environment(\.layoutDirection, languageManager.layoutDirection)
                 .id(languageManager.language)
+                .onAppear { languageManager.applyUIKitLayoutDirection() }
                 .preferredColorScheme(.dark)
                 .onOpenURL { url in
                     appState.handleDeepLink(url)

@@ -19,6 +19,7 @@ struct PuzzleARView: View {
     @Environment(PuzzleStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.layoutDirection) private var layoutDirection
 
     @State private var currentPuzzle: Puzzle
     @State private var boardPlaced = false
@@ -106,12 +107,22 @@ struct PuzzleARView: View {
                         }
                     }
                 )
+                // The AR scene is a camera view of a real-world board, not
+                // interface layout: never mirror it (or its touch handling)
+                // for right-to-left languages.
+                .environment(\.layoutDirection, .leftToRight)
                 .ignoresSafeArea()
                 .overlay(alignment: .topTrailing) {
+                    // The cord is drawn in a Canvas with fixed coordinates, so
+                    // lay it out left-to-right and mirror the whole view in RTL.
+                    // That keeps drawing and drag locations consistent and puts
+                    // the cord at the leading edge, next to the 2D button.
                     PullCord {
                         lightingEnabled.toggle()
                         SoundManager.shared.playSound("light_switch", volume: 0.8)
                     }
+                    .environment(\.layoutDirection, .leftToRight)
+                    .scaleEffect(x: layoutDirection == .rightToLeft ? -1 : 1, y: 1)
                     .ignoresSafeArea()
                 }
 
@@ -580,6 +591,10 @@ struct ARBoardContainerView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> ARView {
         let arView = ARView(frame: .zero, cameraMode: .ar, automaticallyConfigureSession: false)
+        // Keep the camera view, its gestures and raycasts left-to-right even
+        // when the app's UIKit traits are right-to-left (Arabic, Hebrew, Urdu).
+        arView.semanticContentAttribute = .forceLeftToRight
+        arView.traitOverrides.layoutDirection = .leftToRight
 
         let config = makeARWorldTrackingConfiguration(planeDetectionEnabled: true)
 

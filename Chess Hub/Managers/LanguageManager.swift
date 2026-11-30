@@ -267,17 +267,34 @@ final class LanguageManager {
         language.isRightToLeft ? .rightToLeft : .leftToRight
     }
 
-    /// SwiftUI's `layoutDirection` environment doesn't reach the UIKit
-    /// containers behind `NavigationStack`/`TabView` (back button, swipe-back
-    /// gesture, push animations), so mirror them via the appearance proxy.
-    /// Takes effect for views created afterwards; the root is rebuilt on a
-    /// language change via `.id(languageManager.language)`.
-    private static func applyUIKitLayoutDirection(for language: AppLanguage) {
-        let attribute: UISemanticContentAttribute = language.isRightToLeft ? .forceRightToLeft : .forceLeftToRight
+    /// SwiftUI's `layoutDirection` environment only reaches views in the
+    /// main hierarchy. Sheets, full-screen covers, alerts and the UIKit
+    /// containers behind `NavigationStack`/`TabView` (back button, swipe-back,
+    /// paging) take their direction from UIKit traits instead, which follow
+    /// the system language. Override the trait on every window scene so the
+    /// whole app follows the in-app language, and mirror UIKit views created
+    /// later through the appearance proxy.
+    static func applyUIKitLayoutDirection(for language: AppLanguage) {
+        let isRTL = language.isRightToLeft
+        let attribute: UISemanticContentAttribute = isRTL ? .forceRightToLeft : .forceLeftToRight
         UIView.appearance().semanticContentAttribute = attribute
         UINavigationBar.appearance().semanticContentAttribute = attribute
         UITabBar.appearance().semanticContentAttribute = attribute
         UISearchBar.appearance().semanticContentAttribute = attribute
+
+        let direction: UITraitEnvironmentLayoutDirection = isRTL ? .rightToLeft : .leftToRight
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            scene.traitOverrides.layoutDirection = direction
+            for window in scene.windows {
+                window.semanticContentAttribute = attribute
+            }
+        }
+    }
+
+    /// Re-applies the direction once window scenes exist (they don't yet
+    /// when `LanguageManager` is first created at launch).
+    func applyUIKitLayoutDirection() {
+        LanguageManager.applyUIKitLayoutDirection(for: language)
     }
 
     /// Locale injected into the SwiftUI environment for date/number formatting
