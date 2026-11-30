@@ -260,6 +260,7 @@ struct PuzzleARView: View {
                 } label: {
                     Image(systemName: mode2DEnabled ? "view.3d" : "view.2d")
                         .font(.title2)
+                        .foregroundStyle(DS.Colors.gold)
                         .frame(width: 44, height: 44)
                 }
                 .glassEffect(.regular, in: .circle)

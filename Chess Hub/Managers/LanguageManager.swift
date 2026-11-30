@@ -287,6 +287,10 @@ final class LanguageManager {
             scene.traitOverrides.layoutDirection = direction
             for window in scene.windows {
                 window.semanticContentAttribute = attribute
+                // Changing trait overrides at runtime can make SwiftUI fall
+                // back to the window's tint for controls without an explicit
+                // color; keep that the app's gold instead of system blue.
+                window.tintColor = UIColor(DS.Colors.gold)
             }
         }
     }
