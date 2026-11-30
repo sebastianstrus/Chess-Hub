@@ -5,9 +5,45 @@
       "comment" : "Bundle name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Chess Hub"
           }
         },
@@ -17,15 +53,81 @@
             "value" : "Chess Hub"
           }
         },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Chess Hub"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Chess Hub"
           }
         },
@@ -41,9 +143,57 @@
             "value" : "Chess Hub"
           }
         },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
         "nb" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Chess Hub"
           }
         },
@@ -59,15 +209,87 @@
             "value" : "Chess Hub"
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Chess Hub"
           }
         },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Chess Hub"
           }
         }
@@ -77,15 +299,69 @@
       "comment" : "Privacy - Camera Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج Chess Hub إلى الوصول إلى الكاميرا لعرض ألغاز الشطرنج في الواقع المعزز على سطح مستوٍ."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সমতল পৃষ্ঠে অগমেন্টেড রিয়েলিটিতে দাবার ধাঁধা দেখাতে Chess Hub-এর ক্যামেরা অ্যাক্সেস প্রয়োজন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub necessita accés a la càmera per mostrar problemes d'escacs en realitat augmentada sobre una superfície plana."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub potřebuje přístup ke kameře, aby mohl zobrazovat šachové úlohy v rozšířené realitě na rovném povrchu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub skal have adgang til kameraet for at vise skakopgaver i augmented reality på en plan overflade."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Chess Hub benötigt Kamerazugriff, um Schachrätsel in erweiterter Realität auf einer ebenen Fläche anzuzeigen."
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Chess Hub χρειάζεται πρόσβαση στην κάμερα για να εμφανίζει σκακιστικούς γρίφους σε επαυξημένη πραγματικότητα σε επίπεδη επιφάνεια."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "Chess Hub needs camera access to display chess puzzles in Augmented Reality on a flat surface."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub needs camera access to display chess puzzles in Augmented Reality on a flat surface."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub needs camera access to display chess puzzles in Augmented Reality on a flat surface."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Chess Hub needs camera access to display chess puzzles in Augmented Reality on a flat surface."
           }
         },
@@ -95,10 +371,58 @@
             "value" : "Chess Hub necesita acceso a la cámara para mostrar puzzles de ajedrez en Realidad Aumentada sobre una superficie plana."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub tarvitsee kameran käyttöoikeuden näyttääkseen shakkitehtäviä lisätyssä todellisuudessa tasaisella pinnalla."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Chess Hub a besoin d’accéder à l’appareil photo pour afficher des problèmes d’échecs en réalité augmentée sur une surface plane."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub a besoin d’accéder à l’appareil photo pour afficher des problèmes d’échecs en réalité augmentée sur une surface plane."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "સપાટ સપાટી પર ઑગમેન્ટેડ રિયાલિટીમાં ચેસ કોયડા બતાવવા માટે Chess Hub ને કૅમેરા ઍક્સેસની જરૂર છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub זקוקה לגישה למצלמה כדי להציג חידות שחמט במציאות רבודה על משטח שטוח."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub को समतल सतह पर ऑगमेंटेड रियलिटी में शतरंज पहेलियाँ दिखाने के लिए कैमरा एक्सेस चाहिए।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub treba pristup kameri za prikaz šahovskih zadataka u proširenoj stvarnosti na ravnoj površini."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Chess Hubnak kamerahozzáférésre van szüksége, hogy sakkfeladványokat jelenítsen meg kiterjesztett valóságban egy sík felületen."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub memerlukan akses kamera untuk menampilkan puzzle catur dalam Augmented Reality di permukaan datar."
           }
         },
         "it" : {
@@ -113,10 +437,58 @@
             "value" : "Chess Hubは、拡張現実を使用して平らな面にチェスパズルを表示するためにカメラへのアクセスが必要です。"
           }
         },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸಮತಟ್ಟಾದ ಮೇಲ್ಮೈಯಲ್ಲಿ ಆಗ್ಮೆಂಟೆಡ್ ರಿಯಾಲಿಟಿಯಲ್ಲಿ ಚದುರಂಗದ ಒಗಟುಗಳನ್ನು ತೋರಿಸಲು Chess Hub ಗೆ ಕ್ಯಾಮರಾ ಪ್ರವೇಶ ಬೇಕು."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub에서 평평한 표면 위에 증강 현실로 체스 퍼즐을 표시하려면 카메라 접근 권한이 필요합니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "പരന്ന പ്രതലത്തിൽ ഓഗ്മെന്റഡ് റിയാലിറ്റിയിൽ ചെസ് പസിലുകൾ കാണിക്കാൻ Chess Hub-ന് ക്യാമറ ആക്‌സസ് ആവശ്യമാണ്."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सपाट पृष्ठभागावर ऑगमेंटेड रिअॅलिटीमध्ये बुद्धिबळ कोडी दाखवण्यासाठी Chess Hub ला कॅमेरा अॅक्सेस हवा आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub memerlukan akses kamera untuk memaparkan teka-teki catur dalam Realiti Terimbuh pada permukaan rata."
+          }
+        },
         "nb" : {
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Chess Hub trenger tilgang til kameraet for å vise sjakkpuslespill i utvidet virkelighet på en flat overflate."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub heeft cameratoegang nodig om schaakpuzzels in augmented reality op een vlak oppervlak te tonen."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ସମତଳ ପୃଷ୍ଠରେ ଅଗମେଣ୍ଟେଡ ରିଆଲିଟିରେ ଚେସ ପଜଲ ଦେଖାଇବା ପାଇଁ Chess Hub କୁ କ୍ୟାମେରା ଆକ୍ସେସ ଦରକାର।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਪੱਧਰੀ ਸਤ੍ਹਾ 'ਤੇ ਔਗਮੈਂਟਿਡ ਰਿਐਲਿਟੀ ਵਿੱਚ ਸ਼ਤਰੰਜ ਬੁਝਾਰਤਾਂ ਦਿਖਾਉਣ ਲਈ Chess Hub ਨੂੰ ਕੈਮਰਾ ਪਹੁੰਚ ਦੀ ਲੋੜ ਹੈ।"
           }
         },
         "pl" : {
@@ -131,16 +503,88 @@
             "value" : "Chess Hub precisa de acesso à câmera para exibir puzzles de xadrez em Realidade Aumentada sobre uma superfície plana."
           }
         },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub are nevoie de acces la cameră pentru a afișa probleme de șah în realitate augmentată pe o suprafață plană."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub нужен доступ к камере, чтобы показывать шахматные задачи в дополненной реальности на плоской поверхности."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub potrebuje prístup ku kamere, aby mohol zobrazovať šachové úlohy v rozšírenej realite na rovnom povrchu."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub potrebuje dostop do kamere za prikaz šahovskih problemov v obogateni resničnosti na ravni površini."
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Chess Hub behöver åtkomst till kameran för att visa schackpussel i förstärkt verklighet på en plan yta."
           }
         },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "தட்டையான பரப்பில் ஆக்மென்டட் ரியாலிட்டியில் சதுரங்கப் புதிர்களைக் காட்ட Chess Hub-க்கு கேமரா அணுகல் தேவை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "చదునైన ఉపరితలంపై ఆగ్మెంటెడ్ రియాలిటీలో చదరంగం పజిల్స్ చూపించడానికి Chess Hub కి కెమెరా యాక్సెస్ అవసరం."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub ต้องการสิทธิ์เข้าถึงกล้องเพื่อแสดงโจทย์หมากรุกในความจริงเสริมบนพื้นผิวเรียบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub'ın satranç bulmacalarını düz bir yüzeyde artırılmış gerçeklikte gösterebilmesi için kamera erişimi gerekir."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Chess Hub потребує доступу до камери, щоб показувати шахові головоломки в доповненій реальності на рівній поверхні."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub کو ہموار سطح پر آگمینٹڈ رئیلٹی میں شطرنج کی پہیلیاں دکھانے کے لیے کیمرے تک رسائی درکار ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub cần quyền truy cập camera để hiển thị câu đố cờ vua trong Thực tế tăng cường trên bề mặt phẳng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub 需要访问相机才能在平面上以增强现实方式显示国际象棋谜题。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub 需要取用相機，才能在平面上以擴增實境顯示西洋棋謎題。"
           }
         }
       }

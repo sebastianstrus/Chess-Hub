@@ -207,7 +207,7 @@ struct SettingsView: View {
                         // Language Section
                         SettingsSection(title: L( "settings.language")) {
                             Picker(selection: $languageManager.language) {
-                                ForEach(AppLanguage.allCases) { language in
+                                ForEach(AppLanguage.sortedCases) { language in
                                     Text("\(language.flag)  \(language.displayName)")
                                         .tag(language)
                                 }

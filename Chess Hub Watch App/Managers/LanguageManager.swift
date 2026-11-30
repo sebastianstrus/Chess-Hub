@@ -6,6 +6,14 @@ import Observation
 enum AppLanguage: String, CaseIterable, Identifiable {
     case en, de, es, fr, it, ja, nb, pl, sv, uk
     case ptBR = "pt-BR"
+    case ar, bn, ca, hr, cs, da, nl, fi, el, gu, he, hi, hu, kn, ko, ms, ml, mr, or, pa, ro, ru, sk, sl, ta, te, th, tr, ur, vi
+    case indonesian = "id"
+    case zhHans = "zh-Hans"
+    case zhHant = "zh-Hant"
+    case enAU = "en-AU"
+    case enCA = "en-CA"
+    case enGB = "en-GB"
+    case frCA = "fr-CA"
 
     var id: String { rawValue }
 
@@ -25,6 +33,43 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         case .ptBR: return "Português"
         case .sv: return "Svenska"
         case .uk: return "Українська"
+        case .ar: return "العربية"
+        case .bn: return "বাংলা"
+        case .ca: return "Català"
+        case .hr: return "Hrvatski"
+        case .cs: return "Čeština"
+        case .da: return "Dansk"
+        case .nl: return "Nederlands"
+        case .fi: return "Suomi"
+        case .el: return "Ελληνικά"
+        case .gu: return "ગુજરાતી"
+        case .he: return "עברית"
+        case .hi: return "हिन्दी"
+        case .hu: return "Magyar"
+        case .kn: return "ಕನ್ನಡ"
+        case .ko: return "한국어"
+        case .ms: return "Bahasa Melayu"
+        case .ml: return "മലയാളം"
+        case .mr: return "मराठी"
+        case .or: return "ଓଡ଼ିଆ"
+        case .pa: return "ਪੰਜਾਬੀ"
+        case .ro: return "Română"
+        case .ru: return "Русский"
+        case .sk: return "Slovenčina"
+        case .sl: return "Slovenščina"
+        case .ta: return "தமிழ்"
+        case .te: return "తెలుగు"
+        case .th: return "ไทย"
+        case .tr: return "Türkçe"
+        case .ur: return "اردو"
+        case .vi: return "Tiếng Việt"
+        case .indonesian: return "Bahasa Indonesia"
+        case .zhHans: return "简体中文"
+        case .zhHant: return "繁體中文"
+        case .enAU: return "English (Australia)"
+        case .enCA: return "English (Canada)"
+        case .enGB: return "English (UK)"
+        case .frCA: return "Français (Canada)"
         }
     }
 
