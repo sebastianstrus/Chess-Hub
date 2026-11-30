@@ -943,7 +943,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld / %2$lld"
+            "value" : "⁦%1$lld / %2$lld⁩"
           }
         },
         "bn" : {
@@ -1045,7 +1045,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld / %2$lld"
+            "value" : "⁦%1$lld / %2$lld⁩"
           }
         },
         "hi" : {
@@ -1219,7 +1219,7 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld / %2$lld"
+            "value" : "⁦%1$lld / %2$lld⁩"
           }
         },
         "vi" : {
@@ -46294,7 +46294,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مات في 1–4 نقلات"
+            "value" : "مات في ⁦1–4⁩ نقلات"
           }
         },
         "bn" : {
@@ -46396,7 +46396,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מט ב-1–4 מסעים"
+            "value" : "מט ב-⁦1–4⁩ מסעים"
           }
         },
         "hi" : {
@@ -46570,7 +46570,7 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1–4 چالوں میں مات"
+            "value" : "⁦1–4⁩ چالوں میں مات"
           }
         },
         "vi" : {
