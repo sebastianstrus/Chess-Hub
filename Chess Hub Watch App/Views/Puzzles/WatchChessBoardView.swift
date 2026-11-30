@@ -245,7 +245,15 @@ struct WatchChessBoardView: View {
 
     @EnvironmentObject private var appState: AppState
 
+    // Chess boards are always laid out a→h left to right, even when
+    // the interface language is right-to-left (Arabic, Hebrew, Urdu).
     var body: some View {
+        boardBody
+            .environment(\.layoutDirection, .leftToRight)
+    }
+
+    @ViewBuilder
+    private var boardBody: some View {
         GeometryReader { geo in
             let size   = min(geo.size.width, geo.size.height)
             let sqSize = size / 8

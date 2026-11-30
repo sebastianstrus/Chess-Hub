@@ -29,6 +29,7 @@ struct Chess_HubApp: App {
                 .environment(subscriptions)
                 .environment(languageManager)
                 .environment(\.locale, languageManager.interfaceLocale)
+                .environment(\.layoutDirection, languageManager.layoutDirection)
                 .id(languageManager.language)
                 .preferredColorScheme(.dark)
                 .onOpenURL { url in

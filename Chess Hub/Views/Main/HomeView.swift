@@ -327,7 +327,7 @@ struct PuzzleRushCard: View {
                 
                 Spacer()
                 
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(DS.Colors.textTertiary)
             }
@@ -379,7 +379,7 @@ struct DailyPuzzleCard: View {
                     if !isSolved {
                         RatingBadge(rating: puzzle.rating)
                     }
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
+                    Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold))
                         .foregroundColor(DS.Colors.textTertiary)
                 }
                 .padding(DS.Spacing.md)
@@ -447,7 +447,7 @@ struct ARPuzzleCard: View {
 
                 Spacer()
 
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(DS.Colors.textTertiary)
             }
@@ -465,7 +465,15 @@ struct ARPuzzleCard: View {
 struct MiniChessBoard: View {
     @EnvironmentObject private var appState: AppState
 
+    // Chess boards are always laid out a→h left to right, even when
+    // the interface language is right-to-left (Arabic, Hebrew, Urdu).
     var body: some View {
+        boardBody
+            .environment(\.layoutDirection, .leftToRight)
+    }
+
+    @ViewBuilder
+    private var boardBody: some View {
         GeometryReader { geo in
             let sq = geo.size.width / 8
             VStack(spacing: 0) {

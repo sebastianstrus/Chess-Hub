@@ -164,7 +164,7 @@ struct WatchPuzzleSolverView: View {
             HStack(spacing: 4) {
                 if let next = store.nextPuzzle(after: puzzle, in: theme) {
                     Button { loadNext(next) } label: {
-                        Image(systemName: "arrow.right")
+                        Image(systemName: "arrow.forward")
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(DS.Colors.success)
                             .frame(width: 16, height: 16)

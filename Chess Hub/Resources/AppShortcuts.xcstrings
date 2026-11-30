@@ -76,6 +76,12 @@
             "value" : "${applicationName} Realidad Aumentada"
           }
         },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} Realidad Aumentada"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -206,6 +212,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} Realidade Aumentada"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} realidade aumentada"
           }
         },
         "ro" : {
@@ -369,6 +381,12 @@
             "value" : "${applicationName} puzzle diario"
           }
         },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} puzzle diario"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -499,6 +517,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} puzzle diário"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} problema do dia"
           }
         },
         "ro" : {
@@ -662,6 +686,12 @@
             "value" : "${applicationName} Puzzle Rush"
           }
         },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} Puzzle Rush"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -789,6 +819,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} Puzzle Rush"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} Puzzle Rush"
@@ -955,6 +991,12 @@
             "value" : "Realidad Aumentada en ${applicationName}"
           }
         },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Realidad Aumentada en ${applicationName}"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1085,6 +1127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Realidade Aumentada no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Realidade aumentada no ${applicationName}"
           }
         },
         "ro" : {
@@ -1248,6 +1296,12 @@
             "value" : "Puzzle diario en ${applicationName}"
           }
         },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzle diario en ${applicationName}"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1378,6 +1432,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puzzle diário no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Problema do dia no ${applicationName}"
           }
         },
         "ro" : {
@@ -1541,6 +1601,12 @@
             "value" : "Abrir Realidad Aumentada en ${applicationName}"
           }
         },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Realidad Aumentada en ${applicationName}"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1671,6 +1737,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Realidade Aumentada no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir realidade aumentada no ${applicationName}"
           }
         },
         "ro" : {
@@ -1834,6 +1906,12 @@
             "value" : "Abrir puzzle diario en ${applicationName}"
           }
         },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir puzzle diario en ${applicationName}"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1964,6 +2042,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir puzzle diário no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir problema do dia no ${applicationName}"
           }
         },
         "ro" : {
@@ -2127,6 +2211,12 @@
             "value" : "Abrir Puzzle Rush en ${applicationName}"
           }
         },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Puzzle Rush en ${applicationName}"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2254,6 +2344,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Puzzle Rush no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Puzzle Rush no ${applicationName}"
@@ -2420,6 +2516,12 @@
             "value" : "Puzzle Rush en ${applicationName}"
           }
         },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzle Rush en ${applicationName}"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2547,6 +2649,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzle Rush no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puzzle Rush no ${applicationName}"

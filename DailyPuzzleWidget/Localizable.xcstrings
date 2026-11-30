@@ -77,6 +77,12 @@
             "value": "%lld"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -204,6 +210,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld"
@@ -369,6 +381,12 @@
             "value": "Juegan negras"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juegan negras"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -499,6 +517,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vez das pretas"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jogam as pretas"
           }
         },
         "ro": {
@@ -663,6 +687,12 @@
             "value": "Cancelar promoción"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar promoción"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -790,6 +820,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar promoção"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Cancelar promoção"
@@ -957,6 +993,12 @@
             "value": "Completa la promoción del peón con la pieza elegida."
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completa la promoción del peón con la pieza elegida."
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -1087,6 +1129,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conclui a promoção de peão com a peça escolhida."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conclui a promoção do peão com a peça escolhida."
           }
         },
         "ro": {
@@ -1250,6 +1298,12 @@
             "value": "Problema del día"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problema del día"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -1380,6 +1434,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Problema Diário"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problema do dia"
           }
         },
         "ro": {
@@ -1542,6 +1602,12 @@
             "value": "PROBLEMA DEL DÍA"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PROBLEMA DEL DÍA"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -1672,6 +1738,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PROBLEMA DIÁRIO"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PROBLEMA DO DIA"
           }
         },
         "ro": {
@@ -1999,6 +2071,24 @@
           }
         },
         "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Encuentra %lld movimiento"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Encuentra %lld movimientos"
+                }
+              }
+            }
+          }
+        },
+        "es-MX": {
           "variations": {
             "plural": {
               "one": {
@@ -2394,6 +2484,24 @@
             }
           }
         },
+        "pt-PT": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Encontre %lld lance"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Encontre %lld lances"
+                }
+              }
+            }
+          }
+        },
         "ro": {
           "variations": {
             "plural": {
@@ -2742,6 +2850,12 @@
             "value": "Gestiona los toques en el widget interactivo de ajedrez."
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestiona los toques en el widget interactivo de ajedrez."
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -2872,6 +2986,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gerencia toques no widget interativo de xadrez."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gere os toques no widget de xadrez interativo."
           }
         },
         "ro": {
@@ -3036,6 +3156,12 @@
             "value": "Tipo"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -3163,6 +3289,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Tipo"
@@ -3329,6 +3461,12 @@
             "value": "Abrir Chess Hub"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Chess Hub"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -3456,6 +3594,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Chess Hub"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Abrir Chess Hub"
@@ -3623,6 +3767,12 @@
             "value": "Promocionar peón"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promocionar peón"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -3750,6 +3900,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promover peão"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Promover peão"
@@ -3916,6 +4072,12 @@
             "value": "Problema #%@"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problema n.º %@"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -4046,6 +4208,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Problema #%@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problema n.º %@"
           }
         },
         "ro": {
@@ -4210,6 +4378,12 @@
             "value": "¡Problema resuelto!"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Problema resuelto!"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -4337,6 +4511,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problema resolvido!"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Problema resolvido!"
@@ -4511,6 +4691,12 @@
             "value": "Resolver en la app"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resolver en la app"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -4641,6 +4827,12 @@
           "stringUnit": {
             "state": "machine_translated",
             "value": "Resolver no app"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resolver na app"
           }
         },
         "ro": {
@@ -4804,6 +4996,12 @@
             "value": "Resuelve el problema de ajedrez de hoy. Toca para abrir."
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resuelve el problema de ajedrez de hoy. Toca para abrir."
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -4931,6 +5129,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resolva o problema de xadrez de hoje. Toque para abrir."
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Resolva o problema de xadrez de hoje. Toque para abrir."
@@ -5098,6 +5302,12 @@
             "value": "Casilla"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casilla"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -5225,6 +5435,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Casa"
@@ -5392,6 +5608,12 @@
             "value": "Tocar casilla de ajedrez"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocar casilla de ajedrez"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -5522,6 +5744,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toque na casa de xadrez"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocar numa casa do tabuleiro"
           }
         },
         "ro": {
@@ -5684,6 +5912,12 @@
             "value": "Temas"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temas"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -5813,6 +6047,12 @@
         "pt-BR": {
           "stringUnit": {
             "state": "machine_translated",
+            "value": "Temas"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
             "value": "Temas"
           }
         },
@@ -5976,6 +6216,12 @@
             "value": "Juegan blancas"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juegan blancas"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -6106,6 +6352,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vez das brancas"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jogam as brancas"
           }
         },
         "ro": {
@@ -6269,6 +6521,12 @@
             "value": "Peón avanzado"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peón avanzado"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -6396,6 +6654,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peão avançado"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Peão avançado"
@@ -6562,6 +6826,12 @@
             "value": "Ventaja"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ventaja"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -6689,6 +6959,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vantagem"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Vantagem"
@@ -6855,6 +7131,12 @@
             "value": "Mate de Anastasia"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de Anastasia"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -6982,6 +7264,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de Anastasia"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate de Anastasia"
@@ -7148,6 +7436,12 @@
             "value": "Mate árabe"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate árabe"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -7275,6 +7569,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate árabe"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate árabe"
@@ -7441,6 +7741,12 @@
             "value": "Ataque a f2/f7"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ataque a f2/f7"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -7568,6 +7874,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ataque a f2/f7"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Ataque a f2/f7"
@@ -7734,6 +8046,12 @@
             "value": "Atracción"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atracción"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -7861,6 +8179,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atração"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Atração"
@@ -8027,6 +8351,12 @@
             "value": "Mate del pasillo"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate del pasillo"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -8154,6 +8484,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate do corredor"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate do corredor"
@@ -8320,6 +8656,12 @@
             "value": "Mate balestra"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate balestra"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -8450,6 +8792,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mate balestra"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de Balestra"
           }
         },
         "ro": {
@@ -8613,6 +8961,12 @@
             "value": "Final de alfiles"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final de alfiles"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -8740,6 +9094,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final de bispos"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Final de bispos"
@@ -8906,6 +9266,12 @@
             "value": "Mate de los cerdos ciegos"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de los cerdos ciegos"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -9033,6 +9399,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate dos porcos cegos"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate dos porcos cegos"
@@ -9199,6 +9571,12 @@
             "value": "Mate de Boden"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de Boden"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -9326,6 +9704,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de Boden"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate de Boden"
@@ -9492,6 +9876,12 @@
             "value": "Capturar al defensor"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capturar al defensor"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -9622,6 +10012,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Capturar o defensor"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar o defensor"
           }
         },
         "ro": {
@@ -9785,6 +10181,12 @@
             "value": "Enroque"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enroque"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -9912,6 +10314,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roque"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Roque"
@@ -10078,6 +10486,12 @@
             "value": "Mate"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -10205,6 +10619,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xeque-mate"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Xeque-mate"
@@ -10371,6 +10791,12 @@
             "value": "Despeje"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Despeje"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -10498,6 +10924,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desobstrução"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Desobstrução"
@@ -10664,6 +11096,12 @@
             "value": "Jugada en la misma línea"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jugada en la misma línea"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -10791,6 +11229,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lance na mesma linha"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Lance na mesma linha"
@@ -10957,6 +11401,12 @@
             "value": "Mate en el rincón"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate en el rincón"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -11084,6 +11534,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate no canto"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate no canto"
@@ -11250,6 +11706,12 @@
             "value": "Aplastante"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplastante"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -11377,6 +11839,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esmagador"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Esmagador"
@@ -11543,6 +12011,12 @@
             "value": "Movimiento defensivo"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movimiento defensivo"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -11673,6 +12147,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Movimento defensivo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lance defensivo"
           }
         },
         "ro": {
@@ -11836,6 +12316,12 @@
             "value": "Desviación"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desviación"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -11963,6 +12449,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desvio"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Desvio"
@@ -12129,6 +12621,12 @@
             "value": "Ataque descubierto"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ataque descubierto"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -12256,6 +12754,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ataque descoberto"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Ataque descoberto"
@@ -12422,6 +12926,12 @@
             "value": "Jaque a la descubierta"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaque a la descubierta"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -12552,6 +13062,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xeque de descoberta"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xeque descoberto"
           }
         },
         "ro": {
@@ -12715,6 +13231,12 @@
             "value": "Mate de doble alfil"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de doble alfil"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -12842,6 +13364,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de dois bispos"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate de dois bispos"
@@ -13008,6 +13536,12 @@
             "value": "Jaque doble"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaque doble"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -13135,6 +13669,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xeque duplo"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Xeque duplo"
@@ -13301,6 +13841,12 @@
             "value": "Mate de cola de milano"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de cola de milano"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -13431,6 +13977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mate de cauda de andorinha"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de cauda de pomba"
           }
         },
         "ro": {
@@ -13594,6 +14146,12 @@
             "value": "Al paso"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al paso"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -13721,6 +14279,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En passant"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "En passant"
@@ -13887,6 +14451,12 @@
             "value": "Final"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -14014,6 +14584,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Final"
@@ -14180,6 +14756,12 @@
             "value": "Mate de charretera"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de charretera"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -14310,6 +14892,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mate de dragona"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate das dragonas"
           }
         },
         "ro": {
@@ -14473,6 +15061,12 @@
             "value": "Igualdad"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Igualdad"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -14600,6 +15194,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Igualdade"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Igualdade"
@@ -14766,6 +15366,12 @@
             "value": "Rey expuesto"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rey expuesto"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -14893,6 +15499,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rei exposto"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Rei exposto"
@@ -15059,6 +15671,12 @@
             "value": "Tenedor"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenedor"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -15186,6 +15804,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garfo"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Garfo"
@@ -15352,6 +15976,12 @@
             "value": "Pieza colgada"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pieza colgada"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -15479,6 +16109,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peça pendurada"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Peça pendurada"
@@ -15645,6 +16281,12 @@
             "value": "Mate de gancho"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de gancho"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -15775,6 +16417,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mate de gancho"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate do gancho"
           }
         },
         "ro": {
@@ -15938,6 +16586,12 @@
             "value": "Interferencia"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interferencia"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -16065,6 +16719,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interferência"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Interferência"
@@ -16231,6 +16891,12 @@
             "value": "Jugada intermedia"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jugada intermedia"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -16361,6 +17027,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lance intermediário"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lance intermédio"
           }
         },
         "ro": {
@@ -16524,6 +17196,12 @@
             "value": "Mate de caja mortal"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de caja mortal"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -16651,6 +17329,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate da caixa mortal"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate da caixa mortal"
@@ -16817,6 +17501,12 @@
             "value": "Ataque en el flanco de rey"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ataque en el flanco de rey"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -16944,6 +17634,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ataque na ala do rei"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Ataque na ala do rei"
@@ -17110,6 +17806,12 @@
             "value": "Final de caballos"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final de caballos"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -17237,6 +17939,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final de cavalos"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Final de cavalos"
@@ -17403,6 +18111,12 @@
             "value": "Larga"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larga"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -17533,6 +18247,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Longa"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longo"
           }
         },
         "ro": {
@@ -17696,6 +18416,12 @@
             "value": "Partida de maestros"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partida de maestros"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -17823,6 +18549,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partida de mestres"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Partida de mestres"
@@ -17989,6 +18721,12 @@
             "value": "Maestro contra maestro"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maestro contra maestro"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -18116,6 +18854,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mestre contra mestre"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mestre contra mestre"
@@ -18282,6 +19026,12 @@
             "value": "Mate en 1"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate en 1"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -18409,6 +19159,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate em 1"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate em 1"
@@ -18575,6 +19331,12 @@
             "value": "Mate en 2"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate en 2"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -18702,6 +19464,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate em 2"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate em 2"
@@ -18868,6 +19636,12 @@
             "value": "Mate en 3"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate en 3"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -18995,6 +19769,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate em 3"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate em 3"
@@ -19161,6 +19941,12 @@
             "value": "Mate en 4"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate en 4"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -19288,6 +20074,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate em 4"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate em 4"
@@ -19454,6 +20246,12 @@
             "value": "Mate en 5"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate en 5"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -19581,6 +20379,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate em 5"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate em 5"
@@ -19747,6 +20551,12 @@
             "value": "Medio juego"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medio juego"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -19874,6 +20684,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meio-jogo"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Meio-jogo"
@@ -20040,6 +20856,12 @@
             "value": "Mate de Morphy"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de Morphy"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -20167,6 +20989,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de Morphy"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate de Morphy"
@@ -20333,6 +21161,12 @@
             "value": "Una jugada"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una jugada"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -20460,6 +21294,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um lance"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Um lance"
@@ -20626,6 +21466,12 @@
             "value": "Apertura"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apertura"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -20753,6 +21599,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abertura"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Abertura"
@@ -20919,6 +21771,12 @@
             "value": "Mate de la ópera"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de la ópera"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -21046,6 +21904,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate da ópera"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate da ópera"
@@ -21212,6 +22076,12 @@
             "value": "Final de peones"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final de peones"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -21339,6 +22209,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final de peões"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Final de peões"
@@ -21505,6 +22381,12 @@
             "value": "Mate de Pillsbury"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de Pillsbury"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -21632,6 +22514,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de Pillsbury"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate de Pillsbury"
@@ -21798,6 +22686,12 @@
             "value": "Clavada"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clavada"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -21928,6 +22822,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pregadura"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cravagem"
           }
         },
         "ro": {
@@ -22091,6 +22991,12 @@
             "value": "Promoción"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promoción"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -22218,6 +23124,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promoção"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Promoção"
@@ -22384,6 +23296,12 @@
             "value": "Final de dama y torre"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final de dama y torre"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -22511,6 +23429,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final de dama e torre"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Final de dama e torre"
@@ -22677,6 +23601,12 @@
             "value": "Final de damas"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final de damas"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -22804,6 +23734,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final de damas"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Final de damas"
@@ -22970,6 +23906,12 @@
             "value": "Ataque en el flanco de dama"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ataque en el flanco de dama"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -23097,6 +24039,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ataque na ala da dama"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Ataque na ala da dama"
@@ -23263,6 +24211,12 @@
             "value": "Movimiento tranquilo"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movimiento tranquilo"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -23393,6 +24347,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Movimento silencioso"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lance tranquilo"
           }
         },
         "ro": {
@@ -23556,6 +24516,12 @@
             "value": "Final de torres"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final de torres"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -23683,6 +24649,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final de torres"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Final de torres"
@@ -23849,6 +24821,12 @@
             "value": "Sacrificio"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sacrificio"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -23976,6 +24954,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sacrifício"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Sacrifício"
@@ -24142,6 +25126,12 @@
             "value": "Corta"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corta"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -24272,6 +25262,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Curta"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curto"
           }
         },
         "ro": {
@@ -24435,6 +25431,12 @@
             "value": "Pincho"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pincho"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -24562,6 +25564,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espeto"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Espeto"
@@ -24728,6 +25736,12 @@
             "value": "Mate sofocado"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate sofocado"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -24855,6 +25869,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate abafado"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate abafado"
@@ -25021,6 +26041,12 @@
             "value": "Supergran maestro"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supergran maestro"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -25148,6 +26174,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supergrande mestre"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Supergrande mestre"
@@ -25314,6 +26346,12 @@
             "value": "Mate de cola de golondrina"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de cola de golondrina"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -25444,6 +26482,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mate de cauda de andorinha"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate da cauda de andorinha"
           }
         },
         "ro": {
@@ -25607,6 +26651,12 @@
             "value": "Pieza atrapada"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pieza atrapada"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -25737,6 +26787,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Peça presa"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peça aprisionada"
           }
         },
         "ro": {
@@ -25900,6 +26956,12 @@
             "value": "Mate del triángulo"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate del triángulo"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -26027,6 +27089,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate do triângulo"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Mate do triângulo"
@@ -26193,6 +27261,12 @@
             "value": "Subpromoción"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subpromoción"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -26320,6 +27394,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subpromoção"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Subpromoção"
@@ -26486,6 +27566,12 @@
             "value": "Muy larga"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muy larga"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -26616,6 +27702,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Muito longa"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muito longo"
           }
         },
         "ro": {
@@ -26779,6 +27871,12 @@
             "value": "Mate de Vukovic"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de Vukovic"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -26909,6 +28007,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mate de Vukovic"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mate de Vuković"
           }
         },
         "ro": {
@@ -27072,6 +28176,12 @@
             "value": "Ataque de rayos X"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ataque de rayos X"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -27199,6 +28309,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ataque de raio X"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Ataque de raio X"
@@ -27365,6 +28481,12 @@
             "value": "Zugzwang"
           }
         },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugzwang"
+          }
+        },
         "fi": {
           "stringUnit": {
             "state": "translated",
@@ -27492,6 +28614,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugzwang"
+          }
+        },
+        "pt-PT": {
           "stringUnit": {
             "state": "translated",
             "value": "Zugzwang"

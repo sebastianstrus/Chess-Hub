@@ -36,7 +36,7 @@ struct SettingsView: View {
                                             .multilineTextAlignment(.leading)
                                     }
                                     Spacer()
-                                    Image(systemName: "chevron.right")
+                                    Image(systemName: "chevron.forward")
                                         .font(.caption)
                                         .foregroundColor(DS.Colors.textTertiary)
                                 }
@@ -241,7 +241,7 @@ struct SettingsView: View {
                                             .multilineTextAlignment(.leading)
                                     }
                                     Spacer()
-                                    Image(systemName: "chevron.right")
+                                    Image(systemName: "chevron.forward")
                                         .font(.caption)
                                         .foregroundColor(DS.Colors.textTertiary)
                                 }
@@ -266,7 +266,7 @@ struct SettingsView: View {
                                     Image(systemName: "star.fill")
                                         .font(.system(size: 14))
                                         .foregroundColor(DS.Colors.gold)
-                                    Image(systemName: "chevron.right")
+                                    Image(systemName: "chevron.forward")
                                         .font(.caption)
                                         .foregroundColor(DS.Colors.textTertiary)
                                 }
@@ -282,7 +282,7 @@ struct SettingsView: View {
                                         .foregroundColor(DS.Colors.textPrimary)
                                         .multilineTextAlignment(.leading)
                                     Spacer()
-                                    Image(systemName: "chevron.right")
+                                    Image(systemName: "chevron.forward")
                                         .font(.caption)
                                         .foregroundColor(DS.Colors.textTertiary)
                                 }
@@ -386,7 +386,7 @@ struct SettingsView: View {
                             .foregroundColor(DS.Colors.textSecondary)
                     }
                     Spacer()
-                    Image(systemName: "chevron.right")
+                    Image(systemName: "chevron.forward")
                         .font(.caption)
                         .foregroundColor(DS.Colors.textTertiary)
                 }

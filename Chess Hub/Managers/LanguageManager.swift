@@ -1,5 +1,7 @@
 import Foundation
 import Observation
+import SwiftUI
+import UIKit
 
 // MARK: - App Language
 
@@ -38,12 +40,14 @@ enum AppLanguage: String, CaseIterable, Identifiable, Codable {
     case odia
     case polish
     case portugueseBrazil
+    case portuguesePortugal
     case punjabi
     case romanian
     case russian
     case slovak
     case slovenian
     case spanish
+    case spanishMexico
     case swedish
     case tamil
     case telugu
@@ -92,12 +96,14 @@ enum AppLanguage: String, CaseIterable, Identifiable, Codable {
         case .odia: return "or"
         case .polish: return "pl"
         case .portugueseBrazil: return "pt-BR"
+        case .portuguesePortugal: return "pt-PT"
         case .punjabi: return "pa"
         case .romanian: return "ro"
         case .russian: return "ru"
         case .slovak: return "sk"
         case .slovenian: return "sl"
         case .spanish: return "es"
+        case .spanishMexico: return "es-MX"
         case .swedish: return "sv"
         case .tamil: return "ta"
         case .telugu: return "te"
@@ -148,12 +154,14 @@ enum AppLanguage: String, CaseIterable, Identifiable, Codable {
         case .odia: return "🇮🇳"
         case .polish: return "🇵🇱"
         case .portugueseBrazil: return "🇧🇷"
+        case .portuguesePortugal: return "🇵🇹"
         case .punjabi: return "🇮🇳"
         case .romanian: return "🇷🇴"
         case .russian: return "🇷🇺"
         case .slovak: return "🇸🇰"
         case .slovenian: return "🇸🇮"
         case .spanish: return "🇪🇸"
+        case .spanishMexico: return "🇲🇽"
         case .swedish: return "🇸🇪"
         case .tamil: return "🇮🇳"
         case .telugu: return "🇮🇳"
@@ -200,13 +208,15 @@ enum AppLanguage: String, CaseIterable, Identifiable, Codable {
         case .norwegian: return "Norsk"
         case .odia: return "ଓଡ଼ିଆ"
         case .polish: return "Polski"
-        case .portugueseBrazil: return "Português"
+        case .portugueseBrazil: return "Português (Brasil)"
+        case .portuguesePortugal: return "Português (Portugal)"
         case .punjabi: return "ਪੰਜਾਬੀ"
         case .romanian: return "Română"
         case .russian: return "Русский"
         case .slovak: return "Slovenčina"
         case .slovenian: return "Slovenščina"
-        case .spanish: return "Español"
+        case .spanish: return "Español (España)"
+        case .spanishMexico: return "Español (México)"
         case .swedish: return "Svenska"
         case .tamil: return "தமிழ்"
         case .telugu: return "తెలుగు"
@@ -216,6 +226,11 @@ enum AppLanguage: String, CaseIterable, Identifiable, Codable {
         case .urdu: return "اردو"
         case .vietnamese: return "Tiếng Việt"
         }
+    }
+
+    /// Whether the language is written right-to-left (Arabic, Hebrew, Urdu).
+    var isRightToLeft: Bool {
+        Locale.Language(identifier: code).characterDirection == .rightToLeft
     }
 
     /// All languages sorted alphabetically by their native display name,
@@ -241,7 +256,28 @@ final class LanguageManager {
             UserDefaults.standard.set(language.rawValue, forKey: languageKey)
             SharedStorage.writeLanguageCode(language.code)
             SharedStorage.reloadWidgetTimelines()
+            LanguageManager.applyUIKitLayoutDirection(for: language)
         }
+    }
+
+    /// Layout direction of the selected language. Injected at the root so
+    /// Arabic, Hebrew and Urdu mirror the whole interface, and other
+    /// languages stay left-to-right even if the system language is RTL.
+    var layoutDirection: LayoutDirection {
+        language.isRightToLeft ? .rightToLeft : .leftToRight
+    }
+
+    /// SwiftUI's `layoutDirection` environment doesn't reach the UIKit
+    /// containers behind `NavigationStack`/`TabView` (back button, swipe-back
+    /// gesture, push animations), so mirror them via the appearance proxy.
+    /// Takes effect for views created afterwards; the root is rebuilt on a
+    /// language change via `.id(languageManager.language)`.
+    private static func applyUIKitLayoutDirection(for language: AppLanguage) {
+        let attribute: UISemanticContentAttribute = language.isRightToLeft ? .forceRightToLeft : .forceLeftToRight
+        UIView.appearance().semanticContentAttribute = attribute
+        UINavigationBar.appearance().semanticContentAttribute = attribute
+        UITabBar.appearance().semanticContentAttribute = attribute
+        UISearchBar.appearance().semanticContentAttribute = attribute
     }
 
     /// Locale injected into the SwiftUI environment for date/number formatting
@@ -265,12 +301,20 @@ final class LanguageManager {
         // Keep the App Group in sync even when the language didn't change
         // this launch, so the widget has a value to read from first boot.
         SharedStorage.writeLanguageCode(language.code)
+        LanguageManager.applyUIKitLayoutDirection(for: language)
     }
 
     private static func detectedLanguage() -> AppLanguage {
         let preferred = Locale.preferredLanguages.first ?? "en"
         let normalized = preferred.lowercased()
-        if normalized.hasPrefix("pt") { return .portugueseBrazil }
+        if normalized.hasPrefix("pt") {
+            return normalized.hasPrefix("pt-pt") ? .portuguesePortugal : .portugueseBrazil
+        }
+        // Latin American Spanish (es-MX, es-419, es-US, …) uses the Mexican
+        // localization; Spain and plain "es" use the base Spanish one.
+        if normalized.hasPrefix("es-") && !normalized.hasPrefix("es-es") {
+            return .spanishMexico
+        }
         // Prefer the most specific match so e.g. "en-GB" maps to English (UK)
         // and "fr-CA" to French (Canada) rather than the base language.
         let candidates = AppLanguage.allCases.sorted { $0.code.count > $1.code.count }

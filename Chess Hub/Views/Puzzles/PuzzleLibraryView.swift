@@ -273,7 +273,7 @@ struct CategoryListRow: View {
                     .foregroundColor(isLocked ? DS.Colors.textSecondary : theme.gradient[0])
                 HStack(spacing: 4) {
                     Text(theme.difficulty).font(.system(size: 11)).foregroundColor(DS.Colors.textTertiary)
-                    Image(systemName: isLocked ? "lock.fill" : "chevron.right")
+                    Image(systemName: isLocked ? "lock.fill" : "chevron.forward")
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundColor(isLocked ? DS.Colors.gold : DS.Colors.textTertiary)
                 }

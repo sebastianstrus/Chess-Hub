@@ -154,7 +154,7 @@ struct PuzzleSolverView: View {
                     .foregroundColor(DS.Colors.textPrimary)
                 Spacer()
                 HStack(spacing: 4) {
-                    Image(systemName: "arrow.right.circle.fill")
+                    Image(systemName: "arrow.forward.circle.fill")
                         .font(.system(size: 12))
                         .foregroundColor(DS.Colors.gold)
                     Text("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")")
@@ -200,7 +200,7 @@ struct PuzzleSolverView: View {
 
                         if let nextPuzzle {
                             Button { loadNextPuzzle(nextPuzzle) } label: {
-                                Image(systemName: "arrow.right")
+                                Image(systemName: "arrow.forward")
                                     .font(.system(size: 16, weight: .semibold))
                                     .foregroundColor(.white)
                                     .frame(width: 36, height: 36)

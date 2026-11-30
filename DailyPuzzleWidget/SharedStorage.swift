@@ -1,3 +1,4 @@
+import SwiftUI
 import Foundation
 import WidgetKit
 
@@ -99,6 +100,13 @@ enum SharedStorage {
     static var localizationLocale: Locale {
         guard let code = readLanguageCode() else { return .current }
         return Locale(identifier: code)
+    }
+
+    /// Right-to-left for Arabic, Hebrew and Urdu so the widget mirrors the
+    /// app's selected language rather than the system's.
+    static var localizationLayoutDirection: LayoutDirection {
+        let code = readLanguageCode() ?? Bundle.main.preferredLocalizations.first ?? "en"
+        return Locale.Language(identifier: code).characterDirection == .rightToLeft ? .rightToLeft : .leftToRight
     }
 
     // MARK: Interactive puzzle progress

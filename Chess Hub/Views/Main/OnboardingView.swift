@@ -109,7 +109,7 @@ struct OnboardingView: View {
                                     .font(.system(size: 17, weight: .semibold))
                                     .foregroundColor(DS.Colors.background)
 
-                                Image(systemName: currentPage == pages.count - 1 ? "checkmark" : "arrow.right")
+                                Image(systemName: currentPage == pages.count - 1 ? "checkmark" : "arrow.forward")
                                     .font(.system(size: 14, weight: .bold))
                                     .foregroundColor(DS.Colors.background)
                             }

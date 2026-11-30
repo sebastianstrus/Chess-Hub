@@ -77,6 +77,12 @@
             "value" : "Chess Hub"
           }
         },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -206,6 +212,12 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "Chess Hub"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Chess Hub"
           }
         },
@@ -371,6 +383,12 @@
             "value" : "Chess Hub necesita acceso a la cámara para mostrar puzzles de ajedrez en Realidad Aumentada sobre una superficie plana."
           }
         },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chess Hub necesita acceso a la cámara para mostrar puzzles de ajedrez en Realidad Aumentada sobre una superficie plana."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -501,6 +519,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Chess Hub precisa de acesso à câmera para exibir puzzles de xadrez em Realidade Aumentada sobre uma superfície plana."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Chess Hub precisa de acesso à câmara para mostrar problemas de xadrez em realidade aumentada numa superfície plana."
           }
         },
         "ro" : {

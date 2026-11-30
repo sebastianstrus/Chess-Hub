@@ -336,6 +336,8 @@
 				tr,
 				ur,
 				vi,
+				"es-MX",
+				"pt-PT",
 			);
 			mainGroup = 7DDDEE5A2F65B63C00858E60;
 			minimizedProjectReferenceProxies = 1;

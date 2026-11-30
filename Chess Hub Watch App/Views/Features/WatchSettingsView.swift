@@ -28,7 +28,7 @@ struct WatchSettingsView: View {
                                     Text(appState.boardTheme.displayName).font(.system(size: 10)).foregroundStyle(DS.Colors.textTertiary)
                                 }
                                 Spacer(minLength: 0)
-                                Image(systemName: "chevron.right")
+                                Image(systemName: "chevron.forward")
                                     .font(.system(size: 10, weight: .semibold))
                                     .foregroundStyle(DS.Colors.textTertiary)
                             }
@@ -48,7 +48,7 @@ struct WatchSettingsView: View {
                                     Text(appState.pieceSet.displayName).font(.system(size: 10)).foregroundStyle(DS.Colors.textTertiary)
                                 }
                                 Spacer(minLength: 0)
-                                Image(systemName: "chevron.right")
+                                Image(systemName: "chevron.forward")
                                     .font(.system(size: 10, weight: .semibold))
                                     .foregroundStyle(DS.Colors.textTertiary)
                             }
@@ -168,7 +168,7 @@ struct WatchSettingsView: View {
                 }
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
+            Image(systemName: "chevron.forward")
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(DS.Colors.textTertiary)
         }

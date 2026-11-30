@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwiftUI
 
 // MARK: - App Language
 
@@ -14,6 +15,8 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     case enCA = "en-CA"
     case enGB = "en-GB"
     case frCA = "fr-CA"
+    case esMX = "es-MX"
+    case ptPT = "pt-PT"
 
     var id: String { rawValue }
 
@@ -24,13 +27,15 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         switch self {
         case .en: return "English"
         case .de: return "Deutsch"
-        case .es: return "Español"
+        case .es: return "Español (España)"
+        case .esMX: return "Español (México)"
         case .fr: return "Français"
         case .it: return "Italiano"
         case .ja: return "日本語"
         case .nb: return "Norsk"
         case .pl: return "Polski"
-        case .ptBR: return "Português"
+        case .ptBR: return "Português (Brasil)"
+        case .ptPT: return "Português (Portugal)"
         case .sv: return "Svenska"
         case .uk: return "Українська"
         case .ar: return "العربية"
@@ -121,6 +126,19 @@ final class LanguageManager {
     var interfaceLocale: Locale {
         guard let language else { return .current }
         return Locale(identifier: language.code)
+    }
+
+    /// Code of the language the UI is effectively shown in: the user's
+    /// override if set, otherwise the bundle localization picked by the system.
+    var effectiveLanguageCode: String {
+        language?.code ?? Bundle.main.preferredLocalizations.first ?? "en"
+    }
+
+    /// Mirrors the interface for right-to-left languages (Arabic, Hebrew,
+    /// Urdu) and keeps it left-to-right otherwise, even when the watch's
+    /// system language is RTL but the user picked an LTR language in-app.
+    var layoutDirection: LayoutDirection {
+        Locale.Language(identifier: effectiveLanguageCode).characterDirection == .rightToLeft ? .rightToLeft : .leftToRight
     }
 
     /// Human-readable name of the language currently used by the app UI. Uses

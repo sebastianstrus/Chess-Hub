@@ -347,7 +347,7 @@ struct DailyPuzzleWidgetEntryView: View {
                 .foregroundStyle(.white)
             Spacer()
             HStack(spacing: 4) {
-                Image(systemName: "arrow.right.circle.fill")
+                Image(systemName: "arrow.forward.circle.fill")
                     .font(.system(size: 12))
                     .foregroundStyle(Color.widgetGold)
                 Text(WL("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")"))
@@ -607,7 +607,7 @@ struct DailyPuzzleWidgetEntryView: View {
                     .foregroundStyle(.white.opacity(0.7))
             } else {
                 HStack(spacing: 4) {
-                    Image(systemName: "arrow.right.circle.fill")
+                    Image(systemName: "arrow.forward.circle.fill")
                         .font(.system(size: 13))
                         .foregroundStyle(Color.widgetGold)
                     Text(WL("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")"))
@@ -810,7 +810,7 @@ struct DailyPuzzleWidgetEntryView: View {
                         .foregroundStyle(.white.opacity(0.7))
                 } else {
                     HStack(spacing: 4) {
-                        Image(systemName: "arrow.right.circle.fill")
+                        Image(systemName: "arrow.forward.circle.fill")
                             .font(.system(size: 13))
                             .foregroundStyle(Color.widgetGold)
                         Text(WL("Find \(playerMovesCount) move\(playerMovesCount == 1 ? "" : "s")"))
@@ -943,7 +943,15 @@ struct InteractiveWidgetChessBoard: View {
         return "\(files[fileIdx])\(rank)"
     }
 
+    // Chess boards are always laid out a→h left to right, even when
+    // the interface language is right-to-left (Arabic, Hebrew, Urdu).
     var body: some View {
+        boardBody
+            .environment(\.layoutDirection, .leftToRight)
+    }
+
+    @ViewBuilder
+    private var boardBody: some View {
         let pieces = WidgetPuzzleEngine.parsePlacement(displayFEN)
         let selected = progress?.selectedSquare
         let lastFrom = progress?.lastMoveFrom
@@ -1244,7 +1252,15 @@ struct WidgetChessBoard: View {
     let theme: WidgetBoardTheme
     let pieceSet: WidgetPieceSet
 
+    // Chess boards are always laid out a→h left to right, even when
+    // the interface language is right-to-left (Arabic, Hebrew, Urdu).
     var body: some View {
+        boardBody
+            .environment(\.layoutDirection, .leftToRight)
+    }
+
+    @ViewBuilder
+    private var boardBody: some View {
         GeometryReader { geo in
             let sq = geo.size.width / 8
             let pieces = parseFEN(fen)
@@ -1448,6 +1464,7 @@ struct DailyPuzzleWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
             DailyPuzzleWidgetEntryView(entry: entry)
+                .environment(\.layoutDirection, SharedStorage.localizationLayoutDirection)
                 .containerBackground(for: .widget) {
                     LinearGradient(
                         colors: [Color(red: 0.10, green: 0.10, blue: 0.12),

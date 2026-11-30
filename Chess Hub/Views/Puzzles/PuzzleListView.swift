@@ -140,7 +140,7 @@ struct PuzzleRowCard: View {
                     .foregroundColor(isFav ? DS.Colors.danger : DS.Colors.textTertiary)
             }
 
-            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
+            Image(systemName: "chevron.forward").font(.system(size: 12, weight: .semibold))
                 .foregroundColor(DS.Colors.textTertiary)
         }
         .frame(maxWidth: .infinity)

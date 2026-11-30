@@ -220,7 +220,7 @@ struct PuzzleARView: View {
                 Button {
                     dismiss()
                 } label: {
-                    Image(systemName: "chevron.left")
+                    Image(systemName: "chevron.backward")
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundColor(DS.Colors.textPrimary)
                         .frame(width: 44, height: 44)
@@ -388,7 +388,7 @@ struct PuzzleARView: View {
 
                         if solveState == .solved, let nextPuzzle {
                             Button { loadNextPuzzle(nextPuzzle) } label: {
-                                Image(systemName: "arrow.right")
+                                Image(systemName: "arrow.forward")
                                     .font(.system(size: 16, weight: .semibold))
                                     .foregroundColor(.white)
                                     .frame(width: 36, height: 36)
