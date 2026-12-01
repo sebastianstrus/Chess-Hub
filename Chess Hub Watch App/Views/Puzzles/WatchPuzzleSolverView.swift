@@ -139,6 +139,10 @@ struct WatchPuzzleSolverView: View {
         }
         .padding(.leading, 16)
         .padding(.trailing, 66)
+        // The system clock always sits at the physical top-right, so keep
+        // this row left-to-right in RTL languages too: the turn indicator
+        // stays on the left and the trailing inset keeps clear of the clock.
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     @ViewBuilder
