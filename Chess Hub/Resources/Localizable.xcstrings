@@ -323,7 +323,8 @@
             "value" : "%1$@  %2$@"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "%@. Auto-renews. Cancel anytime." : {
       "comment" : "A footer note for a product that is a subscription.",
