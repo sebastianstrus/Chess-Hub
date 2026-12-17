@@ -1398,7 +1398,7 @@ private final class ARChessBoardScene {
 
         for rank in 0..<8 {
             for file in 0..<8 {
-                let isLight = (rank + file).isMultiple(of: 2)
+                let isLight = Square.from(fileIndex: file, rankIndex: rank).color == .light
                 let color = isLight ? lightSquareColor : darkSquareColor
                 let material = SimpleMaterial(color: color, roughness: 0.5, isMetallic: false)
                 let square = ModelEntity(mesh: squareMesh, materials: [material])
@@ -2380,7 +2380,7 @@ private final class ARChessBoardScene {
 
     private func updateSquareColor(_ square: Square) {
         guard let entity = squareEntities[square] else { return }
-        let isLight = (square.rankIndex + square.fileIndex).isMultiple(of: 2)
+        let isLight = square.color == .light
         let color: UIColor
         if square == selectedSquare {
             color = isLight ? Self.lightSelectedColor : Self.darkSelectedColor
@@ -2454,7 +2454,7 @@ private final class ARChessBoardScene {
 
     /// Blends the square's base color toward its hint color by `phase` (0…1).
     private func pulsedHintColor(for square: Square, phase: CGFloat) -> UIColor {
-        let isLight = (square.rankIndex + square.fileIndex).isMultiple(of: 2)
+        let isLight = square.color == .light
         let base = isLight ? lightSquareColor : darkSquareColor
         let hint = isLight ? Self.lightHintColor : Self.darkHintColor
         return Self.blend(from: base, to: hint, t: max(0, min(1, phase)))
