@@ -26,7 +26,6 @@ xcuserdata/
 
 # Xcode workspace files (keep project.pbxproj)
 *.xcworkspace/xcuserdata/
-*.xcworkspace/xcshareddata/
 
 # Xcode Patch
 *.xcodeproj/*
@@ -44,8 +43,6 @@ playground.xcworkspace
 .build/
 Packages/
 Package.pins
-Package.resolved
-*.xcodeproj
 .swiftpm/
 
 # ===================================
