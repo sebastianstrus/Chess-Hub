@@ -162,7 +162,7 @@ struct PaywallView: View {
         VStack(spacing: DS.Spacing.sm) {
             FeatureRow(
                 icon: "square.grid.2x2.fill",
-                title: L( "All 13 Puzzle Categories"),
+                title: L( "All 40 Puzzle Categories"),
                 subtitle: L( "Mates, forks, pins, sacrifices and more.")
             )
             FeatureRow(

@@ -6901,311 +6901,6 @@
         }
       }
     },
-    "5 difficulty categories" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 فئات صعوبة"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "৫টি কঠিনতার বিভাগ"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 categories de dificultat"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 kategorií obtížnosti"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 sværhedskategorier"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 Schwierigkeitskategorien"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 κατηγορίες δυσκολίας"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 difficulty categories"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 difficulty categories"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 difficulty categories"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 difficulty categories"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 categorías de dificultad"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 categorías de dificultad"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 vaikeustasoa"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 catégories de difficulté"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 catégories de difficulté"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 મુશ્કેલી શ્રેણીઓ"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 קטגוריות קושי"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 कठिनाई श्रेणियाँ"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 kategorija težine"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 nehézségi kategória"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 kategori kesulitan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 categorie di difficoltà"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5つの難易度カテゴリ"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 ಕಠಿಣತೆಯ ವರ್ಗಗಳು"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5가지 난이도 카테고리"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 കാഠിന്യ വിഭാഗങ്ങൾ"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 काठिण्य श्रेणी"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 kategori kesukaran"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 vanskelighetsgrader"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 moeilijkheidscategorieën"
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5ଟି କଠିନତା ଶ୍ରେଣୀ"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 ਮੁਸ਼ਕਲ ਸ਼੍ਰੇਣੀਆਂ"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 kategorii trudności"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 categorias de dificuldade"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 categorias de dificuldade"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 categorii de dificultate"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 уровней сложности"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 kategórií obtiažnosti"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 kategorij težavnosti"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 svårighetskategorier"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 சிரம வகைகள்"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 కఠినత వర్గాలు"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ความยาก 5 ระดับ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 zorluk kategorisi"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 категорій складності"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مشکل کے 5 زمرے"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 hạng mục độ khó"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 个难度类别"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 個難度類別"
-          }
-        }
-      }
-    },
     "7 days free, then %@. Auto-renews. Cancel anytime." : {
       "comment" : "A footer note for a product that has a free trial.",
       "extractionState" : "stale",
@@ -7814,6 +7509,311 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "7 天免費試用"
+          }
+        }
+      }
+    },
+    "40 puzzle categories" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 فئة من الألغاز"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "৪০টি ধাঁধা বিভাগ"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 categories de problemes"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 kategorií úloh"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 opgavekategorier"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 Aufgabenkategorien"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 κατηγορίες γρίφων"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 puzzle categories"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 puzzle categories"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 puzzle categories"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 puzzle categories"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 categorías de problemas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 categorías de problemas"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 tehtäväkategoriaa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 catégories de problèmes"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 catégories de problèmes"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 કોયડા શ્રેણીઓ"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 קטגוריות של חידות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 पहेली श्रेणियाँ"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 kategorija zadataka"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 feladványkategória"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 kategori puzzle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 categorie di puzzle"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40種類の問題カテゴリ"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 ಒಗಟು ವರ್ಗಗಳು"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40개 퍼즐 카테고리"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 പസിൽ വിഭാഗങ്ങൾ"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 कोडे श्रेणी"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 kategori teka-teki"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 oppgavekategorier"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 puzzelcategorieën"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40ଟି ପଜଲ ଶ୍ରେଣୀ"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 ਬੁਝਾਰਤ ਸ਼੍ਰੇਣੀਆਂ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 kategorii zadań"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 categorias de desafios"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 categorias de problemas"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 de categorii de probleme"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 категорий задач"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 kategórií úloh"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 kategorij problemov"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 uppgiftskategorier"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 புதிர் வகைகள்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 పజిల్ వర్గాలు"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โจทย์ 40 หมวด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 bulmaca kategorisi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 категорій задач"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پہیلیوں کے 40 زمرے"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 hạng mục câu đố"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 个谜题类别"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 個謎題類別"
           }
         }
       }
@@ -9650,308 +9650,308 @@
         }
       }
     },
-    "All 13 Puzzle Categories" : {
-      "comment" : "Headline or feature point highlighting access to all 13 puzzle categories.",
+    "All 40 Puzzle Categories" : {
+      "comment" : "Headline or feature point highlighting access to all 40 puzzle categories.",
       "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "جميع فئات الألغاز الـ 13"
+            "value" : "جميع فئات الألغاز الـ 40"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "সব ১৩টি ধাঁধা বিভাগ"
+            "value" : "সব ৪০টি ধাঁধা বিভাগ"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les 13 categories de problemes"
+            "value" : "Les 40 categories de problemes"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Všech 13 kategorií úloh"
+            "value" : "Všech 40 kategorií úloh"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle 13 opgavekategorier"
+            "value" : "Alle 40 opgavekategorier"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle 13 Aufgabenkategorien"
+            "value" : "Alle 40 Aufgabenkategorien"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Και οι 13 κατηγορίες γρίφων"
+            "value" : "Και οι 40 κατηγορίες γρίφων"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All 13 Puzzle Categories"
+            "value" : "All 40 Puzzle Categories"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All 13 Puzzle Categories"
+            "value" : "All 40 Puzzle Categories"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All 13 Puzzle Categories"
+            "value" : "All 40 Puzzle Categories"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All 13 Puzzle Categories"
+            "value" : "All 40 Puzzle Categories"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las 13 categorías de problemas"
+            "value" : "Las 40 categorías de problemas"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las 13 categorías de problemas"
+            "value" : "Las 40 categorías de problemas"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaikki 13 tehtäväkategoriaa"
+            "value" : "Kaikki 40 tehtäväkategoriaa"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toutes les 13 catégories"
+            "value" : "Toutes les 40 catégories"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toutes les 13 catégories"
+            "value" : "Toutes les 40 catégories"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "બધી 13 કોયડા શ્રેણીઓ"
+            "value" : "બધી 40 કોયડા શ્રેણીઓ"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כל 13 קטגוריות החידות"
+            "value" : "כל 40 קטגוריות החידות"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "सभी 13 पहेली श्रेणियाँ"
+            "value" : "सभी 40 पहेली श्रेणियाँ"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Svih 13 kategorija zadataka"
+            "value" : "Svih 40 kategorija zadataka"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mind a 13 feladványkategória"
+            "value" : "Mind a 40 feladványkategória"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semua 13 Kategori Puzzle"
+            "value" : "Semua 40 Kategori Puzzle"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutte le 13 categorie"
+            "value" : "Tutte le 40 categorie"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全13種類の問題カテゴリ"
+            "value" : "全40種類の問題カテゴリ"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಎಲ್ಲಾ 13 ಒಗಟು ವರ್ಗಗಳು"
+            "value" : "ಎಲ್ಲಾ 40 ಒಗಟು ವರ್ಗಗಳು"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "13개 퍼즐 카테고리 전체"
+            "value" : "40개 퍼즐 카테고리 전체"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "എല്ലാ 13 പസിൽ വിഭാഗങ്ങളും"
+            "value" : "എല്ലാ 40 പസിൽ വിഭാഗങ്ങളും"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "सर्व 13 कोडे श्रेणी"
+            "value" : "सर्व 40 कोडे श्रेणी"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kesemua 13 Kategori Teka-teki"
+            "value" : "Kesemua 40 Kategori Teka-teki"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle 13 oppgavekategorier"
+            "value" : "Alle 40 oppgavekategorier"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle 13 puzzelcategorieën"
+            "value" : "Alle 40 puzzelcategorieën"
           }
         },
         "or" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ସମସ୍ତ 13ଟି ପଜଲ ଶ୍ରେଣୀ"
+            "value" : "ସମସ୍ତ 40ଟି ପଜଲ ଶ୍ରେଣୀ"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਸਾਰੀਆਂ 13 ਬੁਝਾਰਤ ਸ਼੍ਰੇਣੀਆਂ"
+            "value" : "ਸਾਰੀਆਂ 40 ਬੁਝਾਰਤ ਸ਼੍ਰੇਣੀਆਂ"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wszystkie 13 kategorii zadań"
+            "value" : "Wszystkie 40 kategorii zadań"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas as 13 categorias de desafios"
+            "value" : "Todas as 40 categorias de desafios"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas as 13 categorias de problemas"
+            "value" : "Todas as 40 categorias de problemas"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toate cele 13 categorii de probleme"
+            "value" : "Toate cele 40 de categorii de probleme"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Все 13 категорий задач"
+            "value" : "Все 40 категорий задач"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Všetkých 13 kategórií úloh"
+            "value" : "Všetkých 40 kategórií úloh"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vseh 13 kategorij problemov"
+            "value" : "Vseh 40 kategorij problemov"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alla 13 uppgiftskategorier"
+            "value" : "Alla 40 uppgiftskategorier"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "அனைத்து 13 புதிர் வகைகளும்"
+            "value" : "அனைத்து 40 புதிர் வகைகளும்"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "మొత్తం 13 పజిల్ వర్గాలు"
+            "value" : "మొత్తం 40 పజిల్ వర్గాలు"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "โจทย์ครบทั้ง 13 หมวด"
+            "value" : "โจทย์ครบทั้ง 40 หมวด"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "13 Bulmaca Kategorisinin Tümü"
+            "value" : "40 Bulmaca Kategorisinin Tümü"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Усі 13 категорій задач"
+            "value" : "Усі 40 категорій задач"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "پہیلیوں کے تمام 13 زمرے"
+            "value" : "پہیلیوں کے تمام 40 زمرے"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tất cả 13 hạng mục câu đố"
+            "value" : "Tất cả 40 hạng mục câu đố"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全部 13 个谜题类别"
+            "value" : "全部 40 个谜题类别"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全部 13 個謎題類別"
+            "value" : "全部 40 個謎題類別"
           }
         }
       }
