@@ -13,6 +13,7 @@ class PuzzleRushManager {
     private(set) var puzzleQueue: [Puzzle] = []
     private(set) var showCorrectFeedback: Bool = false
     private(set) var showWrongFeedback: Bool = false
+    private(set) var isNewHighScore: Bool = false
     
     private var timer: Timer?
     private let puzzleStore: PuzzleStore
@@ -57,8 +58,14 @@ class PuzzleRushManager {
     }
     
     func endGame() {
+        // The time can run out just after the last life is lost
+        guard gameState == .playing else { return }
+        
         stopTimer()
         gameState = .gameOver
+        
+        // Compare before saving, otherwise the score is compared with itself
+        isNewHighScore = score > (highScores.first?.score ?? 0)
         saveHighScore()
     }
     
@@ -160,11 +167,6 @@ class PuzzleRushManager {
         if let data = try? JSONEncoder().encode(scores) {
             UserDefaults.standard.set(data, forKey: highScoresKey)
         }
-    }
-    
-    var isNewHighScore: Bool {
-        let scores = highScores
-        return scores.isEmpty || score > (scores.last?.score ?? 0) || scores.count < maxHighScores
     }
 }
 
