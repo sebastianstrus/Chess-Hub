@@ -6901,6 +6901,311 @@
         }
       }
     },
+    "6 difficulty levels" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 مستويات صعوبة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "৬টি কঠিনতার স্তর"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 nivells de dificultat"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 úrovní obtížnosti"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 sværhedsgrader"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 Schwierigkeitsstufen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 επίπεδα δυσκολίας"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 difficulty levels"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 difficulty levels"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 difficulty levels"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 difficulty levels"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 niveles de dificultad"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 niveles de dificultad"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 vaikeustasoa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 niveaux de difficulté"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 niveaux de difficulté"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 મુશ્કેલી સ્તર"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 רמות קושי"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 कठिनाई स्तर"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 razina težine"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 nehézségi szint"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 tingkat kesulitan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 livelli di difficoltà"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6段階の難易度"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 ಕಠಿಣತೆಯ ಹಂತಗಳು"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6단계 난이도"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 കാഠിന്യ നിലകൾ"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 काठिण्य स्तर"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 tahap kesukaran"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 vanskelighetsgrader"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 moeilijkheidsniveaus"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6ଟି କଠିନତା ସ୍ତର"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 ਮੁਸ਼ਕਲ ਪੱਧਰ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 poziomów trudności"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 níveis de dificuldade"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 níveis de dificuldade"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 niveluri de dificultate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 уровней сложности"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 úrovní obtiažnosti"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 težavnostnih stopenj"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 svårighetsgrader"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 சிரம நிலைகள்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 కఠినత స్థాయిలు"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ความยาก 6 ระดับ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 zorluk seviyesi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 рівнів складності"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشکل کی 6 سطحیں"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 cấp độ khó"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 个难度级别"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 個難度等級"
+          }
+        }
+      }
+    },
     "7 days free, then %@. Auto-renews. Cancel anytime." : {
       "comment" : "A footer note for a product that has a free trial.",
       "extractionState" : "stale",
@@ -31955,307 +32260,307 @@
         }
       }
     },
-    "From instant mate-in-one shots to complex four-move combinations. Every puzzle teaches you a new pattern." : {
+    "From instant mate-in-one shots to complex five-move combinations. Every puzzle teaches you a new pattern." : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "من المات في نقلة واحدة إلى التركيبات المعقدة من أربع نقلات. كل لغز يعلّمك نمطًا جديدًا."
+            "value" : "من المات في نقلة واحدة إلى التركيبات المعقدة من خمس نقلات. كل لغز يعلّمك نمطًا جديدًا."
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "এক চালে মাত থেকে জটিল চার চালের কম্বিনেশন পর্যন্ত। প্রতিটি ধাঁধা আপনাকে নতুন প্যাটার্ন শেখায়।"
+            "value" : "এক চালে মাত থেকে জটিল পাঁচ চালের কম্বিনেশন পর্যন্ত। প্রতিটি ধাঁধা আপনাকে নতুন প্যাটার্ন শেখায়।"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des de mats en una fins a combinacions complexes de quatre jugades. Cada problema t'ensenya un patró nou."
+            "value" : "Des de mats en una fins a combinacions complexes de cinc jugades. Cada problema t'ensenya un patró nou."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Od matu jedním tahem po složité čtyřtahové kombinace. Každá úloha vás naučí nový motiv."
+            "value" : "Od matu jedním tahem po složité pětitahové kombinace. Každá úloha vás naučí nový motiv."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fra mat i ét træk til komplekse kombinationer på fire træk. Hver opgave lærer dig et nyt mønster."
+            "value" : "Fra mat i ét træk til komplekse kombinationer på fem træk. Hver opgave lærer dig et nyt mønster."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Von schnellen Matt-in-einem-Zug-Möglichkeiten bis hin zu komplexen Vier-Züge-Kombinationen. Jede Aufgabe lehrt dich ein neues Muster."
+            "value" : "Vom Matt in einem Zug bis zu komplexen Kombinationen über fünf Züge. Jede Aufgabe lehrt dich ein neues Muster."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Από ματ σε μία κίνηση έως σύνθετους συνδυασμούς τεσσάρων κινήσεων. Κάθε γρίφος σας διδάσκει ένα νέο μοτίβο."
+            "value" : "Από ματ σε μία κίνηση έως σύνθετους συνδυασμούς πέντε κινήσεων. Κάθε γρίφος σας διδάσκει ένα νέο μοτίβο."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From instant mate-in-one shots to complex four-move combinations. Every puzzle teaches you a new pattern."
+            "value" : "From instant mate-in-one shots to complex five-move combinations. Every puzzle teaches you a new pattern."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From instant mate-in-one shots to complex four-move combinations. Every puzzle teaches you a new pattern."
+            "value" : "From instant mate-in-one shots to complex five-move combinations. Every puzzle teaches you a new pattern."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From instant mate-in-one shots to complex four-move combinations. Every puzzle teaches you a new pattern."
+            "value" : "From instant mate-in-one shots to complex five-move combinations. Every puzzle teaches you a new pattern."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From instant mate-in-one shots to complex four-move combinations. Every puzzle teaches you a new pattern."
+            "value" : "From instant mate-in-one shots to complex five-move combinations. Every puzzle teaches you a new pattern."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desde mates en un movimiento instantáneos hasta complejas combinaciones de cuatro jugadas. Cada problema te enseña un nuevo patrón táctico."
+            "value" : "Del mate en una jugada a combinaciones complejas de cinco. Cada problema te enseña un nuevo patrón."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desde mates en un movimiento instantáneos hasta complejas combinaciones de cuatro jugadas. Cada problema te enseña un nuevo patrón táctico."
+            "value" : "Del mate en una jugada a combinaciones complejas de cinco. Cada problema te enseña un nuevo patrón."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yhden siirron mateista monimutkaisiin neljän siirron yhdistelmiin. Jokainen tehtävä opettaa uuden kuvion."
+            "value" : "Yhden siirron mateista monimutkaisiin viiden siirron yhdistelmiin. Jokainen tehtävä opettaa uuden kuvion."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des mats instantanés en un coup aux combinaisons complexes en quatre coups. Chaque problème vous apprend un nouveau motif tactique."
+            "value" : "Du mat en un coup aux combinaisons complexes en cinq coups. Chaque problème vous apprend un nouveau motif."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des mats instantanés en un coup aux combinaisons complexes en quatre coups. Chaque problème vous apprend un nouveau motif tactique."
+            "value" : "Du mat en un coup aux combinaisons complexes en cinq coups. Chaque problème vous apprend un nouveau motif."
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "એક ચાલમાં માતથી લઈને ચાર ચાલના જટિલ કોમ્બિનેશન સુધી. દરેક કોયડો તમને નવી પેટર્ન શીખવે છે."
+            "value" : "એક ચાલમાં માતથી લઈને પાંચ ચાલના જટિલ કોમ્બિનેશન સુધી. દરેક કોયડો તમને નવી પેટર્ન શીખવે છે."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ממט במסע אחד ועד צירופים מורכבים של ארבעה מסעים. כל חידה מלמדת דפוס חדש."
+            "value" : "ממט במסע אחד ועד צירופים מורכבים של חמישה מסעים. כל חידה מלמדת דפוס חדש."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "एक चाल में मात से लेकर चार चालों के जटिल कॉम्बिनेशन तक। हर पहेली आपको एक नया पैटर्न सिखाती है।"
+            "value" : "एक चाल में मात से लेकर पाँच चालों के जटिल कॉम्बिनेशन तक। हर पहेली आपको एक नया पैटर्न सिखाती है।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Od mata u jednom potezu do složenih četveropoteznih kombinacija. Svaki zadatak uči vas novi motiv."
+            "value" : "Od mata u jednom potezu do složenih peteropoteznih kombinacija. Svaki zadatak uči vas novi motiv."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az egylépéses mattoktól a bonyolult négylépéses kombinációkig. Minden feladvány új mintát tanít."
+            "value" : "Az egylépéses mattoktól a bonyolult ötlépéses kombinációkig. Minden feladvány új mintát tanít."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dari skakmat satu langkah hingga kombinasi empat langkah yang rumit. Setiap puzzle mengajarkan pola baru."
+            "value" : "Dari skakmat satu langkah hingga kombinasi lima langkah yang rumit. Setiap puzzle mengajarkan pola baru."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dagli scaccomatti istantanei in una mossa a complesse combinazioni di quattro mosse. Ogni problema ti insegna un nuovo schema tattico."
+            "value" : "Dagli scaccomatti istantanei in una mossa a complesse combinazioni di cinque mosse. Ogni problema ti insegna un nuovo schema tattico."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一瞬で見つける1手詰めの手筋から、複雑な4手のコンビネーションまで。問題ごとに新しい手筋を学べます。"
+            "value" : "一瞬で見つける1手詰めの手筋から、複雑な5手のコンビネーションまで。問題ごとに新しい手筋を学べます。"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಒಂದು ನಡೆಯ ಮೇಟ್‌ನಿಂದ ಸಂಕೀರ್ಣ ನಾಲ್ಕು ನಡೆಗಳ ಸಂಯೋಜನೆಗಳವರೆಗೆ. ಪ್ರತಿಯೊಂದು ಒಗಟು ನಿಮಗೆ ಹೊಸ ಮಾದರಿಯನ್ನು ಕಲಿಸುತ್ತದೆ."
+            "value" : "ಒಂದು ನಡೆಯ ಮೇಟ್‌ನಿಂದ ಸಂಕೀರ್ಣ ಐದು ನಡೆಗಳ ಸಂಯೋಜನೆಗಳವರೆಗೆ. ಪ್ರತಿಯೊಂದು ಒಗಟು ನಿಮಗೆ ಹೊಸ ಮಾದರಿಯನ್ನು ಕಲಿಸುತ್ತದೆ."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1수 메이트부터 복잡한 4수 콤비네이션까지. 모든 퍼즐이 새로운 패턴을 알려 줍니다."
+            "value" : "1수 메이트부터 복잡한 5수 콤비네이션까지. 모든 퍼즐이 새로운 패턴을 알려 줍니다."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ഒരു നീക്കത്തിലെ മേറ്റ് മുതൽ സങ്കീർണ്ണമായ നാല് നീക്ക കോമ്പിനേഷനുകൾ വരെ. ഓരോ പസിലും നിങ്ങളെ പുതിയൊരു പാറ്റേൺ പഠിപ്പിക്കുന്നു."
+            "value" : "ഒരു നീക്കത്തിലെ മേറ്റ് മുതൽ സങ്കീർണ്ണമായ അഞ്ച് നീക്ക കോമ്പിനേഷനുകൾ വരെ. ഓരോ പസിലും നിങ്ങളെ പുതിയൊരു പാറ്റേൺ പഠിപ്പിക്കുന്നു."
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "एका चालीतील मातपासून चार चालींच्या गुंतागुंतीच्या कॉम्बिनेशनपर्यंत. प्रत्येक कोडे तुम्हाला नवीन पॅटर्न शिकवते."
+            "value" : "एका चालीतील मातपासून पाच चालींच्या गुंतागुंतीच्या कॉम्बिनेशनपर्यंत. प्रत्येक कोडे तुम्हाला नवीन पॅटर्न शिकवते."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daripada mat satu langkah hingga kombinasi empat langkah yang kompleks. Setiap teka-teki mengajar anda corak baharu."
+            "value" : "Daripada mat satu langkah hingga kombinasi lima langkah yang kompleks. Setiap teka-teki mengajar anda corak baharu."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fra umiddelbare matt-i-ett-trekk til komplekse firetrekk-kombinasjoner. Hver oppgave lærer deg et nytt mønster."
+            "value" : "Fra umiddelbare matt-i-ett-trekk til komplekse femtrekk-kombinasjoner. Hver oppgave lærer deg et nytt mønster."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Van mat-in-één tot complexe combinaties van vier zetten. Elke puzzel leert je een nieuw patroon."
+            "value" : "Van mat-in-één tot complexe combinaties van vijf zetten. Elke puzzel leert je een nieuw patroon."
           }
         },
         "or" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ଗୋଟିଏ ଚାଲରେ ମେଟଠାରୁ ଜଟିଳ ଚାରି ଚାଲର କମ୍ବିନେସନ ପର୍ଯ୍ୟନ୍ତ। ପ୍ରତ୍ୟେକ ପଜଲ ଆପଣଙ୍କୁ ଏକ ନୂଆ ପ୍ୟାଟର୍ନ ଶିଖାଏ।"
+            "value" : "ଗୋଟିଏ ଚାଲରେ ମେଟଠାରୁ ଜଟିଳ ପାଞ୍ଚ ଚାଲର କମ୍ବିନେସନ ପର୍ଯ୍ୟନ୍ତ। ପ୍ରତ୍ୟେକ ପଜଲ ଆପଣଙ୍କୁ ଏକ ନୂଆ ପ୍ୟାଟର୍ନ ଶିଖାଏ।"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਇੱਕ ਚਾਲ ਵਿੱਚ ਮਾਤ ਤੋਂ ਲੈ ਕੇ ਚਾਰ ਚਾਲਾਂ ਦੇ ਗੁੰਝਲਦਾਰ ਕੰਬੀਨੇਸ਼ਨਾਂ ਤੱਕ। ਹਰ ਬੁਝਾਰਤ ਤੁਹਾਨੂੰ ਨਵਾਂ ਪੈਟਰਨ ਸਿਖਾਉਂਦੀ ਹੈ।"
+            "value" : "ਇੱਕ ਚਾਲ ਵਿੱਚ ਮਾਤ ਤੋਂ ਲੈ ਕੇ ਪੰਜ ਚਾਲਾਂ ਦੇ ਗੁੰਝਲਦਾਰ ਕੰਬੀਨੇਸ਼ਨਾਂ ਤੱਕ। ਹਰ ਬੁਝਾਰਤ ਤੁਹਾਨੂੰ ਨਵਾਂ ਪੈਟਰਨ ਸਿਖਾਉਂਦੀ ਹੈ।"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Od błyskawicznych matów w jednym ruchu po złożone kombinacje czteroruchowe. Każde zadanie uczy nowego motywu taktycznego."
+            "value" : "Od błyskawicznych matów w jednym ruchu po złożone kombinacje pięcioruchowe. Każde zadanie uczy nowego motywu taktycznego."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De xeque-mates instantâneos em um lance a combinações complexas de quatro lances. Cada desafio ensina um novo padrão tático."
+            "value" : "De xeque-mates instantâneos em um lance a combinações complexas de cinco lances. Cada desafio ensina um novo padrão tático."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desde mates num lance até combinações complexas de quatro lances. Cada problema ensina-lhe um novo padrão."
+            "value" : "Desde mates num lance até combinações complexas de cinco lances. Cada problema ensina-lhe um novo padrão."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De la mat într-o mutare la combinații complexe de patru mutări. Fiecare problemă te învață un nou tipar."
+            "value" : "De la mat într-o mutare la combinații complexe de cinci mutări. Fiecare problemă te învață un nou tipar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "От мата в один ход до сложных четырёхходовых комбинаций. Каждая задача учит новому мотиву."
+            "value" : "От мата в один ход до сложных пятиходовых комбинаций. Каждая задача учит новому мотиву."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Od matu jedným ťahom po zložité štvorťahové kombinácie. Každá úloha vás naučí nový motív."
+            "value" : "Od matu jedným ťahom po zložité päťťahové kombinácie. Každá úloha vás naučí nový motív."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Od mata v eni potezi do zapletenih kombinacij štirih potez. Vsak problem vas nauči nov vzorec."
+            "value" : "Od mata v eni potezi do zapletenih kombinacij petih potez. Vsak problem vas nauči nov vzorec."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Från snabba matt-i-ett-drag till komplexa kombinationer på fyra drag. Varje uppgift lär dig ett nytt mönster."
+            "value" : "Från snabba matt-i-ett-drag till komplexa kombinationer på fem drag. Varje uppgift lär dig ett nytt mönster."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ஒரு நகர்வில் மேட் முதல் சிக்கலான நான்கு நகர்வு சேர்க்கைகள் வரை. ஒவ்வொரு புதிரும் புதிய வடிவத்தைக் கற்றுத்தருகிறது."
+            "value" : "ஒரு நகர்வில் மேட் முதல் சிக்கலான ஐந்து நகர்வு சேர்க்கைகள் வரை. ஒவ்வொரு புதிரும் புதிய வடிவத்தைக் கற்றுத்தருகிறது."
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ఒక ఎత్తులో మేట్ నుండి సంక్లిష్టమైన నాలుగు ఎత్తుల కాంబినేషన్ల వరకు. ప్రతి పజిల్ మీకు కొత్త నమూనాను నేర్పుతుంది."
+            "value" : "ఒక ఎత్తులో మేట్ నుండి సంక్లిష్టమైన ఐదు ఎత్తుల కాంబినేషన్ల వరకు. ప్రతి పజిల్ మీకు కొత్త నమూనాను నేర్పుతుంది."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ตั้งแต่รุกจนในตาเดียวไปจนถึงคอมบิเนชันสี่ตาที่ซับซ้อน ทุกโจทย์สอนรูปแบบใหม่ให้คุณ"
+            "value" : "ตั้งแต่รุกจนในตาเดียวไปจนถึงคอมบิเนชันห้าตาที่ซับซ้อน ทุกโจทย์สอนรูปแบบใหม่ให้คุณ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tek hamlede matlardan karmaşık dört hamlelik kombinasyonlara kadar. Her bulmaca size yeni bir kalıp öğretir."
+            "value" : "Tek hamlede matlardan karmaşık beş hamlelik kombinasyonlara kadar. Her bulmaca size yeni bir kalıp öğretir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Від миттєвих матів в один хід до складних чотириходових комбінацій. Кожна задача навчає нового тактичного мотиву."
+            "value" : "Від мату в один хід до складних п’ятиходових комбінацій. Кожна задача вчить нового мотиву."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ایک چال میں مات سے لے کر چار چالوں کے پیچیدہ امتزاج تک۔ ہر پہیلی آپ کو ایک نیا پیٹرن سکھاتی ہے۔"
+            "value" : "ایک چال میں مات سے لے کر پانچ چالوں کے پیچیدہ امتزاج تک۔ ہر پہیلی آپ کو ایک نیا پیٹرن سکھاتی ہے۔"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Từ chiếu hết một nước đến những đòn phối hợp bốn nước phức tạp. Mỗi câu đố dạy bạn một mô hình mới."
+            "value" : "Từ chiếu hết một nước đến những đòn phối hợp năm nước phức tạp. Mỗi câu đố dạy bạn một mô hình mới."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从一步杀到复杂的四步组合。每道谜题都会教你一个新模式。"
+            "value" : "从一步杀到复杂的五步组合。每道谜题都会教你一个新模式。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從一步殺到複雜的四步組合。每道謎題都會教你一個新模式。"
+            "value" : "從一步殺到複雜的五步組合。每道謎題都會教你一個新模式。"
           }
         }
       }
@@ -34487,13 +34792,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mets un cœur sur tes problèmes préférés. Reviens sur les positions difficiles jusqu'à ce que tu les maîtrises parfaitement."
+            "value" : "Ajoutez vos problèmes préférés aux favoris. Revenez sur les positions difficiles jusqu'à les maîtriser."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mets un cœur sur tes problèmes préférés. Reviens sur les positions difficiles jusqu'à ce que tu les maîtrises parfaitement."
+            "value" : "Ajoutez vos problèmes préférés aux favoris. Revenez sur les positions difficiles jusqu'à les maîtriser."
           }
         },
         "gu" : {
@@ -34673,7 +34978,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Позначай серцем задачі, які тобі подобаються найбільше. Повертайся до складних позицій, поки не опануєш їх досконало."
+            "value" : "Позначайте серцем улюблені задачі. Повертайтеся до складних позицій, доки не опануєте їх."
           }
         },
         "ur" : {
@@ -40808,307 +41113,307 @@
         }
       }
     },
-    "Mate in 1–4 challenges" : {
+    "Mate in 1–5 moves" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مات في ⁦1–4⁩ نقلات"
+            "value" : "مات في ⁦1–5⁩ نقلات"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "১–৪ চালে মাত"
+            "value" : "১–৫ চালে মাত"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mat en 1–4 jugades"
+            "value" : "Mat en 1–5 jugades"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mat 1.–4. tahem"
+            "value" : "Mat 1.–5. tahem"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mat i 1–4 træk"
+            "value" : "Mat i 1–5 træk"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matt in 1–4 Zügen"
+            "value" : "Matt in 1–5 Zügen"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ματ σε 1–4 κινήσεις"
+            "value" : "Ματ σε 1–5 κινήσεις"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mate in 1–4 moves"
+            "value" : "Mate in 1–5 moves"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mate in 1–4 moves"
+            "value" : "Mate in 1–5 moves"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mate in 1–4 moves"
+            "value" : "Mate in 1–5 moves"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mate in 1–4 moves"
+            "value" : "Mate in 1–5 moves"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mate en 1–4 jugadas"
+            "value" : "Mate en 1–5 jugadas"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mate en 1–4 jugadas"
+            "value" : "Mate en 1–5 jugadas"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matti 1–4 siirrossa"
+            "value" : "Matti 1–5 siirrossa"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mat en 1–4 coups"
+            "value" : "Mat en 1–5 coups"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mat en 1–4 coups"
+            "value" : "Mat en 1–5 coups"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1–4 ચાલમાં માત"
+            "value" : "1–5 ચાલમાં માત"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מט ב-⁦1–4⁩ מסעים"
+            "value" : "מט ב-⁦1–5⁩ מסעים"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1–4 चालों में मात"
+            "value" : "1–5 चालों में मात"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mat u 1–4 poteza"
+            "value" : "Mat u 1–5 poteza"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matt 1–4 lépésben"
+            "value" : "Matt 1–5 lépésben"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mat dalam 1–4 langkah"
+            "value" : "Mat dalam 1–5 langkah"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scacco matto in 1–4 mosse"
+            "value" : "Scacco matto in 1–5 mosse"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1〜4手詰めの問題"
+            "value" : "1〜5手詰めの問題"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1–4 ನಡೆಗಳಲ್ಲಿ ಮೇಟ್"
+            "value" : "1–5 ನಡೆಗಳಲ್ಲಿ ಮೇಟ್"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1–4수 메이트"
+            "value" : "1–5수 메이트"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1–4 നീക്കങ്ങളിൽ മേറ്റ്"
+            "value" : "1–5 നീക്കങ്ങളിൽ മേറ്റ്"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1–4 चालींत मात"
+            "value" : "1–5 चालींत मात"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mat dalam 1–4 langkah"
+            "value" : "Mat dalam 1–5 langkah"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matt i 1–4 trekk"
+            "value" : "Matt i 1–5 trekk"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mat in 1–4 zetten"
+            "value" : "Mat in 1–5 zetten"
           }
         },
         "or" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1–4 ଚାଲରେ ମେଟ"
+            "value" : "1–5 ଚାଲରେ ମେଟ"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1–4 ਚਾਲਾਂ ਵਿੱਚ ਮਾਤ"
+            "value" : "1–5 ਚਾਲਾਂ ਵਿੱਚ ਮਾਤ"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mat w 1–4 ruchach"
+            "value" : "Mat w 1–5 ruchach"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Xeque-mate em 1–4 lances"
+            "value" : "Xeque-mate em 1–5 lances"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mate em 1–4 lances"
+            "value" : "Mate em 1–5 lances"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mat în 1–4 mutări"
+            "value" : "Mat în 1–5 mutări"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мат в 1–4 хода"
+            "value" : "Мат в 1–5 ходов"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mat 1.–4. ťahom"
+            "value" : "Mat 1.–5. ťahom"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mat v 1–4 potezah"
+            "value" : "Mat v 1–5 potezah"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matt i 1–4 drag"
+            "value" : "Matt i 1–5 drag"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1–4 நகர்வுகளில் மேட்"
+            "value" : "1–5 நகர்வுகளில் மேட்"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1–4 ఎత్తుల్లో మేట్"
+            "value" : "1–5 ఎత్తుల్లో మేట్"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "รุกจนใน 1–4 ตา"
+            "value" : "รุกจนใน 1–5 ตา"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1–4 hamlede mat"
+            "value" : "1–5 hamlede mat"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мат у 1–4 ходи"
+            "value" : "Мат у 1–5 ходів"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "⁦1–4⁩ چالوں میں مات"
+            "value" : "⁦1–5⁩ چالوں میں مات"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiếu hết sau 1–4 nước"
+            "value" : "Chiếu hết sau 1–5 nước"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1–4 步杀"
+            "value" : "1–5 步杀"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1–4 步殺"
+            "value" : "1–5 步殺"
           }
         }
       }
@@ -45078,311 +45383,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "應對由皇后決定勝負的殘局。"
-          }
-        }
-      }
-    },
-    "Never lose a puzzle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا تفقد أي لغز أبدًا"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "কখনো কোনো ধাঁধা হারাবেন না"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No perdis mai un problema"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neztraťte žádnou úlohu"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mist aldrig en opgave"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verliere nie wieder eine Aufgabe"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Μη χάνετε ποτέ έναν γρίφο"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Never lose a puzzle"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Never lose a puzzle"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Never lose a puzzle"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Never lose a puzzle"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No pierdas ningún problema"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No pierdas ningún problema"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Älä koskaan kadota tehtävää"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne perds jamais un problème"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne perds jamais un problème"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ક્યારેય કોયડો ન ગુમાવો"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "לעולם אל תאבדו חידה"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कोई पहेली कभी न खोएँ"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nikad ne izgubite zadatak"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Soha ne veszíts el egy feladványt"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jangan pernah kehilangan puzzle"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non perdere mai un problema"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "お気に入りの meを見失わない"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಯಾವುದೇ ಒಗಟನ್ನು ಎಂದಿಗೂ ಕಳೆದುಕೊಳ್ಳಬೇಡಿ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "퍼즐을 절대 놓치지 마세요"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഒരു പസിലും ഒരിക്കലും നഷ്ടപ്പെടുത്തരുത്"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कधीही कोडे गमावू नका"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jangan sesekali kehilangan teka-teki"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mist aldri en oppgave"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verlies nooit een puzzel"
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "କେବେ ବି କୌଣସି ପଜଲ ହରାନ୍ତୁ ନାହିଁ"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਕਦੇ ਵੀ ਕੋਈ ਬੁਝਾਰਤ ਨਾ ਗੁਆਓ"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nigdy nie strać zadania"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nunca perca um desafio"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nunca perca um problema"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nu pierde nicio problemă"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не теряйте ни одной задачи"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nestraťte žiadnu úlohu"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nikoli ne izgubite problema"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tappa aldrig bort en uppgift"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "எந்தப் புதிரையும் தவறவிடாதீர்கள்"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ఏ పజిల్‌నూ ఎప్పటికీ కోల్పోకండి"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ไม่พลาดโจทย์ใดอีก"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiçbir bulmacayı kaybetmeyin"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ніколи не втрачай задачі"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کبھی کوئی پہیلی نہ کھوئیں"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Không bao giờ mất câu đố nào"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "再也不会错过谜题"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "再也不會錯過謎題"
           }
         }
       }
@@ -68872,7 +68872,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зберігайте та переглядайте в будь-який час"
+            "value" : "Зберігайте й повертайтеся"
           }
         },
         "ur" : {
@@ -81177,13 +81177,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perfecciona tu zafarrancho táctico con cientos de problemas cuidadosamente seleccionados para todos los niveles."
+            "value" : "Afina tu visión táctica con cientos de problemas cuidadosamente seleccionados para todos los niveles."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perfecciona tu zafarrancho táctico con cientos de problemas cuidadosamente seleccionados para todos los niveles."
+            "value" : "Afina tu visión táctica con cientos de problemas cuidadosamente seleccionados para todos los niveles."
           }
         },
         "fi" : {
@@ -81195,13 +81195,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aiguise ton sens tactique grâce à des centaines de problèmes soigneusement sélectionnés pour tous les niveaux."
+            "value" : "Aiguisez votre sens tactique grâce à des centaines de problèmes choisis avec soin pour tous les niveaux."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aiguise ton sens tactique grâce à des centaines de problèmes soigneusement sélectionnés pour tous les niveaux."
+            "value" : "Aiguisez votre sens tactique grâce à des centaines de problèmes choisis avec soin pour tous les niveaux."
           }
         },
         "gu" : {
@@ -81249,7 +81249,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "初心者から upper まで、厳選された数百の将棋・チェス問題で戦術眼を磨きましょう。"
+            "value" : "初心者から上級者まで、厳選された数百のチェス問題で戦術眼を磨きましょう。"
           }
         },
         "kn" : {
@@ -81357,7 +81357,7 @@
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "அனைத்து நிலைகளுக்கும் கவனமாகத் தேர்ந்தெடுக்கப்பட்ட நூற்றுக்கணக்கான புதிர்களுடன் உங்கள் சதுரங்க மனதைக் கூர்மையாக்குங்கள்."
+            "value" : "அனைத்து நிலைகளுக்குமான நூற்றுக்கணக்கான புதிர்களுடன் உங்கள் சதுரங்கத் திறனைக் கூர்மையாக்குங்கள்."
           }
         },
         "te" : {
@@ -81381,7 +81381,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вдосконалюй свій шаховий розум завдяки сотням ретельно відібраних задач для кожного рівня."
+            "value" : "Вдосконалюйте шахове мислення на сотнях ретельно відібраних задач для будь-якого рівня."
           }
         },
         "ur" : {
@@ -98473,7 +98473,7 @@
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "உங்கள் முன்னேற்றத்தைக் கண்காணியுங்கள்"
+            "value" : "முன்னேற்றத்தைக் கண்காணியுங்கள்"
           }
         },
         "te" : {
@@ -98616,13 +98616,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entraînez-vous comme\nun grand maître"
+            "value" : "Progressez comme\nun grand maître"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entraînez-vous comme\nun grand maître"
+            "value" : "Progressez comme\nun grand maître"
           }
         },
         "gu" : {
@@ -98688,7 +98688,7 @@
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ഒരു ഗ്രാൻഡ്‌മാസ്റ്ററെപ്പോലെ\nപരിശീലിക്കൂ"
+            "value" : "ഗ്രാൻഡ്‌മാസ്റ്ററെപ്പോലെ\nപരിശീലിക്കൂ"
           }
         },
         "mr" : {
@@ -98778,7 +98778,7 @@
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "கிராண்ட்மாஸ்டரைப் போல\nபயிற்சி செய்யுங்கள்"
+            "value" : "கிராண்ட்மாஸ்டர்\nபோல் பயிலுங்கள்"
           }
         },
         "te" : {
@@ -102823,7 +102823,7 @@
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Et donem la benvinguda\na Chess Hub"
+            "value" : "Benvinguts a\nChess Hub"
           }
         },
         "cs" : {
@@ -106124,7 +106124,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваша тактическая тренировочная площадка"
+            "value" : "Ваш тактический полигон"
           }
         },
         "sk" : {
@@ -106172,7 +106172,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш тактичний тренувальний майданчик"
+            "value" : "Ваш тактичний полігон"
           }
         },
         "ur" : {

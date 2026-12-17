@@ -28,15 +28,15 @@ struct OnboardingView: View {
             subtitle: L( "Your Tactical Training Ground"),
             description: L( "Sharpen your chess mind with hundreds of carefully curated puzzles across all skill levels."),
             accentColor: DS.Colors.gold,
-            features: [L( "100K+ puzzles"), L( "40 puzzle categories"), L( "Track your progress")]
+            features: [L( "100K+ puzzles"), L( "40 puzzle categories"), L( "6 difficulty levels")]
         ),
         OnboardingPage(
             piece: "♞",
             title: L( "Train Like\na Grandmaster"),
             subtitle: L( "Structured Puzzle Categories"),
-            description: L( "From instant mate-in-one shots to complex four-move combinations. Every puzzle teaches you a new pattern."),
+            description: L( "From instant mate-in-one shots to complex five-move combinations. Every puzzle teaches you a new pattern."),
             accentColor: Color(hex: "#A0B8D0"),
-            features: [L( "Mate in 1–4 challenges"), L( "Time attack: 3 min"), L( "Step-by-step solutions")]
+            features: [L( "Mate in 1–5 moves"), L( "Time attack: 3 min"), L( "Step-by-step solutions")]
         ),
         OnboardingPage(
             piece: "♛",
@@ -44,16 +44,16 @@ struct OnboardingView: View {
             subtitle: L( "Save & Revisit Anytime"),
             description: L( "Heart the puzzles you love most. Return to difficult positions until you've truly mastered them."),
             accentColor: Color(hex: "#E07080"),
-            features: [L( "Save favorites"), L( "Quick access collection"), L( "Never lose a puzzle")]
+            features: [L( "Save favorites"), L( "Quick access collection"), L( "Track your progress")]
         )
     ]
 
     var body: some View {
         GeometryReader { geometry in
-            // iPhone SE (2nd/3rd gen) and other 4.7" devices report ~667pt of
-            // height, well below every current non-SE device (812pt+). Use
-            // that gap to shrink the layout only on those small screens.
-            let isCompact = geometry.size.height < 700
+            // The height without the safe areas is ~647pt on iPhone SE and
+            // ~728pt on iPhone mini, but ~760pt or more on every larger
+            // iPhone. Shrink the layout only on those small screens.
+            let isCompact = geometry.size.height < 750
 
             ZStack {
                 DS.Colors.background.ignoresSafeArea()
