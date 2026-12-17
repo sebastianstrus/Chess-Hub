@@ -1,0 +1,1 @@
+Perbaikan bug pada fitur Augmented Reality dan Puzzle Rush.

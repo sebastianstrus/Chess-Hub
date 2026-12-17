@@ -1,0 +1,1 @@
+Odpravljene so napake v funkciji obogatene resničnosti in v načinu Puzzle Rush.

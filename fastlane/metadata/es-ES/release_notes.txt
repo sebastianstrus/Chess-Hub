@@ -1,0 +1,1 @@
+Corrección de errores en la función de Realidad Aumentada y en Puzzle Rush.

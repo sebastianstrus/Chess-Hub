@@ -1,0 +1,16 @@
+default_platform(:ios)
+
+platform :ios do
+  desc "Uploads \"What's New\" from metadata/<language>/release_notes.txt to the version being prepared"
+  lane :whats_new do
+    app_store_connect_api_key # reads the key ID, issuer ID and key path from .env, which is not in git
+    upload_to_app_store(
+      skip_app_version_update: true,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      submit_for_review: false,
+      run_precheck_before_submit: false,
+      force: true # no HTML preview to confirm
+    )
+  end
+end

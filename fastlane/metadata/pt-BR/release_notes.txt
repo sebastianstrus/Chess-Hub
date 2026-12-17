@@ -1,0 +1,1 @@
+Correções de bugs no recurso de Realidade Aumentada e no Puzzle Rush.
